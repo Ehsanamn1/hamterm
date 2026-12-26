@@ -49,6 +49,7 @@ jobs:
       - name: Validate source
         run: |
           node --check app.js
+          node --check cloud-client.js
           node --check sw.js
           node scripts/validate.mjs
 
@@ -62,11 +63,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public/assets
-          cp index.html app.js styles.css manifest.webmanifest sw.js public/
+          cp index.html app.js cloud-client.js styles.css manifest.webmanifest sw.js public/
           cp assets/icon.svg public/assets/
           cp .nojekyll public/
           test -s public/index.html
           test -s public/app.js
+          test -s public/cloud-client.js
           test -s public/styles.css
 
       - name: Upload artifact
