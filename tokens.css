@@ -32,3 +32,6 @@ body.dark{
   --ht-nav-idle:#CBD5E1;--ht-nav-active-bg:#1E3A5F;--ht-nav-active-fg:#BFDBFE;
   --ht-button-bg:#2563EB;--ht-button-shadow:#1D4ED8;--ht-dock-bg:rgba(24,35,55,.98);
 }
+
+:root{--ht-color-cyan-500:#22B8CF;--ht-primary:#2563EB;--ht-primary-deep:#1D4ED8;--ht-primary-soft:#EAF3FF;--ht-accent:#F59E0B;--ht-bg:#F6F8FC;--ht-surface:#FFFFFF;--ht-surface-raised:#FFFFFF;--ht-border:#E6EBF2;--ht-muted:#66758B;--ht-ink:#17243A;--ht-dock-bg:#FFFFFF}
+body.dark{--ht-bg:#0D1424;--ht-surface:#151F32;--ht-surface-raised:#1B2940;--ht-ink:#E8EEF8;--ht-muted:#A9B6C9;--ht-primary:#80B7FF;--ht-primary-deep:#B9D8FF;--ht-primary-soft:#1D3554;--ht-border:#2A3952;--ht-chat-bg:#1A2A40;--ht-chat-text:#E6EDF7;--ht-accent:#FDBA74;--ht-dock-bg:#151F32}
