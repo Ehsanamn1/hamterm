@@ -15,7 +15,16 @@
   let syncTimer = null;
   let activeConversationId = null;
   const app = () => window.HamTermApp;
-  const setOrb = mode => { const current = app(); if (typeof current?.setOrb === 'function') current.setOrb(mode); };
+  const setOrb = mode => {
+    const current = app();
+    if (typeof current?.setOrb === 'function') {
+      current.setOrb(mode);
+      return true;
+    }
+    document.dispatchEvent(new CustomEvent('hamterm:mascot-state', { detail: { state: mode } }));
+    console.warn('HamTerm mascot controller is not ready; state event was dispatched instead.');
+    return false;
+  };
   const $ = (selector) => document.querySelector(selector);
   const isUuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ''));
   const uuid = () => crypto.randomUUID();
