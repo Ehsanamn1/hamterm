@@ -188,3 +188,7 @@ body.dark .chat-avatar{background:linear-gradient(145deg,#1d3654,#30294f);border
 @media(max-width:680px){.mascot-stage{width:150px;min-height:150px}.mascot--hero{width:132px;height:142px}.mascot--side{width:116px;height:124px}}
 @media(prefers-reduced-motion:reduce){.mascot{animation:none!important}}
 body.reduce-motion .mascot{animation:none!important}
+
+.mascot{translate:var(--gaze-x,0px) var(--gaze-y,0px)}
+.mascot.is-blinking:before,.mascot.is-blinking:after{content:"";position:absolute;top:39%;width:11%;height:2.4%;border-radius:50%;background:#EAF3FF;z-index:5;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.mascot.is-blinking:before{left:34%}.mascot.is-blinking:after{right:34%}
