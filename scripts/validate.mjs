@@ -47,6 +47,8 @@ for (const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
   assert.ok(existsSync(join(root, ref)), `Broken local reference: ${ref}`);
 }
 
+assert.match(app, /\$\$\('\.view'\)\.forEach/, 'View navigation must update every panel');
+assert.match(app, /\$\$\('\.nav-item, \.mobile-nav-item'\)\.forEach/, 'Desktop and mobile nav selection must stay in sync');
 assert.match(app, /function normalizeState\(/, 'State normalization is missing');
 assert.match(app, /function trapModalFocus\(/, 'Modal focus management is missing');
 assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synchronization is missing');
