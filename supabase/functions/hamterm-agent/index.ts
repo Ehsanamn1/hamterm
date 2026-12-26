@@ -30,7 +30,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   const userId = ctx.userClaims?.sub;
   if (!userId) return json({ error: "unauthorized" }, 401);
 
-  const memoryIntent = message.match(/(?:یادت\s*باشه|به\s*خاطر\s*بسپار|از\s*این\s*به\s*بعد|ترجیح(?:م|\s*می‌دم|\s*میدم)?|هدف(?:م|\s*من)?\s*اینه|محدودیت(?:م)?\s*اینه)\\s*[:،-]?\s*([\s\S]{3,1500})/i);
+  const memoryIntent = message.match(/(?:یادت\s*باشه|به\s*خاطر\s*بسپار|از\s*این\s*به\s*بعد|ترجیح(?:م|\s*می‌دم|\s*میدم)?|هدف(?:م|\s*من)?\s*اینه|محدودیت(?:م)?\s*اینه)\s*[:،-]?\s*([\s\S]{3,1500})/i);
   let memorySaved = false;
   if (memoryIntent?.[1]) {
     const memoryContent = memoryIntent[1].trim().slice(0, 1500);
