@@ -56,5 +56,8 @@ assert.match(app, /function trapModalFocus\(/, 'Modal focus management is missin
 assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synchronization is missing');
 assert.match(serviceWorker, /hamterm-static-v8/, 'Service worker cache version was not bumped');
 assert.match(serviceWorker, /key\.startsWith\(CACHE_PREFIX\)/, 'Service worker cache cleanup must remain app-scoped');
+assert.match(app, /return window\.HamTermCloud\.send\(q\)/, 'Chat submit must await the cloud send result');
+assert.doesNotMatch(cloud.slice(cloud.indexOf('async function bootstrapCloud'), cloud.indexOf('async function refreshCloud')), /data\.(?:taskCreated|instructionSaved)/, 'Bootstrap must not reference a message response payload');
+
 
 console.log(`HamTerm validation passed: ${required.length} required files, ${ids.length} unique HTML IDs, local asset references, state safeguards, navigation, and cache policy.`);
