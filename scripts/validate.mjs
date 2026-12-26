@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const required = [
   'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'manifest.webmanifest',
-  'sw.js', 'assets/icon.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', '.nojekyll'
+  'sw.js', 'assets/icon.svg', 'assets/hamterm-mascot.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', '.nojekyll'
 ];
 
 for (const file of required) {
@@ -54,7 +54,7 @@ assert.match(app, /\$\$\('\.nav-item, \.mobile-nav-item'\)\.forEach/, 'Desktop a
 assert.match(app, /function normalizeState\(/, 'State normalization is missing');
 assert.match(app, /function trapModalFocus\(/, 'Modal focus management is missing');
 assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synchronization is missing');
-assert.match(serviceWorker, /hamterm-static-v7/, 'Service worker cache version was not bumped');
+assert.match(serviceWorker, /hamterm-static-v8/, 'Service worker cache version was not bumped');
 assert.match(serviceWorker, /key\.startsWith\(CACHE_PREFIX\)/, 'Service worker cache cleanup must remain app-scoped');
 
 console.log(`HamTerm validation passed: ${required.length} required files, ${ids.length} unique HTML IDs, local asset references, state safeguards, navigation, and cache policy.`);
