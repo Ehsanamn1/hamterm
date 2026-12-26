@@ -26,6 +26,8 @@ Function: `hamterm-agent`
 
 Set the secret in Supabase Dashboard > Edge Functions > Secrets (or the project secrets page). Do not commit it, put it in GitHub Actions, or expose it to browser JavaScript.
 
-## Important deployment state
+## Client integration state
 
-The database schema and Edge Function are deployed to the Supabase project. The browser sign-in/sign-up UI, local-to-cloud migration/synchronization, and end-to-end authenticated chat wiring are still pending in the web client. Until those client steps and the API secret are configured, the public GitHub Pages app remains the 0.2 local-only experience.
+The `feat/mvp-0.3-0.4` branch includes the browser sign-in/sign-up UI, password reset request, local-to-cloud migration prompt, course/task/instruction/profile sync, authenticated chat invocation, and conversation history loading. The client keeps local storage as a fallback and does not expose the Token Harbor key.
+
+The public GitHub Pages app remains unchanged until the pull request is reviewed, automated validation passes, and the authenticated flow is tested with a real account and configured `TOKEN_HARBOR_API_KEY`. The initial sync is additive (upsert); explicit task/instruction deletions are propagated to the cloud.
