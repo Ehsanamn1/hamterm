@@ -116,6 +116,7 @@
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('#modal-backdrop').classList.contains('open')){event.preventDefault();closeModal();return;}if(event.key==='Tab'&&$('#modal-backdrop').classList.contains('open'))trapModalFocus(event);});
   const syncLocationView=()=>{const name=location.hash.replace('#','');switchView(['today','courses','tasks','assistant','settings'].includes(name)?name:'today',false);};
   window.addEventListener('hashchange',syncLocationView);window.addEventListener('popstate',syncLocationView);
-  window.HamTermApp={getState:()=>state,replaceState:next=>{state=normalizeState(next);save();renderAll();},renderAll,addChat,setOrb,toast,save};\n  renderAll();const initial=location.hash.replace('#','');switchView(['today','courses','tasks','assistant','settings'].includes(initial)?initial:'today',false);checkDueNotifications();setInterval(checkDueNotifications,60000);
+  window.HamTermApp={getState:()=>state,replaceState:next=>{state=normalizeState(next);save();renderAll();},renderAll,addChat,setOrb,toast,save};
+  renderAll();const initial=location.hash.replace('#','');switchView(['today','courses','tasks','assistant','settings'].includes(initial)?initial:'today',false);checkDueNotifications();setInterval(checkDueNotifications,60000);
   if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
