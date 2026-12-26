@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const required = [
-  'index.html', 'app.js', 'styles.css', 'manifest.webmanifest',
+  'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'manifest.webmanifest',
   'sw.js', 'assets/icon.svg', '.nojekyll'
 ];
 
@@ -23,7 +23,7 @@ const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 assert.deepEqual([...new Set(duplicates)], [], 'Duplicate HTML IDs found');
 assert.match(html, /<html[^>]+lang="fa"[^>]+dir="rtl"/i, 'The app must be Persian RTL');
 assert.match(html, /name="viewport"/, 'Missing responsive viewport');
-assert.match(html, /MVP 0\.2\.0/, 'HTML version label is out of date');
+assert.match(html, /MVP 0\.3\.0/, 'HTML version label is out of date');
 
 for (const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
   const ref = match[1];
@@ -34,7 +34,7 @@ for (const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
 assert.match(app, /function normalizeState\(/, 'State normalization is missing');
 assert.match(app, /function trapModalFocus\(/, 'Modal focus management is missing');
 assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synchronization is missing');
-assert.match(serviceWorker, /hamterm-static-v2/, 'Service worker cache version was not bumped');
+assert.match(serviceWorker, /hamterm-static-v3/, 'Service worker cache version was not bumped');
 assert.match(serviceWorker, /key\.startsWith\(CACHE_PREFIX\)/, 'Service worker cache cleanup must remain app-scoped');
 
 console.log(`HamTerm validation passed: ${required.length} required files, ${ids.length} unique HTML IDs, local asset references, state safeguards, navigation, and cache policy.`);
