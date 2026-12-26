@@ -27,3 +27,15 @@ jobs:
           node --check sw.js
       - name: Validate app structure
         run: node scripts/validate.mjs
+      - name: Assemble browser preview
+        run: |
+          mkdir -p preview/assets
+          cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js manifest.webmanifest sw.js preview/
+          cp assets/icon.svg preview/assets/
+          cp .nojekyll preview/
+      - name: Upload browser preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hamterm-ui-preview
+          path: preview/
+          if-no-files-found: error
