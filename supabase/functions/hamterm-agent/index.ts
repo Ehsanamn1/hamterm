@@ -33,7 +33,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     ctx.supabase.from("courses").select("name,code,teacher,note").order("created_at").limit(30),
     ctx.supabase.from("tasks").select("title,note,due_date,priority,status").order("due_date", { ascending: true, nullsFirst: false }).limit(50),
     ctx.supabase.from("standing_instructions").select("title,body,trigger_text,enabled").eq("enabled", true).limit(30),
-    ctx.supabase.from("memories").select("memory_type,content,source,confidence").or("valid_until.is.null,valid_until.gt.now()").order("updated_at", { ascending: false }).limit(30),
+    ctx.supabase.from("memories").select("memory_type,content,source,confidence").or("valid_until.is.null,valid_until.gt." + new Date().toISOString()).order("updated_at", { ascending: false }).limit(30),
     ctx.supabase.from("agent_messages").select("role,content").eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(12),
   ]);
   if ([courses, tasks, instructions, memories, history].some(x => x.error)) {
