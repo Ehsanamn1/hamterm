@@ -325,7 +325,7 @@
   async function send(message) {
     app().addChat('user', message);
     if (!cloudReady || !session?.user) {
-      app().addChat('agent', 'حساب تو وارد شده، اما همگام‌سازی هنوز کامل نشده است. ابتدا از بخش تنظیمات «همگام‌سازی دوباره» را اجرا کن.');
+      app().addChat('agent', 'اتصال فضای شخصی هنوز کامل نشده است. چند لحظه صبر کن و اگر ادامه داشت، وضعیت اتصال را در تنظیمات بررسی کن.');
       app().setOrb('error');
       return;
     }
