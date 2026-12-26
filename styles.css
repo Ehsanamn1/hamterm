@@ -17,3 +17,23 @@ body.modal-open{overflow:hidden}
 .notification-btn{flex:none}
 @media(max-width:680px){.topbar-actions{gap:7px}.notification-btn{display:grid;width:30px;height:30px;font-size:14px}.topbar-actions .small-avatar{width:30px;height:30px}.hero-footer{overflow:hidden}.hero-footer span{font-size:7px}}
 @media(hover:none){.course-card:hover,.primary-btn:hover{transform:none;box-shadow:none}}
+
+/* MVP 0.3 account and cloud status */
+[hidden]{display:none!important}
+.cloud-account-panel{grid-column:1/-1}
+.cloud-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.cloud-status-dot{width:9px;height:9px;border-radius:50%;background:#aeb9c4;flex:none;margin-top:6px}
+.cloud-status-dot[data-kind="success"]{background:#61a88e;box-shadow:0 0 0 4px rgba(97,168,142,.12)}
+.cloud-status-dot[data-kind="error"]{background:#c77d7d}
+.cloud-status-dot[data-kind="warning"]{background:#d0a45f}
+.cloud-status{font-size:9px;line-height:1.9;color:#8495a5;background:#f6f8fa;border:1px solid #edf0f3;border-radius:9px;padding:9px 11px;margin-top:10px}
+.cloud-status[data-kind="success"]{color:#548c78;background:#f1f8f5;border-color:#e1eee8}
+.cloud-status[data-kind="error"]{color:#a76a6a;background:#fff7f7;border-color:#f1e4e4}
+.cloud-status[data-kind="warning"]{color:#9c7d4b;background:#fcf8ef;border-color:#f1eadb}
+.cloud-auth-actions,.cloud-account-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cloud-user-email{font-size:11px;font-weight:700;color:var(--text);padding:13px 0}
+.cloud-account-actions{justify-content:flex-start}
+.cloud-account-actions .outline-btn{padding:9px 12px}
+body.dark .cloud-status{background:#203246;border-color:#2b4054;color:#a6b6c5}
+body.dark .cloud-status[data-kind="success"]{background:#203b38;color:#9cc9b8}
+body.dark .cloud-status[data-kind="error"]{background:#402b34;color:#e0aaaa}

@@ -1,0 +1,28 @@
+name: Validate HamTerm feature branch
+
+on:
+  push:
+    branches: [feat/mvp-0.3-0.4]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check cloud-client.js
+          node --check sw.js
+      - name: Validate app structure
+        run: node scripts/validate.mjs
