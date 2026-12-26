@@ -15,6 +15,7 @@
   let syncTimer = null;
   let activeConversationId = null;
   const app = () => window.HamTermApp;
+  const setOrb = mode => { const current = app(); if (typeof current?.setOrb === 'function') current.setOrb(mode); };
   const $ = (selector) => document.querySelector(selector);
   const isUuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ''));
   const uuid = () => crypto.randomUUID();
@@ -339,7 +340,7 @@
     if (!cleanMessage || sendingMessage) return false;
     if (!cloudReady || !session?.user || !client) {
       status('اتصال دستیار هنوز آماده نیست؛ متن پیام پاک نشد. چند لحظه صبر کن و دوباره ارسال کن.', 'warning');
-      app()?.setOrb('error');
+      setOrb('error');
       return false;
     }
 
@@ -362,7 +363,7 @@
       if (!isUuid(activeConversationId)) activeConversationId = uuid();
       localStorage.setItem('hamterm-conversation-' + userId, activeConversationId);
 
-      currentApp.setOrb('thinking');
+      setOrb('thinking');
       stage = 'ارتباط با سرور هوش مصنوعی';
       const { data, error } = await client.functions.invoke('hamterm-agent', {
         body: { message: cleanMessage, conversationId: activeConversationId }
@@ -379,7 +380,7 @@
 
       stage = 'نمایش پاسخ';
       currentApp.addChat('agent', data.reply.trim());
-      currentApp.setOrb('success');
+      setOrb('success');
       status(data.memorySaved ? 'پاسخ دریافت شد؛ حافظه‌ی جدید هم ذخیره شد.' : 'پاسخ مدل دریافت و در تاریخچه ذخیره شد.', 'success');
       await refreshMemories();
       if (data.taskCreated || data.instructionSaved) await refreshCloud();
@@ -394,7 +395,7 @@
       try {
         if (userMessageAdded && app()) {
           app().addChat('agent', message + '\n\nپیام تو در این دستگاه باقی مانده؛ می‌توانی دوباره تلاش کنی.');
-          app().setOrb('error');
+          setOrb('error');
         }
       } catch (uiError) {
         console.error('HamTerm chat rendering failed:', uiError);
