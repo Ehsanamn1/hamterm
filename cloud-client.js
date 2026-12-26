@@ -115,8 +115,8 @@
     });
     const allMessages = rows.agent_messages || [];
     if (allMessages.length) {
-      const latestConversation = allMessages[allMessages.length - 1].conversation_id;
-      rows.agent_messages = allMessages.filter(m => m.conversation_id === latestConversation).slice(-60);
+      const latestConversation = allMessages[0].conversation_id;
+      rows.agent_messages = allMessages.filter(m => m.conversation_id === latestConversation).slice(0,60).reverse();
       activeConversationId = latestConversation;
       localStorage.setItem('hamterm-conversation-' + userId, latestConversation);
     }
@@ -337,12 +337,12 @@
     renderAuth();
   }
   window.HamTermCloud = {
-    isAuthenticated: () => Boolean(session?.user && cloudReady),
+    isAuthenticated: () => Boolean(session?.user),
     queueSync,
     send,
     deleteRemote,
     init
   };
-  document.addEventListener('DOMContentLoaded', init, { once: true });
-  if (document.readyState !== 'loading') init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
 })();
