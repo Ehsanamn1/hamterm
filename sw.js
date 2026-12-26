@@ -4,7 +4,8 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
-  './app.js',\n  './cloud-client.js',
+  './app.js',
+  './cloud-client.js',
   './manifest.webmanifest',
   './assets/icon.svg'
 ];
