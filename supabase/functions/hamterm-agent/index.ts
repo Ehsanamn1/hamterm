@@ -1,5 +1,5 @@
 import { withSupabase } from "npm:@supabase/server@1";
-import { parseTaskIntent } from "../_shared/agent-intent.js";
+import { parseTaskIntent } from "../_shared/agent-intent.mjs";
 
 const MODEL = Deno.env.get("TOKEN_HARBOR_MODEL") || "mimo-v2.6-flash:free";
 const PROVIDER_BASE_URL = (Deno.env.get("TOKEN_HARBOR_BASE_URL") || "https://tokenharbor.ai/v1").replace(/\/+$/, "");
