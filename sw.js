@@ -1,11 +1,13 @@
-const CACHE_NAME = 'hamterm-static-v3';
+const CACHE_NAME = 'hamterm-static-v4';
 const CACHE_PREFIX = 'hamterm-static-';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './companion.css',
   './app.js',
   './cloud-client.js',
+  './companion.js',
   './manifest.webmanifest',
   './assets/icon.svg'
 ];
