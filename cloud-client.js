@@ -269,14 +269,15 @@
     if (cloudReady) await flushPendingDeletes();
   }
   async function send(message) {
+    app().addChat('user', message);
     if (!cloudReady || !session?.user) {
       app().addChat('agent', 'حساب تو وارد شده، اما همگام‌سازی هنوز کامل نشده است. ابتدا از بخش تنظیمات «همگام‌سازی دوباره» را اجرا کن.');
+      app().setOrb('error');
       return;
     }
     const userId = session.user.id;
     activeConversationId = activeConversationId || localStorage.getItem('hamterm-conversation-' + userId) || uuid();
     localStorage.setItem('hamterm-conversation-' + userId, activeConversationId);
-    app().addChat('user', message);
     app().setOrb('thinking');
     const sendButton = $('#chat-form button[type="submit"]');
     if (sendButton) sendButton.disabled = true;
@@ -287,15 +288,16 @@
       if (error) throw error;
       if (!data || typeof data.reply !== 'string') throw new Error(data?.message || 'پاسخ مدل معتبر نبود.');
       app().addChat('agent', data.reply);
+      app().setOrb('success');
       status('پاسخ مدل دریافت و در تاریخچه ذخیره شد.', 'success');
     } catch (error) {
       const message = error?.context?.status === 503
         ? 'کلید Token Harbor در Secrets پیدا نشد یا هنوز فعال نشده است.'
         : 'ارتباط با دستیار برقرار نشد: ' + (error.message || 'خطای نامشخص');
       app().addChat('agent', message + '\\n\\nپیام تو در این دستگاه باقی مانده؛ می‌توانی دوباره تلاش کنی.');
+      app().setOrb('error');
       status(message, 'error');
     } finally {
-      app().setOrb('ready');
       if (sendButton) sendButton.disabled = false;
     }
   }
