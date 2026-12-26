@@ -337,44 +337,75 @@
   async function send(message) {
     const cleanMessage = String(message || '').trim();
     if (!cleanMessage || sendingMessage) return false;
-    if (!cloudReady || !session?.user) {
+    if (!cloudReady || !session?.user || !client) {
       status('اتصال دستیار هنوز آماده نیست؛ متن پیام پاک نشد. چند لحظه صبر کن و دوباره ارسال کن.', 'warning');
-      app().setOrb('error');
+      app()?.setOrb('error');
       return false;
     }
+
     sendingMessage = true;
-    app().addChat('user', cleanMessage);
-    const userId = session.user.id;
-    activeConversationId = activeConversationId || localStorage.getItem('hamterm-conversation-' + userId) || uuid();
-    localStorage.setItem('hamterm-conversation-' + userId, activeConversationId);
-    app().setOrb('thinking');
     const sendButton = $('#chat-form button[type="submit"]');
     if (sendButton) sendButton.disabled = true;
+    let userMessageAdded = false;
+    let stage = 'آماده‌سازی پیام';
     try {
+      const currentApp = app();
+      if (!currentApp) throw new Error('بخش گفت‌وگو هنوز بارگذاری نشده است.');
+      stage = 'ثبت پیام در صفحه';
+      currentApp.addChat('user', cleanMessage);
+      userMessageAdded = true;
+
+      stage = 'ساخت شناسه گفت‌وگو';
+      const userId = session.user.id;
+      activeConversationId = activeConversationId || localStorage.getItem('hamterm-conversation-' + userId);
+      if (!activeConversationId) activeConversationId = uuid();
+      if (!isUuid(activeConversationId)) activeConversationId = uuid();
+      localStorage.setItem('hamterm-conversation-' + userId, activeConversationId);
+
+      currentApp.setOrb('thinking');
+      stage = 'ارتباط با سرور هوش مصنوعی';
       const { data, error } = await client.functions.invoke('hamterm-agent', {
-        body: { message, conversationId: activeConversationId }
+        body: { message: cleanMessage, conversationId: activeConversationId }
       });
-      if (error) throw error;
-      if (!data || typeof data.reply !== 'string') throw new Error(data?.message || 'پاسخ مدل معتبر نبود.');
-      app().addChat('agent', data.reply);
-      app().setOrb('success');
+      if (error) {
+        const detail = error?.context?.status
+          ? ' (HTTP ' + error.context.status + ')'
+          : '';
+        throw new Error((error.message || 'درخواست سرور ناموفق بود.') + detail);
+      }
+      if (!data || typeof data.reply !== 'string' || !data.reply.trim()) {
+        throw new Error(data?.error || data?.message || 'پاسخ معتبر از سرور دریافت نشد.');
+      }
+
+      stage = 'نمایش پاسخ';
+      currentApp.addChat('agent', data.reply.trim());
+      currentApp.setOrb('success');
       status(data.memorySaved ? 'پاسخ دریافت شد؛ حافظه‌ی جدید هم ذخیره شد.' : 'پاسخ مدل دریافت و در تاریخچه ذخیره شد.', 'success');
       await refreshMemories();
       if (data.taskCreated || data.instructionSaved) await refreshCloud();
       if (data.taskCreated) status('کار جدید به فهرست تمرین‌ها اضافه شد.', 'success');
       else if (data.instructionSaved) status('دستور دائمی ذخیره شد و فقط با درخواست تو اجرا می‌شود.', 'success');
+      return true;
     } catch (error) {
+      const detail = error?.message || String(error || 'خطای نامشخص');
       const message = error?.context?.status === 503
         ? 'کلید Token Harbor در Secrets پیدا نشد یا هنوز فعال نشده است.'
-        : 'ارتباط با دستیار برقرار نشد: ' + (error.message || 'خطای نامشخص');
-      app().addChat('agent', message + '\\n\\nپیام تو در این دستگاه باقی مانده؛ می‌توانی دوباره تلاش کنی.');
-      app().setOrb('error');
+        : stage + ' ناموفق بود: ' + detail;
+      try {
+        if (userMessageAdded && app()) {
+          app().addChat('agent', message + '\n\nپیام تو در این دستگاه باقی مانده؛ می‌توانی دوباره تلاش کنی.');
+          app().setOrb('error');
+        }
+      } catch (uiError) {
+        console.error('HamTerm chat rendering failed:', uiError);
+      }
       status(message, 'error');
+      console.error('HamTerm send failed at ' + stage + ':', error);
+      return false;
     } finally {
       if (sendButton) sendButton.disabled = false;
       sendingMessage = false;
     }
-    return true;
   }
   async function handleSession(nextSession) {
     const nextUserId = nextSession?.user?.id || null;
