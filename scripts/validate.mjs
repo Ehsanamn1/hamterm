@@ -39,7 +39,7 @@ assert.match(html, /id="companion-dock"/, 'Persistent assistant entry point is m
 assert.match(html, /data-mascot/, 'The live companion character is missing');
 assert.match(companion, /hamterm:mascot-state/, 'Mascot state events are missing');
 assert.match(companionCss, /prefers-reduced-motion:reduce/, 'Reduced-motion support is missing');
-assert.match(readFileSync(join(root, 'tokens.css'), 'utf8'), /--ht-color-primary: #2563EB/i, 'Generated UI Pro Max primary color token is missing');
+assert.match(readFileSync(join(root, 'tokens.css'), 'utf8'), /--ht-color-blue-600:#2563EB/i, 'Generated UI Pro Max primary color token is missing');
 
 for (const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
   const ref = match[1];
