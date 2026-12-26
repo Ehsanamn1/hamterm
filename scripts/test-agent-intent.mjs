@@ -5,7 +5,7 @@ assert.equal(parseTaskIntent("یادم بنداز چطور تکلیف حسابد
 assert.equal(parseTaskIntent("چطور برای تکلیف حسابداری یادآور بسازم؟", now), null);
 assert.equal(parseTaskIntent("آیا می‌تونی کارم رو ثبت کنی؟", now), null);
 assert.deepEqual(parseTaskIntent("یادم بنداز فردا تمرین حسابداری رو انجام بدم", now), { title: "تمرین حسابداری رو انجام بدم", dueDate: "2026-12-28", priority: "medium" });
-assert.deepEqual(parseTaskIntent("لطفاً ثبت کن: ارائه مدیریت مالی تا 2027-01-03 فوری", now), { title: "ارائه مدیریت مالی تا  فوری", dueDate: "2027-01-03", priority: "high" });
+assert.deepEqual(parseTaskIntent("لطفاً ثبت کن: ارائه مدیریت مالی تا 2027-01-03 فوری", now), { title: "ارائه مدیریت مالی تا", dueDate: "2027-01-03", priority: "high" });
 assert.equal(parseTaskIntent("ثبت کن: تکلیف ریاضی تا 2027-02-30", now), null);
 assert.equal(parseTaskIntent("سلام، امروز درباره تکلیف حرف بزنیم", now), null);
 assert.equal(parseTaskIntent("برای من ثبت کن: مطالعه فصل اول", now)?.title, "مطالعه فصل اول");
