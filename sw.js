@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hamterm-static-v8';
+const CACHE_NAME = 'hamterm-static-v9';
 const CACHE_PREFIX = 'hamterm-static-';
 const CORE_ASSETS = [
   './','./index.html','./styles.css','./tokens.css','./companion.css',
