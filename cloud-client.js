@@ -272,6 +272,7 @@
       if (banner) banner.innerHTML = '<span>✓</span><p>دستیار هوش مصنوعی فعال است. گفت‌وگو با مدل از مسیر امن سرور انجام می‌شود و تاریخچه به حساب تو متصل است.</p>';
       app().renderAll();
       await refreshMemories();
+      if (data.taskCreated || data.instructionSaved) await refreshCloud();
     } catch (error) {
       cloudReady = false;
       status('اتصال برقرار شد، اما همگام‌سازی کامل نشد: ' + (error.message || 'خطای نامشخص'), 'error');
