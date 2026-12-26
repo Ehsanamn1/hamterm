@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hamterm-static-v5';
+const CACHE_NAME = 'hamterm-static-v6';
 const CACHE_PREFIX = 'hamterm-static-';
 const CORE_ASSETS = [
   './',
@@ -10,7 +10,13 @@ const CORE_ASSETS = [
   './cloud-client.js',
   './companion.js',
   './manifest.webmanifest',
-  './assets/icon.svg'
+  './assets/icon.svg',
+  './assets/mascot-idle.svg',
+  './assets/mascot-thinking.svg',
+  './assets/mascot-wink.svg',
+  './assets/mascot-calm.svg',
+  './assets/mascot-surprise.svg',
+  './assets/mascot-sad.svg'
 ];
 
 self.addEventListener('install', event => {
