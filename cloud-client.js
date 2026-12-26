@@ -371,7 +371,7 @@
       activeConversationId = null;
       status('نشست شخصی فعال نیست؛ برای شروع، اتصال ناشناس Supabase را بررسی کن.', 'warning');
       const banner = $('#agent-mode-banner');
-      if (banner) banner.innerHTML = '<span>ⓘ</span><p>در حالت بدون ورود، اطلاعات فقط روی همین دستگاه ذخیره می‌شود و پاسخ‌های دستیار آزمایشی هستند.</p>';
+      if (banner) banner.innerHTML = '<span>ⓘ</span><p>برای فعال‌شدن ایجنت، نشست ناشناس Supabase باید برقرار شود. هیچ ثبت‌نامی لازم نیست.</p>';
     }
   }
   async function init() {
