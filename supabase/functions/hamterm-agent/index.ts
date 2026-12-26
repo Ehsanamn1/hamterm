@@ -33,16 +33,17 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   let taskCreated = false;
   let createdTask: { id: string; title: string; due_date: string | null; priority: string } | null = null;
   let instructionSaved = false;
+  const reminderIntent = /یادم\s*بنداز|یادآوری\s*کن/.test(message);
   const taskRequest = !/(چطور|چگونه|چجوری|آیا)/.test(message)
-    && /(?:ثبت|اضافه|ایجاد)\s*(?:کن|کنید)?|یادم\s*بنداز|یادآوری\s*کن/i.test(message)
-    && /کار|تکلیف|تمرین|یادآور|وظیفه/.test(message);
+    && (reminderIntent || (/(?:ثبت|اضافه|ایجاد)\s*(?:کن|کنید)?/i.test(message)
+      && /کار|تکلیف|تمرین|یادآور|وظیفه/.test(message)));
   if (taskRequest) {
     const colonTitle = message.match(/[:：]\s*(.+)$/)?.[1];
     let title = (colonTitle || message)
       .replace(/^(?:لطفاً\s*)?(?:یه|یک)\s*/,'')
       .replace(/(?:برای\s+)?(?:پس‌فردا|پس فردا|فردا|امروز)\s*/g,'')
-      .replace(/(?:یادم\s*بنداز|یادآوری\s*کن|ثبت\s*کنید?|اضافه\s*کنید?|ایجاد\s*کنید?)[.!؟?]*$/,'')
-      .replace(/\s+(?:رو|را)$/,'').trim().slice(0,140);
+      .replace(/(?:یادم\s*بنداز|یادآوری\s*کن|ثبت\s*کن(?:ید)?|اضافه\s*کن(?:ید)?|ایجاد\s*کن(?:ید)?)[.!؟?]*$/,'')
+      .trim().replace(/\s+(?:رو|را)$/,'').trim().slice(0,140);
     if (!title) title = message.slice(0,140);
     let dueDate: string | null = message.match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1] || null;
     if (!dueDate && /پس‌فردا|پس فردا/.test(message)) {
