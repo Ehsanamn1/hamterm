@@ -13,7 +13,6 @@
   let cloudReady = false;
   let syncing = false;
   let syncTimer = null;
-  let authMode = 'signin';
   let activeConversationId = null;
   const app = () => window.HamTermApp;
   const $ = (selector) => document.querySelector(selector);
@@ -170,6 +169,60 @@
     const failed = results.find(result => result.error);
     if (failed) throw failed.error;
   }
+  async function refreshMemories() {
+    const list = $('#memory-list');
+    if (!list || !session?.user) return;
+    const { data, error } = await client.from('memories')
+      .select('id,memory_type,content,created_at')
+      .eq('user_id', session.user.id)
+      .or('valid_until.is.null,valid_until.gt.' + new Date().toISOString())
+      .order('updated_at', { ascending: false }).limit(30);
+    if (error) {
+      list.textContent = 'خواندن حافظه ممکن نشد؛ اتصال را دوباره بررسی کن.';
+      return;
+    }
+    const count = $('#memory-count');
+    if (count) count.textContent = (data || []).length.toLocaleString('fa-IR') + ' مورد';
+    list.replaceChildren();
+    if (!data?.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'هنوز خاطره‌ای ثبت نشده. در گفتگو بگو «یادت باشه...» تا موردهای ماندگار ذخیره شوند.';
+      list.append(empty);
+      return;
+    }
+    const labels = { preference: 'ترجیح', goal: 'هدف', course_context: 'درس', routine: 'روال', constraint: 'محدودیت', other: 'یادداشت' };
+    data.forEach(item => {
+      const row = document.createElement('article');
+      row.className = 'memory-item';
+      const copy = document.createElement('div');
+      copy.className = 'memory-copy';
+      const tag = document.createElement('small');
+      tag.textContent = labels[item.memory_type] || 'یادداشت';
+      const content = document.createElement('p');
+      content.textContent = item.content;
+      copy.append(tag, content);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'memory-delete';
+      remove.textContent = 'حذف';
+      remove.setAttribute('aria-label', 'حذف این خاطره');
+      remove.addEventListener('click', async () => {
+        remove.disabled = true;
+        const result = await client.from('memories').delete().eq('id', item.id).eq('user_id', session.user.id);
+        if (result.error) {
+          remove.disabled = false;
+          status('حذف خاطره انجام نشد: ' + result.error.message, 'error');
+          return;
+        }
+        await refreshMemories();
+        status('این مورد از حافظه حذف شد.', 'success');
+      });
+      row.append(copy, remove);
+      list.append(row);
+    });
+  }
+
   async function bootstrapCloud() {
     if (!session?.user || !app()) return;
     const userId = session.user.id;
@@ -181,14 +234,25 @@
     syncing = true;
     try {
       if (localRaw && !migrated) {
-        const accepted = window.confirm('اطلاعات موجود روی این دستگاه به حساب ابری‌ات اضافه شود؟\\n\\nاین کار داده‌های محلی را حذف نمی‌کند و اطلاعات ابری موجود را بازنویسی نمی‌کند.');
-        if (!accepted) {
-          cloudReady = false;
-          status('ورود انجام شد؛ انتقال داده‌های این دستگاه فعلاً متوقف است. برای شروع همگام‌سازی دوباره را بزن.', 'warning');
-          return;
-        }
+        // Preserve the existing local workspace and copy it to the new anonymous cloud identity.
         ensureCloudIds(localState);
         await uploadState(localState);
+        if (localState.chat?.length) {
+          activeConversationId = uuid();
+          localStorage.setItem('hamterm-conversation-' + userId, activeConversationId);
+          const messages = localState.chat.slice(-60).map(item => ({
+            id: uuid(),
+            user_id: userId,
+            conversation_id: activeConversationId,
+            role: item.role === 'user' ? 'user' : 'assistant',
+            content: String(item.text || '').slice(0, 12000),
+            created_at: item.at || new Date().toISOString()
+          })).filter(item => item.content.trim());
+          if (messages.length) {
+            const migratedMessages = await client.from('agent_messages').insert(messages);
+            if (migratedMessages.error) throw migratedMessages.error;
+          }
+        }
         localStorage.setItem(migrationKey, '1');
       }
       await flushPendingDeletes();
@@ -207,6 +271,7 @@
       const banner = $('#agent-mode-banner');
       if (banner) banner.innerHTML = '<span>✓</span><p>دستیار هوش مصنوعی فعال است. گفت‌وگو با مدل از مسیر امن سرور انجام می‌شود و تاریخچه به حساب تو متصل است.</p>';
       app().renderAll();
+      await refreshMemories();
     } catch (error) {
       cloudReady = false;
       status('اتصال برقرار شد، اما همگام‌سازی کامل نشد: ' + (error.message || 'خطای نامشخص'), 'error');
@@ -271,7 +336,7 @@
   async function send(message) {
     app().addChat('user', message);
     if (!cloudReady || !session?.user) {
-      app().addChat('agent', 'حساب تو وارد شده، اما همگام‌سازی هنوز کامل نشده است. ابتدا از بخش تنظیمات «همگام‌سازی دوباره» را اجرا کن.');
+      app().addChat('agent', 'اتصال فضای شخصی هنوز کامل نشده است. چند لحظه صبر کن و اگر ادامه داشت، وضعیت اتصال را در تنظیمات بررسی کن.');
       app().setOrb('error');
       return;
     }
@@ -289,7 +354,8 @@
       if (!data || typeof data.reply !== 'string') throw new Error(data?.message || 'پاسخ مدل معتبر نبود.');
       app().addChat('agent', data.reply);
       app().setOrb('success');
-      status('پاسخ مدل دریافت و در تاریخچه ذخیره شد.', 'success');
+      status(data.memorySaved ? 'پاسخ دریافت شد؛ حافظه‌ی جدید هم ذخیره شد.' : 'پاسخ مدل دریافت و در تاریخچه ذخیره شد.', 'success');
+      await refreshMemories();
     } catch (error) {
       const message = error?.context?.status === 503
         ? 'کلید Token Harbor در Secrets پیدا نشد یا هنوز فعال نشده است.'
@@ -314,66 +380,24 @@
       bootstrappedUserId = null;
       cloudReady = false;
       activeConversationId = null;
-      status('برای فعال‌کردن فضای ابری و دستیار هوشمند وارد حساب شو.');
+      status('نشست شخصی فعال نیست؛ برای شروع، اتصال ناشناس Supabase را بررسی کن.', 'warning');
       const banner = $('#agent-mode-banner');
-      if (banner) banner.innerHTML = '<span>ⓘ</span><p>در حالت بدون ورود، اطلاعات فقط روی همین دستگاه ذخیره می‌شود و پاسخ‌های دستیار آزمایشی هستند.</p>';
+      if (banner) banner.innerHTML = '<span>ⓘ</span><p>برای فعال‌شدن ایجنت، نشست ناشناس Supabase باید برقرار شود. هیچ ثبت‌نامی لازم نیست.</p>';
     }
   }
   async function init() {
     if (!client) {
       status('کتابخانه اتصال ابری بارگذاری نشد؛ اتصال اینترنت یا CDN را بررسی کن.', 'error');
-      renderAuth();
       return;
     }
-    $('#cloud-auth-toggle')?.addEventListener('click', () => {
-      authMode = authMode === 'signin' ? 'signup' : 'signin';
-      renderAuth();
-    });
-    $('#cloud-auth-form')?.addEventListener('submit', async event => {
-      event.preventDefault();
-      const email = $('#cloud-email').value.trim();
-      const password = $('#cloud-password').value;
-      const displayName = $('#cloud-name').value.trim() || 'دانشجو';
-      const submit = $('#cloud-auth-submit');
-      submit.disabled = true;
-      status('در حال بررسی اطلاعات حساب...');
-      try {
-        if (authMode === 'signup') {
-          const { data, error } = await client.auth.signUp({
-            email, password, options: { data: { display_name: displayName } }
-          });
-          if (error) throw error;
-          if (!data.session) {
-            status('حساب ساخته شد. ایمیلت را تأیید کن؛ سپس وارد هم‌ترم شو.', 'success');
-          } else {
-            await handleSession(data.session);
-            status('حساب ساخته شد و وارد شدی.', 'success');
-          }
-        } else {
-          const { data, error } = await client.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-          await handleSession(data.session);
-        }
-      } catch (error) {
-        status(errorText(error), 'error');
-      } finally { renderAuth(); }
-    });
-    $('#cloud-reset-password')?.addEventListener('click', async () => {
-      const email = $('#cloud-email').value.trim();
-      if (!email) { status('ابتدا ایمیلت را وارد کن.', 'warning'); return; }
-      const { error } = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + window.location.pathname
-      });
-      status(error ? errorText(error) : 'لینک بازیابی رمز به ایمیلت ارسال شد.', error ? 'error' : 'success');
-    });
-    $('#cloud-signout')?.addEventListener('click', async () => {
-      const { error } = await client.auth.signOut();
-      if (error) status(errorText(error), 'error');
-      else await handleSession(null);
-    });
     $('#cloud-sync-now')?.addEventListener('click', bootstrapCloud);
     window.addEventListener('focus', refreshCloud);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshCloud(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        refreshCloud();
+        refreshMemories();
+      }
+    });
     setInterval(refreshCloud, 60000);
     client.auth.onAuthStateChange((_event, nextSession) => {
       if (nextSession?.user?.id !== session?.user?.id) {
@@ -382,12 +406,32 @@
       }
     });
     const { data, error } = await client.auth.getSession();
-    if (error) status(errorText(error), 'error');
-    await handleSession(data?.session || null);
-    renderAuth();
+    if (error) {
+      status(errorText(error), 'error');
+      return;
+    }
+    if (data?.session) {
+      await handleSession(data.session);
+      return;
+    }
+    status('در حال ساخت فضای شخصی بدون ثبت‌نام...', 'neutral');
+    const { data: guestData, error: guestError } = await client.auth.signInAnonymously({
+      options: { data: { display_name: 'دانشجو' } }
+    });
+    if (guestError) {
+      const message = /anonymous|disabled|not enabled/i.test(guestError.message || '')
+        ? 'ورود ناشناس در تنظیمات Supabase فعال نیست. از Authentication → Sign In / Providers، گزینه‌ی Anonymous Sign-ins را فعال کن.'
+        : errorText(guestError);
+      status(message, 'error');
+      const banner = $('#agent-mode-banner');
+      if (banner) banner.innerHTML = '<span>ⓘ</span><p>' + message + '</p>';
+      return;
+    }
+    await handleSession(guestData.session);
   }
   window.HamTermCloud = {
     isAuthenticated: () => Boolean(session?.user),
+    refreshMemories,
     queueSync,
     send,
     deleteRemote,

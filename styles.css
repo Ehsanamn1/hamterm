@@ -37,3 +37,23 @@ body.modal-open{overflow:hidden}
 body.dark .cloud-status{background:#203246;border-color:#2b4054;color:#a6b6c5}
 body.dark .cloud-status[data-kind="success"]{background:#203b38;color:#9cc9b8}
 body.dark .cloud-status[data-kind="error"]{background:#402b34;color:#e0aaaa}
+
+/* HamTerm 0.5 visual refinement */
+.brand-mark{background:linear-gradient(145deg,#1D4ED8 0%,#2563EB 48%,#22B8CF 100%);box-shadow:0 9px 22px rgba(37,99,235,.22);border-radius:14px}
+.brand-mark:before,.brand-mark:after{border:0;border-radius:0;width:18px;height:25px;background:rgba(255,255,255,.92);clip-path:polygon(0 0,38% 0,38% 40%,100% 40%,100% 65%,38% 65%,38% 100%,0 100%);transform:none}
+.brand-mark:after{width:18px;height:25px;left:15px;top:7px;opacity:.72;transform:scaleX(-1)}
+.brand-mark span,.brand-mark i{display:none}
+.theme-toggle{font-size:18px;color:var(--ht-primary);background:var(--surface-2);border-color:var(--line)}
+.panel,.stat-card,.course-card,.course-summary-strip{border:1px solid var(--line);box-shadow:0 7px 24px rgba(25,49,84,.045)}
+.panel-heading h3,.settings-panel h3{letter-spacing:-.2px}
+.memory-list{display:grid;gap:8px}
+.memory-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
+.memory-copy{min-width:0}.memory-copy small{display:inline-flex;padding:3px 8px;border-radius:20px;background:var(--ht-primary-soft);color:var(--ht-primary-deep);font-size:9px;font-weight:700}
+.memory-copy p{margin:7px 0 0;color:var(--text);font-size:11px;line-height:1.9;overflow-wrap:anywhere}
+.memory-delete{border:0;background:transparent;color:#B66B72;font:inherit;font-size:10px;cursor:pointer;padding:5px 8px;border-radius:8px}
+.memory-delete:hover{background:rgba(190,90,100,.1)}
+.empty-state{padding:16px;text-align:center;color:var(--muted);font-size:10px;line-height:1.9}
+body.dark .memory-item{background:#1B2940;border-color:#2A3952}
+body.dark .memory-copy small{background:#1D3554;color:#B9D8FF}
+body.dark .theme-toggle{background:#1B2940;color:#B9D8FF;border-color:#2A3952}
+@media(max-width:680px){.theme-toggle{width:34px;height:34px;min-width:34px;min-height:34px}}

@@ -31,7 +31,7 @@ jobs:
         run: |
           mkdir -p preview/assets
           cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js manifest.webmanifest sw.js preview/
-          cp assets/icon.svg preview/assets/
+          cp assets/icon.svg assets/mascot-*.svg preview/assets/
           cp .nojekyll preview/
       - name: Upload browser preview artifact
         uses: actions/upload-artifact@v4
