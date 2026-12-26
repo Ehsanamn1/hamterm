@@ -336,13 +336,17 @@
     localStorage.setItem('hamterm-pending-cloud-deletes', JSON.stringify(pending));
     if (cloudReady) await flushPendingDeletes();
   }
+  let sendingMessage = false;
   async function send(message) {
-    app().addChat('user', message);
+    const cleanMessage = String(message || '').trim();
+    if (!cleanMessage || sendingMessage) return false;
     if (!cloudReady || !session?.user) {
-      app().addChat('agent', 'اتصال فضای شخصی هنوز کامل نشده است. چند لحظه صبر کن و اگر ادامه داشت، وضعیت اتصال را در تنظیمات بررسی کن.');
+      status('اتصال دستیار هنوز آماده نیست؛ متن پیام پاک نشد. چند لحظه صبر کن و دوباره ارسال کن.', 'warning');
       app().setOrb('error');
-      return;
+      return false;
     }
+    sendingMessage = true;
+    app().addChat('user', cleanMessage);
     const userId = session.user.id;
     activeConversationId = activeConversationId || localStorage.getItem('hamterm-conversation-' + userId) || uuid();
     localStorage.setItem('hamterm-conversation-' + userId, activeConversationId);
@@ -368,7 +372,9 @@
       status(message, 'error');
     } finally {
       if (sendButton) sendButton.disabled = false;
+      sendingMessage = false;
     }
+    return true;
   }
   async function handleSession(nextSession) {
     const nextUserId = nextSession?.user?.id || null;
