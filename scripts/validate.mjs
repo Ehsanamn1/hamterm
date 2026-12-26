@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const required = [
+  'index.html', 'app.js', 'styles.css', 'manifest.webmanifest',
+  'sw.js', 'assets/icon.svg', '.nojekyll'
+];
+
+for (const file of required) {
+  const path = join(root, file);
+  assert.ok(existsSync(path), `Missing required file: ${file}`);
+  if (file !== '.nojekyll') assert.ok(statSync(path).size > 0, `Empty required file: ${file}`);
+}
+
+const html = readFileSync(join(root, 'index.html'), 'utf8');
+const app = readFileSync(join(root, 'app.js'), 'utf8');
+const serviceWorker = readFileSync(join(root, 'sw.js'), 'utf8');
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+assert.deepEqual([...new Set(duplicates)], [], 'Duplicate HTML IDs found');
+assert.match(html, /<html[^>]+lang="fa"[^>]+dir="rtl"/i, 'The app must be Persian RTL');
+assert.match(html, /name="viewport"/, 'Missing responsive viewport');
+assert.match(html, /MVP 0\.2\.0/, 'HTML version label is out of date');
+
+for (const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
+  const ref = match[1];
+  if (/^(?:https?:|data:|mailto:)/i.test(ref)) continue;
+  assert.ok(existsSync(join(root, ref)), `Broken local reference: ${ref}`);
+}
+
+assert.match(app, /function normalizeState\(/, 'State normalization is missing');
+assert.match(app, /function trapModalFocus\(/, 'Modal focus management is missing');
+assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synchronization is missing');
+assert.match(serviceWorker, /hamterm-static-v2/, 'Service worker cache version was not bumped');
+assert.match(serviceWorker, /key\.startsWith\(CACHE_PREFIX\)/, 'Service worker cache cleanup must remain app-scoped');
+
+console.log(`HamTerm validation passed: ${required.length} required files, ${ids.length} unique HTML IDs, local asset references, state safeguards, navigation, and cache policy.`);

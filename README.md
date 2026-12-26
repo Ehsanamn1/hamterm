@@ -1,24 +1,77 @@
-# HamTerm — هم‌ترم
+# هم‌ترم | HamTerm
 
-Persian-first student agent MVP. A calm, transparent workspace for a student's semester: Today, Courses, Tasks, and Assistant.
+**هم‌ترم** یک همراه هوشمند برای مدیریت زندگی درسی و ترم دانشگاهی است. هدف محصول فقط خلاصه‌کردن جزوه نیست؛ هم‌ترم باید زمینه‌ی هر درس، موعدها، دستورهای تکرارشونده و تصمیم‌های دانشجو را در یک فضای پیوسته نگه دارد و برای اقدام‌های حساس اجازه بگیرد.
 
-## MVP status
+- **نسخه:** `0.2.0` — بهبود تجربه‌ی کاربری و پایداری MVP
+- **دمو:** https://ehsanamn1.github.io/hamterm/
+- **مخزن:** https://github.com/Ehsanamn1/hamterm
+- **زبان رابط:** فارسی، راست‌چین، واکنش‌گرا
 
-This first release is a static, browser-based prototype. It stores data locally in the browser. Background execution, cloud sync, real LLM calls, messaging bots, and university LMS integrations are not enabled yet.
+## اجرای محلی
 
-## Deploy
+این پروژه فرانت‌اند استاتیک است و به نصب وابستگی نیاز ندارد:
 
-The repository includes a GitHub Actions Pages workflow. In GitHub, open **Settings → Pages**, choose **GitHub Actions** as the build and deployment source, then push to `main`. The workflow deploys the site on every push.
+```bash
+python -m http.server 8000
+```
 
-## Local preview
+سپس `http://localhost:8000` را باز کنید. برای ذخیره‌سازی محلی و قابلیت PWA، اجرا از طریق `localhost` یا HTTPS بهتر از بازکردن مستقیم فایل HTML است.
 
-Open `index.html` in a modern browser, or serve this directory with any static HTTP server.
+## بخش‌های محصول
 
-## Product guardrails
+- **امروز:** تصویر کلی کارهای باز، موعدهای نزدیک، وضعیت ترم و موارد نیازمند تأیید.
+- **درس‌ها:** ساخت و ویرایش درس‌ها و رفتن مستقیم به کارهای مرتبط.
+- **تمرین‌ها:** ایجاد، ویرایش، حذف، تکمیل، فیلتر و جست‌وجوی کارها.
+- **دستیار:** گفت‌وگوی نمایشی محدود، ثبت دستور دائمی، اجرای آزمایشی و صف تأیید.
+- **تنظیمات:** پروفایل، حالت روشن/تیره، کاهش حرکت، خروجی و بازیابی نسخه‌ی پشتیبان.
 
-- Never forge attendance or submit graded work on behalf of a student.
-- Never assist during a live exam.
-- Join or record a class only with the instructor's explicit permission and transparent assistant identity.
-- Instructor messages remain drafts until the user explicitly approves them.
+## بهبودهای 0.2
 
-See `MASTER_PROMPT_FA.md`, `docs/PRODUCT.md`, and `docs/RELEASE_CHECKLIST.md` for product and engineering context.
+- مدیریت تاریخ با تاریخ محلی دستگاه، بدون تبدیل ناخواسته به UTC.
+- نرمال‌سازی و اعتبارسنجی داده‌های ذخیره‌شده و فایل‌های پشتیبان؛ محدودسازی اندازه و پاک‌سازی شناسه، رنگ، تاریخ و متن‌های واردشده.
+- فایل پشتیبان نسخه‌دار با پشتیبانی از فایل‌های خام نسخه‌ی قبلی.
+- تأیید جایگزینی داده‌ها پیش از بازیابی و جلوگیری از تغییر داده‌ی فعلی در صورت شکست ذخیره‌سازی.
+- مدیریت خطاهای `localStorage` و اعلان مرورگر بدون از کار انداختن برنامه.
+- مدیریت فوکوس و کلید Escape در پنجره‌ها، وضعیت‌های ARIA برای کنترل‌ها و پشتیبانی از back/forward مرورگر.
+- اصلاح فیلتر تمرین‌ها هنگام رفتن از کارت یک درس به فهرست کارها.
+- نمایش دسترسی اعلان در موبایل و اصلاح وضعیت منوی موبایل.
+- به‌روزرسانی Service Worker با cache version جدید، دریافت تازه‌ی صفحه در حالت آنلاین و پاک‌سازی محدود به کش‌های خود هم‌ترم.
+- انتشار از سورس استاندارد ریشه‌ی مخزن به‌جای آرشیوهای Base64.
+
+## حریم خصوصی و محدودیت‌های واقعی
+
+این نسخه همچنان **یک MVP محلی و نمایشی** است:
+
+- به مدل زبانی، API، بک‌اند، پایگاه داده‌ی ابری یا حساب کاربری متصل نیست.
+- داده‌ها در `localStorage` همان مرورگر و همان دستگاه ذخیره می‌شوند؛ همگام‌سازی بین دستگاه‌ها وجود ندارد.
+- دستورهای دائمی فقط به‌صورت دستی و آزمایشی اجرا می‌شوند؛ زمان‌بند پس‌زمینه وجود ندارد.
+- اعلان‌های موعد فقط هنگام بازبودن برنامه بررسی می‌شوند.
+- اتصال به ایلرن، بهستان، Adobe Connect، تلگرام یا بله وجود ندارد.
+- ارسال پیام به استاد، ثبت حضور، ورود به جلسه و انجام ارزیابی به‌جای دانشجو در این نسخه انجام نمی‌شود.
+- برای نمایش عمومی، فقط از داده‌ی آزمایشی استفاده کنید؛ احراز هویت و جداسازی داده‌ی کاربران هنوز پیاده‌سازی نشده است.
+
+## تست و انتشار
+
+```bash
+node --check app.js
+node --check sw.js
+node scripts/validate.mjs
+```
+
+GitHub Actions همین بررسی‌ها را اجرا می‌کند و سپس فقط فایل‌های لازم را به GitHub Pages می‌فرستد. جزئیات تست تعاملی در `docs/RELEASE_CHECKLIST.md` آمده است.
+
+## ساختار
+
+```text
+hamterm/
+├── .github/workflows/pages.yml
+├── assets/icon.svg
+├── docs/PRODUCT.md
+├── docs/RELEASE_CHECKLIST.md
+├── scripts/validate.mjs
+├── app.js
+├── index.html
+├── styles.css
+├── sw.js
+└── manifest.webmanifest
+```
