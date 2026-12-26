@@ -30,6 +30,53 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   const userId = ctx.userClaims?.sub;
   if (!userId) return json({ error: "unauthorized" }, 401);
 
+  let taskCreated = false;
+  let createdTask: { id: string; title: string; due_date: string | null; priority: string } | null = null;
+  let instructionSaved = false;
+  const reminderIntent = /یادم\s*بنداز|یادآوری\s*کن/.test(message);
+  const taskRequest = !/(چطور|چگونه|چجوری|آیا)/.test(message)
+    && (reminderIntent || (/(?:ثبت|اضافه|ایجاد)\s*(?:کن|کنید)?/i.test(message)
+      && /کار|تکلیف|تمرین|یادآور|وظیفه/.test(message)));
+  if (taskRequest) {
+    const colonTitle = message.match(/[:：]\s*(.+)$/)?.[1];
+    let title = (colonTitle || message)
+      .replace(/^(?:لطفاً\s*)?(?:یه|یک)\s*/,'')
+      .replace(/(?:برای\s+)?(?:پس‌فردا|پس فردا|فردا|امروز)\s*/g,'')
+      .replace(/(?:یادم\s*بنداز|یادآوری\s*کن|ثبت\s*کن(?:ید)?|اضافه\s*کن(?:ید)?|ایجاد\s*کن(?:ید)?)[.!؟?]*$/,'')
+      .trim().replace(/\s+(?:رو|را)$/,'').trim().slice(0,140);
+    if (!title) title = message.slice(0,140);
+    let dueDate: string | null = message.match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1] || null;
+    if (!dueDate && /پس‌فردا|پس فردا/.test(message)) {
+      const d = new Date(); d.setUTCDate(d.getUTCDate()+2); dueDate = d.toISOString().slice(0,10);
+    } else if (!dueDate && /فردا/.test(message)) {
+      const d = new Date(); d.setUTCDate(d.getUTCDate()+1); dueDate = d.toISOString().slice(0,10);
+    } else if (!dueDate && /امروز/.test(message)) dueDate = new Date().toISOString().slice(0,10);
+    const priority = /فوری|ضروری|خیلی مهم/.test(message) ? "high" : /کم‌اهمیت|عادی/.test(message) ? "low" : "medium";
+    const courseRows = await ctx.supabase.from("courses").select("id,name").eq("user_id", userId);
+    if (courseRows.error) return json({ error: "task_context_failed" }, 500);
+    const matchedCourse = (courseRows.data ?? []).find((course: {id:string;name:string}) =>
+      course.name && message.toLocaleLowerCase().includes(course.name.toLocaleLowerCase()));
+    const inserted = await ctx.supabase.from("tasks").insert({
+      user_id: userId, course_id: matchedCourse?.id ?? null, title,
+      note: "ثبت‌شده از طریق دستیار هم‌ترم", due_date: dueDate, priority, status: "open", source: "agent",
+    }).select("id,title,due_date,priority").single();
+    if (inserted.error) return json({ error: "task_create_failed" }, 500);
+    createdTask = inserted.data;
+    taskCreated = true;
+  }
+
+  const instructionIntent = /دستور\s*دائمی|قانون\s*دائمی/.test(message);
+  if (instructionIntent) {
+    const instructionBody = (message.match(/[:：]\s*([\s\S]+)$/)?.[1] || message).trim().slice(0,2000);
+    const instructionTitle = (instructionBody.split(/[.!؟?\n]/)[0] || "دستور دائمی").slice(0,100);
+    const savedInstruction = await ctx.supabase.from("standing_instructions").insert({
+      user_id: userId, title: instructionTitle, body: instructionBody,
+      trigger_text: "فقط با درخواست من", enabled: true, execution_policy: "manual",
+    });
+    if (savedInstruction.error) return json({ error: "instruction_save_failed" }, 500);
+    instructionSaved = true;
+  }
+
   const memoryIntent = message.match(/(?:یادت\s*باشه|به\s*خاطر\s*بسپار|از\s*این\s*به\s*بعد|ترجیح(?:م|\s*می‌دم|\s*میدم)?|هدف(?:م|\s*من)?\s*اینه|محدودیت(?:م)?\s*اینه)\s*[:،-]?\s*([\s\S]{3,1500})/i);
   let memorySaved = false;
   if (memoryIntent?.[1]) {
@@ -105,14 +152,14 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
 
   await ctx.supabase.from("agent_runs").insert({
     user_id: userId, status: "completed", input: message, result: reply.trim(),
-    plan: [{ type: "context_retrieval" }, { type: "llm_response", model: MODEL }],
+    plan: [{ type: "context_retrieval" }, ...(taskCreated ? [{ type: "task_create", task: createdTask }] : []), ...(instructionSaved ? [{ type: "instruction_save" }] : []), { type: "llm_response", model: MODEL }],
     finished_at: new Date().toISOString(),
   });
   await ctx.supabase.from("audit_events").insert({
     user_id: userId, actor: "agent", action: "chat.completed", resource_type: "conversation",
     resource_id: conversationId, outcome: "success", metadata: { model: MODEL },
   });
-  return json({ reply: reply.trim(), conversationId, model: MODEL, memorySaved });
+  return json({ reply: reply.trim(), conversationId, model: MODEL, memorySaved, taskCreated, createdTask, instructionSaved });
 });
 
 export default {
