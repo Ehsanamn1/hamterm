@@ -18,6 +18,7 @@ for (const file of required) {
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const app = readFileSync(join(root, 'app.js'), 'utf8');
 const serviceWorker = readFileSync(join(root, 'sw.js'), 'utf8');
+const cloud = readFileSync(join(root, 'cloud-client.js'), 'utf8');
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 assert.deepEqual([...new Set(duplicates)], [], 'Duplicate HTML IDs found');
