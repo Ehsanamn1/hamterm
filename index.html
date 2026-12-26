@@ -11,6 +11,16 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="companion.css" />
+  <script>
+    if ('serviceWorker' in navigator) {
+      let refreshingForWorker = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshingForWorker) return;
+        refreshingForWorker = true;
+        window.location.reload();
+      });
+    }
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -113,7 +123,7 @@
   <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true"><section class="modal" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><span class="eyebrow" id="modal-eyebrow">فضای ترم</span><h2 id="modal-title">افزودن کار جدید</h2></div><button class="icon-btn" id="modal-close" aria-label="بستن">×</button></div><div id="modal-content"></div></section></div>
   <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js" defer></script>\n  <script src="cloud-client.js" defer></script>
-  <script src="companion.js" defer></script>
+  <script src="app.js?v=10" defer></script>\n  <script src="cloud-client.js?v=10" defer></script>
+  <script src="companion.js?v=10" defer></script>
 </body>
 </html>
