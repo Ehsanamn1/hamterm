@@ -1,4 +1,5 @@
 import { withSupabase } from "npm:@supabase/server@1";
+import { parseTaskIntent } from "../_shared/agent-intent.js";
 
 const MODEL = Deno.env.get("TOKEN_HARBOR_MODEL") || "mimo-v2.6-flash:free";
 const PROVIDER_BASE_URL = (Deno.env.get("TOKEN_HARBOR_BASE_URL") || "https://tokenharbor.ai/v1").replace(/\/+$/, "");
@@ -33,25 +34,10 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   let taskCreated = false;
   let createdTask: { id: string; title: string; due_date: string | null; priority: string } | null = null;
   let instructionSaved = false;
-  const reminderIntent = /یادم\s*بنداز|یادآوری\s*کن/.test(message);
-  const taskRequest = !/(چطور|چگونه|چجوری|آیا)/.test(message)
-    && (reminderIntent || (/(?:ثبت|اضافه|ایجاد)\s*(?:کن|کنید)?/i.test(message)
-      && /کار|تکلیف|تمرین|یادآور|وظیفه/.test(message)));
+  const taskIntent = parseTaskIntent(message);
+  const taskRequest = taskIntent !== null;
   if (taskRequest) {
-    const colonTitle = message.match(/[:：]\s*(.+)$/)?.[1];
-    let title = (colonTitle || message)
-      .replace(/^(?:لطفاً\s*)?(?:یه|یک)\s*/,'')
-      .replace(/(?:برای\s+)?(?:پس‌فردا|پس فردا|فردا|امروز)\s*/g,'')
-      .replace(/(?:یادم\s*بنداز|یادآوری\s*کن|ثبت\s*کن(?:ید)?|اضافه\s*کن(?:ید)?|ایجاد\s*کن(?:ید)?)[.!؟?]*$/,'')
-      .trim().replace(/\s+(?:رو|را)$/,'').trim().slice(0,140);
-    if (!title) title = message.slice(0,140);
-    let dueDate: string | null = message.match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1] || null;
-    if (!dueDate && /پس‌فردا|پس فردا/.test(message)) {
-      const d = new Date(); d.setUTCDate(d.getUTCDate()+2); dueDate = d.toISOString().slice(0,10);
-    } else if (!dueDate && /فردا/.test(message)) {
-      const d = new Date(); d.setUTCDate(d.getUTCDate()+1); dueDate = d.toISOString().slice(0,10);
-    } else if (!dueDate && /امروز/.test(message)) dueDate = new Date().toISOString().slice(0,10);
-    const priority = /فوری|ضروری|خیلی مهم/.test(message) ? "high" : /کم‌اهمیت|عادی/.test(message) ? "low" : "medium";
+    const { title, dueDate, priority } = taskIntent;
     const courseRows = await ctx.supabase.from("courses").select("id,name").eq("user_id", userId);
     if (courseRows.error) return json({ error: "task_context_failed" }, 500);
     const matchedCourse = (courseRows.data ?? []).find((course: {id:string;name:string}) =>
