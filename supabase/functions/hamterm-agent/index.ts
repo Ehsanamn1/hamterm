@@ -34,17 +34,17 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   let createdTask: { id: string; title: string; due_date: string | null; priority: string } | null = null;
   let instructionSaved = false;
   const taskRequest = !/(چطور|چگونه|چجوری|آیا)/.test(message)
-    && /(?:ثبت|اضافه|ایجاد)\\s*(?:کن|کنید)?|یادم\\s*بنداز|یادآوری\\s*کن/i.test(message)
+    && /(?:ثبت|اضافه|ایجاد)\s*(?:کن|کنید)?|یادم\s*بنداز|یادآوری\s*کن/i.test(message)
     && /کار|تکلیف|تمرین|یادآور|وظیفه/.test(message);
   if (taskRequest) {
-    const colonTitle = message.match(/[:：]\\s*(.+)$/)?.[1];
+    const colonTitle = message.match(/[:：]\s*(.+)$/)?.[1];
     let title = (colonTitle || message)
-      .replace(/^(?:لطفاً\\s*)?(?:یه|یک)\\s*/,'')
-      .replace(/(?:برای\\s+)?(?:پس‌فردا|پس فردا|فردا|امروز)\\s*/g,'')
-      .replace(/(?:یادم\\s*بنداز|یادآوری\\s*کن|ثبت\\s*کنید?|اضافه\\s*کنید?|ایجاد\\s*کنید?)[.!؟?]*$/,'')
-      .replace(/\\s+(?:رو|را)$/,'').trim().slice(0,140);
+      .replace(/^(?:لطفاً\s*)?(?:یه|یک)\s*/,'')
+      .replace(/(?:برای\s+)?(?:پس‌فردا|پس فردا|فردا|امروز)\s*/g,'')
+      .replace(/(?:یادم\s*بنداز|یادآوری\s*کن|ثبت\s*کنید?|اضافه\s*کنید?|ایجاد\s*کنید?)[.!؟?]*$/,'')
+      .replace(/\s+(?:رو|را)$/,'').trim().slice(0,140);
     if (!title) title = message.slice(0,140);
-    let dueDate: string | null = message.match(/\\b(20\\d{2}-\\d{2}-\\d{2})\\b/)?.[1] || null;
+    let dueDate: string | null = message.match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1] || null;
     if (!dueDate && /پس‌فردا|پس فردا/.test(message)) {
       const d = new Date(); d.setUTCDate(d.getUTCDate()+2); dueDate = d.toISOString().slice(0,10);
     } else if (!dueDate && /فردا/.test(message)) {
@@ -64,10 +64,10 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     taskCreated = true;
   }
 
-  const instructionIntent = /دستور\\s*دائمی|قانون\\s*دائمی/.test(message);
+  const instructionIntent = /دستور\s*دائمی|قانون\s*دائمی/.test(message);
   if (instructionIntent) {
-    const instructionBody = (message.match(/[:：]\\s*([\\s\\S]+)$/)?.[1] || message).trim().slice(0,2000);
-    const instructionTitle = (instructionBody.split(/[.!؟?\\n]/)[0] || "دستور دائمی").slice(0,100);
+    const instructionBody = (message.match(/[:：]\s*([\s\S]+)$/)?.[1] || message).trim().slice(0,2000);
+    const instructionTitle = (instructionBody.split(/[.!؟?\n]/)[0] || "دستور دائمی").slice(0,100);
     const savedInstruction = await ctx.supabase.from("standing_instructions").insert({
       user_id: userId, title: instructionTitle, body: instructionBody,
       trigger_text: "فقط با درخواست من", enabled: true, execution_policy: "manual",
