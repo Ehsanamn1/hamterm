@@ -23,6 +23,7 @@ jobs:
         run: |
           node --check app.js
           node --check cloud-client.js
+          node --check companion.js
           node --check sw.js
       - name: Validate app structure
         run: node scripts/validate.mjs
