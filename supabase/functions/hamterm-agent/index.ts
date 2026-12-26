@@ -1,7 +1,7 @@
 import { withSupabase } from "npm:@supabase/server@1";
 
 const MODEL = Deno.env.get("TOKEN_HARBOR_MODEL") || "mimo-v2.6-flash:free";
-const PROVIDER_BASE_URL = (Deno.env.get("TOKEN_HARBOR_BASE_URL") || "https://tokenharbor.ai/v1").replace(/\\/+$/, "");
+const PROVIDER_BASE_URL = (Deno.env.get("TOKEN_HARBOR_BASE_URL") || "https://tokenharbor.ai/v1").replace(/\/+$/, "");
 const PROVIDER_URL = `${PROVIDER_BASE_URL}/chat/completions`;
 const cors = {
   "Access-Control-Allow-Origin": "https://ehsanamn1.github.io",
@@ -30,7 +30,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   const userId = ctx.userClaims?.sub;
   if (!userId) return json({ error: "unauthorized" }, 401);
 
-  const memoryIntent = message.match(/(?:یادت\\s*باشه|به\\s*خاطر\\s*بسپار|از\\s*این\\s*به\\s*بعد|ترجیح(?:م|\\s*می‌دم|\\s*میدم)?|هدف(?:م|\\s*من)?\\s*اینه|محدودیت(?:م)?\\s*اینه)\\s*[:،-]?\\s*([\\s\\S]{3,1500})/i);
+  const memoryIntent = message.match(/(?:یادت\s*باشه|به\s*خاطر\s*بسپار|از\s*این\s*به\s*بعد|ترجیح(?:م|\s*می‌دم|\s*میدم)?|هدف(?:م|\s*من)?\s*اینه|محدودیت(?:م)?\s*اینه)\\s*[:،-]?\s*([\s\S]{3,1500})/i);
   let memorySaved = false;
   if (memoryIntent?.[1]) {
     const memoryContent = memoryIntent[1].trim().slice(0, 1500);
