@@ -57,3 +57,8 @@ body.dark .memory-item{background:#1B2940;border-color:#2A3952}
 body.dark .memory-copy small{background:#1D3554;color:#B9D8FF}
 body.dark .theme-toggle{background:#1B2940;color:#B9D8FF;border-color:#2A3952}
 @media(max-width:680px){.theme-toggle{width:34px;height:34px;min-width:34px;min-height:34px}}
+
+/* Visible connection states for the assistant bootstrap banner. */
+.demo-banner[data-kind="success"]{background:#f1f8f5;border-color:#e1eee8;color:#548c78}
+.demo-banner[data-kind="error"]{background:#fff7f7;border-color:#f1e4e4;color:#a76a6a}
+.demo-banner .agent-retry-btn{margin-inline-start:auto;min-height:30px;padding:0 10px;white-space:nowrap;flex:none}
