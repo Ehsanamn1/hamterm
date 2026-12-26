@@ -14,6 +14,7 @@
   let syncing = false;
   let syncTimer = null;
   let activeConversationId = null;
+  let bootstrapInFlight = null;
   const app = () => window.HamTermApp;
   const setOrb = mode => {
     const current = app();
@@ -34,6 +35,39 @@
     const dot = $('#cloud-status-dot');
     if (dot) dot.dataset.kind = kind;
   };
+  function setAgentBanner(message, kind = 'neutral', retryable = false) {
+    const banner = $('#agent-mode-banner');
+    if (!banner) return;
+    banner.dataset.kind = kind;
+    const icon = document.createElement('span');
+    icon.textContent = kind === 'success' ? '✓' : kind === 'error' ? '!' : '…';
+    const copy = document.createElement('p');
+    copy.textContent = message;
+    banner.replaceChildren(icon, copy);
+    if (retryable) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'outline-btn agent-retry-btn';
+      button.textContent = 'تلاش دوباره';
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        button.textContent = 'در حال تلاش...';
+        const ok = await retryConnection();
+        if (button.isConnected) {
+          button.disabled = false;
+          button.textContent = ok ? 'اتصال برقرار شد' : 'تلاش دوباره';
+        }
+      });
+      banner.append(button);
+    }
+  }
+
+  function connectionErrorMessage(error) {
+    if (/anonymous|disabled|not enabled/i.test(error?.message || '')) {
+      return 'ورود ناشناس Supabase فعال نیست. در تنظیمات Authentication گزینه Anonymous Sign-ins را فعال کن.';
+    }
+    return errorText(error);
+  }
   const errorText = error => {
     const code = error?.code || error?.name || '';
     if (code === 'Invalid login credentials') return 'ایمیل یا رمز عبور درست نیست.';
@@ -234,60 +268,103 @@
   }
 
   async function bootstrapCloud() {
-    if (!session?.user || !app()) return;
-    const userId = session.user.id;
-    activeConversationId = null;
-    const localRaw = localStorage.getItem(STORAGE_KEY);
-    const migrationKey = 'hamterm-migrated-' + userId;
-    const migrated = localStorage.getItem(migrationKey) === '1';
-    const localState = app().getState();
-    syncing = true;
-    try {
-      if (localRaw && !migrated) {
-        // Preserve the existing local workspace and copy it to the new anonymous cloud identity.
-        ensureCloudIds(localState);
-        await uploadState(localState);
-        if (localState.chat?.length) {
-          activeConversationId = uuid();
-          localStorage.setItem('hamterm-conversation-' + userId, activeConversationId);
-          const messages = localState.chat.slice(-60).map(item => ({
-            id: uuid(),
-            user_id: userId,
-            conversation_id: activeConversationId,
-            role: item.role === 'user' ? 'user' : 'assistant',
-            content: String(item.text || '').slice(0, 12000),
-            created_at: item.at || new Date().toISOString()
-          })).filter(item => item.content.trim());
-          if (messages.length) {
-            const migratedMessages = await client.from('agent_messages').insert(messages);
-            if (migratedMessages.error) throw migratedMessages.error;
-          }
-        }
-        localStorage.setItem(migrationKey, '1');
-      }
-      await flushPendingDeletes();
-      const remoteRows = await pullRows(userId);
-      const remoteState = normalizeCloudRows(localState, remoteRows);
-      if (migrated && localRaw) {
-        remoteState.courses = mergeById(remoteState.courses, localState.courses);
-        remoteState.tasks = mergeById(remoteState.tasks, localState.tasks);
-        remoteState.instructions = mergeById(remoteState.instructions, localState.instructions);
-        remoteState.approvals = mergeById(remoteState.approvals, localState.approvals);
-      }
-      app().replaceState(remoteState);
-      cloudReady = true;
-      await uploadState(app().getState());
-      status('حساب متصل است؛ داده‌های ترم و گفت‌وگو همگام می‌شوند.', 'success');
-      const banner = $('#agent-mode-banner');
-      if (banner) banner.innerHTML = '<span>✓</span><p>دستیار هوش مصنوعی فعال است. گفت‌وگو با مدل از مسیر امن سرور انجام می‌شود و تاریخچه به حساب تو متصل است.</p>';
-      app().renderAll();
-      await refreshMemories();
-    } catch (error) {
+    if (!session?.user) {
       cloudReady = false;
-      status('اتصال برقرار شد، اما همگام‌سازی کامل نشد: ' + (error.message || 'خطای نامشخص'), 'error');
+      setAgentBanner('نشست شخصی هنوز برقرار نشده است.', 'error', true);
+      return false;
+    }
+    if (!app()) {
+      cloudReady = false;
+      setAgentBanner('برنامهٔ هم‌ترم هنوز آماده نشده است؛ صفحه را تازه‌سازی کن.', 'error', true);
+      return false;
+    }
+    if (bootstrapInFlight) return bootstrapInFlight;
+
+    const run = (async () => {
+      const userId = session.user.id;
+      let stage = 'آماده‌سازی فضای شخصی';
+      syncing = true;
+      cloudReady = false;
+      try {
+        setAgentBanner('نشست امن برقرار شد؛ در حال آماده‌سازی اطلاعات ترم...', 'neutral');
+        status('در حال آماده‌سازی فضای شخصی...', 'neutral');
+
+        stage = 'خواندن داده‌های ذخیره‌شده در این دستگاه';
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        const migrationKey = 'hamterm-migrated-' + userId;
+        const migrated = localStorage.getItem(migrationKey) === '1';
+        const localState = app().getState();
+
+        if (localRaw && !migrated) {
+          stage = 'انتقال داده‌های قبلی به فضای شخصی';
+          setAgentBanner('در حال انتقال درس‌ها و کارهای قبلی به فضای شخصی...', 'neutral');
+          ensureCloudIds(localState);
+          await uploadState(localState);
+          if (localState.chat?.length) {
+            activeConversationId = uuid();
+            localStorage.setItem('hamterm-conversation-' + userId, activeConversationId);
+            const messages = localState.chat.slice(-60).map(item => ({
+              id: uuid(),
+              user_id: userId,
+              conversation_id: activeConversationId,
+              role: item.role === 'user' ? 'user' : 'assistant',
+              content: String(item.text || '').slice(0, 12000),
+              created_at: item.at || new Date().toISOString()
+            })).filter(item => item.content.trim());
+            if (messages.length) {
+              const migratedMessages = await client.from('agent_messages').insert(messages);
+              if (migratedMessages.error) throw migratedMessages.error;
+            }
+          }
+          localStorage.setItem(migrationKey, '1');
+        }
+
+        stage = 'دریافت اطلاعات حساب از Supabase';
+        setAgentBanner('اتصال پایدار شد؛ در حال دریافت درس‌ها، وظایف و تاریخچه...', 'neutral');
+        await flushPendingDeletes();
+        const remoteRows = await pullRows(userId);
+        const remoteState = normalizeCloudRows(localState, remoteRows);
+        if (migrated && localRaw) {
+          remoteState.courses = mergeById(remoteState.courses, localState.courses);
+          remoteState.tasks = mergeById(remoteState.tasks, localState.tasks);
+          remoteState.instructions = mergeById(remoteState.instructions, localState.instructions);
+          remoteState.approvals = mergeById(remoteState.approvals, localState.approvals);
+        }
+
+        stage = 'اعمال اطلاعات دریافت‌شده در برنامه';
+        app().replaceState(remoteState);
+
+        stage = 'ذخیره‌سازی نهایی اطلاعات ترم';
+        setAgentBanner('اطلاعات دریافت شد؛ در حال نهایی‌کردن همگام‌سازی...', 'neutral');
+        await uploadState(app().getState());
+
+        cloudReady = true;
+        status('حساب متصل است؛ داده‌های ترم همگام شدند و دستیار آمادهٔ ارسال پیام است.', 'success');
+        setAgentBanner('اتصال برقرار شد. هم‌ترم آمادهٔ گفت‌وگو با دستیار هوشمند است.', 'success');
+        app().renderAll();
+        try { await refreshMemories(); }
+        catch (memoryError) { console.warn('HamTerm memory refresh failed:', memoryError); }
+        return true;
+      } catch (error) {
+        cloudReady = false;
+        bootstrappedUserId = null;
+        const detail = connectionErrorMessage(error);
+        const message = 'راه‌اندازی دستیار در مرحلهٔ «' + stage + '» ناموفق بود: ' + detail;
+        status(message, 'error');
+        setAgentBanner(message, 'error', true);
+        console.error('HamTerm bootstrap failed at ' + stage + ':', error);
+        return false;
+      } finally {
+        syncing = false;
+        renderAuth();
+      }
+    })();
+
+    bootstrapInFlight = run;
+    try {
+      return await run;
     } finally {
-      syncing = false;
-      renderAuth();
+      if (bootstrapInFlight === run) bootstrapInFlight = null;
     }
   }
 
@@ -422,25 +499,69 @@
     session = nextSession;
     renderAuth();
     if (nextUserId) {
-      if (bootstrappedUserId !== nextUserId) {
+      if (bootstrappedUserId !== nextUserId || !cloudReady) {
         bootstrappedUserId = nextUserId;
-        await bootstrapCloud();
+        const ready = await bootstrapCloud();
+        if (!ready && bootstrappedUserId === nextUserId) bootstrappedUserId = null;
+        return ready;
       }
-    } else {
+      return true;
+    }
+
+    bootstrappedUserId = null;
+    cloudReady = false;
+    activeConversationId = null;
+    status('نشست شخصی فعال نیست؛ برای شروع، اتصال ناشناس Supabase را بررسی کن.', 'warning');
+    setAgentBanner('برای فعال‌شدن دستیار، نشست ناشناس Supabase باید برقرار شود.', 'error', true);
+    return false;
+  }
+
+  async function retryConnection() {
+    if (!client) {
+      const message = 'کتابخانهٔ اتصال ابری بارگذاری نشده است؛ اتصال اینترنت یا CDN را بررسی کن.';
+      status(message, 'error');
+      setAgentBanner(message, 'error', true);
+      return false;
+    }
+
+    setAgentBanner('در حال بررسی دوبارهٔ نشست امن...', 'neutral');
+    status('در حال بررسی نشست و اتصال Supabase...', 'neutral');
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      let nextSession = data?.session || null;
+      if (!nextSession?.user) {
+        const guestResult = await client.auth.signInAnonymously({
+          options: { data: { display_name: 'دانشجو' } }
+        });
+        if (guestResult.error) throw guestResult.error;
+        nextSession = guestResult.data?.session || null;
+      }
+      if (!nextSession?.user) throw new Error('Supabase نشست کاربر را برنگرداند.');
       bootstrappedUserId = null;
+      return await handleSession(nextSession);
+    } catch (error) {
       cloudReady = false;
-      activeConversationId = null;
-      status('نشست شخصی فعال نیست؛ برای شروع، اتصال ناشناس Supabase را بررسی کن.', 'warning');
-      const banner = $('#agent-mode-banner');
-      if (banner) banner.innerHTML = '<span>ⓘ</span><p>برای فعال‌شدن ایجنت، نشست ناشناس Supabase باید برقرار شود. هیچ ثبت‌نامی لازم نیست.</p>';
+      bootstrappedUserId = null;
+      const message = 'اتصال دوباره ناموفق بود: ' + connectionErrorMessage(error);
+      status(message, 'error');
+      setAgentBanner(message, 'error', true);
+      console.error('HamTerm retry connection failed:', error);
+      return false;
     }
   }
+
   async function init() {
     if (!client) {
-      status('کتابخانه اتصال ابری بارگذاری نشد؛ اتصال اینترنت یا CDN را بررسی کن.', 'error');
+      const message = 'کتابخانهٔ اتصال ابری بارگذاری نشد؛ اتصال اینترنت یا CDN را بررسی کن.';
+      status(message, 'error');
+      setAgentBanner(message, 'error', true);
       return;
     }
-    $('#cloud-sync-now')?.addEventListener('click', bootstrapCloud);
+
+    setAgentBanner('در حال بررسی نشست امن و اتصال Supabase...', 'neutral');
+    status('در حال بررسی نشست امن...', 'neutral');
+    $('#cloud-sync-now')?.addEventListener('click', retryConnection);
     window.addEventListener('focus', refreshCloud);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
@@ -455,29 +576,31 @@
         setTimeout(() => handleSession(nextSession), 0);
       }
     });
-    const { data, error } = await client.auth.getSession();
-    if (error) {
-      status(errorText(error), 'error');
-      return;
-    }
-    if (data?.session) {
-      await handleSession(data.session);
-      return;
-    }
-    status('در حال ساخت فضای شخصی بدون ثبت‌نام...', 'neutral');
-    const { data: guestData, error: guestError } = await client.auth.signInAnonymously({
-      options: { data: { display_name: 'دانشجو' } }
-    });
-    if (guestError) {
-      const message = /anonymous|disabled|not enabled/i.test(guestError.message || '')
-        ? 'ورود ناشناس در تنظیمات Supabase فعال نیست. از Authentication → Sign In / Providers، گزینه‌ی Anonymous Sign-ins را فعال کن.'
-        : errorText(guestError);
+
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      if (data?.session) {
+        await handleSession(data.session);
+        return;
+      }
+
+      status('در حال ساخت فضای شخصی بدون ثبت‌نام...', 'neutral');
+      setAgentBanner('در حال ساخت نشست ناشناس و امن؛ ثبت‌نام لازم نیست...', 'neutral');
+      const { data: guestData, error: guestError } = await client.auth.signInAnonymously({
+        options: { data: { display_name: 'دانشجو' } }
+      });
+      if (guestError) throw guestError;
+      if (!guestData?.session?.user) throw new Error('نشست ناشناس ساخته شد اما اطلاعات کاربر برنگشت.');
+      await handleSession(guestData.session);
+    } catch (error) {
+      cloudReady = false;
+      bootstrappedUserId = null;
+      const message = 'شروع اتصال ناموفق بود: ' + connectionErrorMessage(error);
       status(message, 'error');
-      const banner = $('#agent-mode-banner');
-      if (banner) banner.innerHTML = '<span>ⓘ</span><p>' + message + '</p>';
-      return;
+      setAgentBanner(message, 'error', true);
+      console.error('HamTerm initialization failed:', error);
     }
-    await handleSession(guestData.session);
   }
   window.HamTermCloud = {
     isAuthenticated: () => Boolean(session?.user),
