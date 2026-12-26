@@ -25,6 +25,8 @@ jobs:
           node --check cloud-client.js
           node --check companion.js
           node --check sw.js
+      - name: Test agent intent parser
+        run: node scripts/test-agent-intent.mjs
       - name: Validate app structure
         run: node scripts/validate.mjs
       - name: Assemble browser preview
