@@ -98,7 +98,7 @@
   }
   function mergeById(remote, local) {
     const map = new Map((remote || []).map(item => [item.id, item]));
-    (local || []).forEach(item => map.set(item.id, item));
+    (local || []).forEach(item => { if (!map.has(item.id)) map.set(item.id, item); });
     return [...map.values()];
   }
   async function pullRows(userId) {
@@ -213,6 +213,24 @@
       renderAuth();
     }
   }
+
+  async function refreshCloud() {
+    if (!cloudReady || !session?.user || syncing || !app()) return;
+    try {
+      syncing = true;
+      const local = app().getState();
+      const remote = await pullRows(session.user.id);
+      const next = normalizeCloudRows(local, remote);
+      next.courses = mergeById(next.courses, local.courses);
+      next.tasks = mergeById(next.tasks, local.tasks);
+      next.instructions = mergeById(next.instructions, local.instructions);
+      next.approvals = mergeById(next.approvals, local.approvals);
+      app().replaceState(next);
+    } catch (error) {
+      status('همگام‌سازی پس‌زمینه کامل نشد؛ داده‌های محلی حفظ شده‌اند. ' + (error.message || ''), 'warning');
+    } finally { syncing = false; }
+  }
+
   function queueSync() {
     if (!cloudReady || !session?.user || syncing) return;
     clearTimeout(syncTimer);
@@ -326,6 +344,9 @@
       else await handleSession(null);
     });
     $('#cloud-sync-now')?.addEventListener('click', bootstrapCloud);
+    window.addEventListener('focus', refreshCloud);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshCloud(); });
+    setInterval(refreshCloud, 60000);
     client.auth.onAuthStateChange((_event, nextSession) => {
       if (nextSession?.user?.id !== session?.user?.id) {
         session = nextSession;
@@ -342,6 +363,7 @@
     queueSync,
     send,
     deleteRemote,
+    refreshCloud,
     init
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
