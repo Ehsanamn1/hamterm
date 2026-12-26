@@ -55,7 +55,7 @@ assert.match(app, /\$\$\('\.nav-item, \.mobile-nav-item'\)\.forEach/, 'Desktop a
 assert.match(app, /function normalizeState\(/, 'State normalization is missing');
 assert.match(app, /function trapModalFocus\(/, 'Modal focus management is missing');
 assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synchronization is missing');
-assert.match(serviceWorker, /hamterm-static-v10/, 'Service worker cache version was not bumped');
+assert.match(serviceWorker, /hamterm-static-v11/, 'Service worker cache version was not bumped');
 
 assert.match(html, /app\.js\?v=10/, 'App script must use the current cache-busting version');
 assert.match(html, /cloud-client\.js\?v=10/, 'Cloud client must use the current cache-busting version');
