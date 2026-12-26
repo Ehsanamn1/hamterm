@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const required = [
   'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'manifest.webmanifest',
-  'sw.js', 'assets/icon.svg', '.nojekyll'
+  'sw.js', 'assets/icon.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', '.nojekyll'
 ];
 
 for (const file of required) {
@@ -33,9 +33,11 @@ assert.match(html, /id="main-content" tabindex="-1"/, 'Main content focus target
 assert.match(html, /aria-pressed="false"><svg viewBox="0 0 24 24"/, 'Voice input must have a labeled semantic control');
 assert.match(app, /function speakAssistantMessage\(/, 'Speech playback is missing');
 assert.match(app, /setOrb\('speaking'\)/, 'Speaking state is not connected to the companion');
-assert.match(html, /MVP 0\.4\.0/, 'HTML version label is out of date');
+assert.match(html, /MVP 0\.5\.0/, 'HTML version label is out of date');
 assert.equal((html.match(/class="mobile-nav-item/g) || []).length, 4, 'Mobile bottom navigation must have exactly four destinations');
-assert.match(html, /id="companion-dock"/, 'Persistent assistant entry point is missing');
+assert.ok(!html.includes('id="companion-dock"'), 'Floating assistant dock must not be present');
+assert.match(html, /id="theme-toggle"/, 'Quick theme toggle is missing');
+assert.match(html, /id="memory-list"/, 'Persistent memory panel is missing');
 assert.match(html, /data-mascot/, 'The live companion character is missing');
 assert.match(companion, /hamterm:mascot-state/, 'Mascot state events are missing');
 assert.match(companionCss, /prefers-reduced-motion:reduce/, 'Reduced-motion support is missing');
@@ -52,7 +54,7 @@ assert.match(app, /\$\$\('\.nav-item, \.mobile-nav-item'\)\.forEach/, 'Desktop a
 assert.match(app, /function normalizeState\(/, 'State normalization is missing');
 assert.match(app, /function trapModalFocus\(/, 'Modal focus management is missing');
 assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synchronization is missing');
-assert.match(serviceWorker, /hamterm-static-v5/, 'Service worker cache version was not bumped');
+assert.match(serviceWorker, /hamterm-static-v6/, 'Service worker cache version was not bumped');
 assert.match(serviceWorker, /key\.startsWith\(CACHE_PREFIX\)/, 'Service worker cache cleanup must remain app-scoped');
 
 console.log(`HamTerm validation passed: ${required.length} required files, ${ids.length} unique HTML IDs, local asset references, state safeguards, navigation, and cache policy.`);
