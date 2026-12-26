@@ -46,7 +46,8 @@ assert.match(readFileSync(join(root, 'tokens.css'), 'utf8'), /--ht-color-blue-60
 for (const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
   const ref = match[1];
   if (/^(?:https?:|data:|mailto:)/i.test(ref)) continue;
-  assert.ok(existsSync(join(root, ref)), `Broken local reference: ${ref}`);
+  const localPath = ref.split(/[?#]/, 1)[0];
+  assert.ok(existsSync(join(root, localPath)), `Broken local reference: ${ref}`);
 }
 
 assert.match(app, /\$\$\('\.view'\)\.forEach/, 'View navigation must update every panel');
