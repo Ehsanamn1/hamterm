@@ -2,7 +2,7 @@ name: Validate HamTerm feature branch
 
 on:
   push:
-    branches: [feat/mvp-0.3-0.4]
+    branches: [feat/mvp-0.3-0.4, feat/hamterm-live-companion-ui]
   pull_request:
     branches: [main]
 
@@ -23,6 +23,19 @@ jobs:
         run: |
           node --check app.js
           node --check cloud-client.js
+          node --check companion.js
           node --check sw.js
       - name: Validate app structure
         run: node scripts/validate.mjs
+      - name: Assemble browser preview
+        run: |
+          mkdir -p preview/assets
+          cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js manifest.webmanifest sw.js preview/
+          cp assets/icon.svg preview/assets/
+          cp .nojekyll preview/
+      - name: Upload browser preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hamterm-ui-preview
+          path: preview/
+          if-no-files-found: error

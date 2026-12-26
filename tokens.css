@@ -1,0 +1,34 @@
+/* HamTerm design tokens — UI/UX Pro Max output adapted for Persian student SaaS */
+/* Layer 1: primitives */
+:root{
+  --ht-color-blue-600:#2563EB;--ht-color-blue-500:#3B82F6;--ht-color-orange-600:#EA580C;--ht-color-orange-700:#C2410C;
+  --ht-color-slate-950:#0F172A;--ht-color-slate-800:#1E293B;--ht-color-slate-600:#475569;--ht-color-slate-500:#64748B;
+  --ht-color-slate-200:#E2E8F0;--ht-color-slate-50:#F8FAFC;--ht-color-white:#FFFFFF;--ht-color-red-600:#DC2626;--ht-color-teal-500:#43AAA1;
+  --ht-space-1:4px;--ht-space-2:8px;--ht-space-3:12px;--ht-space-4:16px;--ht-space-6:24px;--ht-space-8:32px;--ht-space-12:48px;
+  --ht-radius-control:14px;--ht-radius-card:20px;--ht-radius-pill:999px;
+  --ht-font-ui:'Vazirmatn','Plus Jakarta Sans',Tahoma,sans-serif;
+  --ht-shadow-sm:0 2px 6px rgba(31,67,86,.025);--ht-shadow-md:0 12px 28px rgba(31,67,86,.045);
+  --ht-motion-fast:160ms;--ht-motion-normal:240ms;--ht-motion-slow:420ms;
+}
+/* Layer 2: semantic tokens */
+:root{
+  --ht-bg:var(--ht-color-slate-50);--ht-surface:var(--ht-color-white);--ht-surface-raised:#FFFFFF;
+  --ht-ink:var(--ht-color-slate-800);--ht-muted:var(--ht-color-slate-600);
+  --ht-primary:var(--ht-color-blue-600);--ht-primary-deep:#1D4ED8;--ht-secondary:var(--ht-color-blue-500);
+  --ht-accent:var(--ht-color-orange-600);--ht-accent-strong:var(--ht-color-orange-700);
+  --ht-primary-soft:#E9EFF8;--ht-border:var(--ht-color-slate-200);--ht-danger:var(--ht-color-red-600);
+  --ht-chat-bg:#F1F5F9;--ht-chat-text:#334155;--ht-success:#287C66;
+}
+/* Layer 3: component tokens */
+:root{
+  --ht-nav-idle:var(--ht-color-slate-600);--ht-nav-active-bg:var(--ht-primary-soft);--ht-nav-active-fg:var(--ht-primary-deep);
+  --ht-button-bg:var(--ht-primary);--ht-button-fg:#FFFFFF;--ht-button-shadow:var(--ht-primary-deep);
+  --ht-control-size:44px;--ht-card-radius:var(--ht-radius-card);--ht-dock-bg:rgba(255,255,255,.96);--ht-glass-blur:16px;
+}
+body.dark{
+  --ht-bg:#0F172A;--ht-surface:#182337;--ht-surface-raised:#1E293B;--ht-ink:#E2E8F0;--ht-muted:#CBD5E1;
+  --ht-primary:#93C5FD;--ht-primary-deep:#BFDBFE;--ht-secondary:#60A5FA;--ht-accent:#FB923C;--ht-accent-strong:#C2410C;
+  --ht-primary-soft:#1E3A5F;--ht-border:#334155;--ht-danger:#F87171;--ht-chat-bg:#243244;--ht-chat-text:#E2E8F0;--ht-success:#86D5B6;
+  --ht-nav-idle:#CBD5E1;--ht-nav-active-bg:#1E3A5F;--ht-nav-active-fg:#BFDBFE;
+  --ht-button-bg:#2563EB;--ht-button-shadow:#1D4ED8;--ht-dock-bg:rgba(24,35,55,.98);
+}
