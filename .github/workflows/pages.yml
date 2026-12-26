@@ -19,12 +19,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Rebuild MVP archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat artifacts/hamterm-mvp.zip.b64.* | base64 --decode > /tmp/hamterm-mvp.zip
+          unzip -t /tmp/hamterm-mvp.zip
+          mkdir -p public
+          unzip -q /tmp/hamterm-mvp.zip -d /tmp/hamterm-unpacked
+          cp -a /tmp/hamterm-unpacked/hamterm-mvp/. public/
+          test -s public/index.html
+          test -s public/app.js
+          test -s public/styles.css
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: ./public
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
