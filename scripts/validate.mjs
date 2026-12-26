@@ -54,7 +54,14 @@ assert.match(app, /\$\$\('\.nav-item, \.mobile-nav-item'\)\.forEach/, 'Desktop a
 assert.match(app, /function normalizeState\(/, 'State normalization is missing');
 assert.match(app, /function trapModalFocus\(/, 'Modal focus management is missing');
 assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synchronization is missing');
-assert.match(serviceWorker, /hamterm-static-v9/, 'Service worker cache version was not bumped');
+assert.match(serviceWorker, /hamterm-static-v10/, 'Service worker cache version was not bumped');
+
+assert.match(html, /app\\.js\\?v=10/, 'App script must use the current cache-busting version');
+assert.match(html, /cloud-client\\.js\\?v=10/, 'Cloud client must use the current cache-busting version');
+assert.match(html, /companion\\.js\\?v=10/, 'Companion script must use the current cache-busting version');
+assert.match(html, /controllerchange[\\s\\S]*?location\\.reload\\(\\)/, 'A newly activated service worker must refresh the running page');
+assert.match(serviceWorker, /request\\.destination === 'script'[\\s\\S]*?fetch\\(request, \\{ cache: 'no-store' \\}\\)/, 'JavaScript assets must bypass stale browser cache entries');
+
 assert.match(serviceWorker, /key\.startsWith\(CACHE_PREFIX\)/, 'Service worker cache cleanup must remain app-scoped');
 assert.match(app, /return window\.HamTermCloud\.send\(q\)/, 'Chat submit must await the cloud send result');
 assert.match(cloud, /async function send\(message\)[\s\S]*?try \{[\s\S]*?currentApp\.addChat\('user', cleanMessage\)/, 'Chat setup and local persistence must be protected by the send error handler');
