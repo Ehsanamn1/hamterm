@@ -272,9 +272,6 @@
       if (banner) banner.innerHTML = '<span>✓</span><p>دستیار هوش مصنوعی فعال است. گفت‌وگو با مدل از مسیر امن سرور انجام می‌شود و تاریخچه به حساب تو متصل است.</p>';
       app().renderAll();
       await refreshMemories();
-      if (data.taskCreated || data.instructionSaved) await refreshCloud();
-      if (data.taskCreated) status('کار جدید به فهرست تمرین‌ها اضافه شد.', 'success');
-      else if (data.instructionSaved) status('دستور دائمی ذخیره شد و فقط با درخواست تو اجرا می‌شود.', 'success');
     } catch (error) {
       cloudReady = false;
       status('اتصال برقرار شد، اما همگام‌سازی کامل نشد: ' + (error.message || 'خطای نامشخص'), 'error');
@@ -363,6 +360,9 @@
       app().setOrb('success');
       status(data.memorySaved ? 'پاسخ دریافت شد؛ حافظه‌ی جدید هم ذخیره شد.' : 'پاسخ مدل دریافت و در تاریخچه ذخیره شد.', 'success');
       await refreshMemories();
+      if (data.taskCreated || data.instructionSaved) await refreshCloud();
+      if (data.taskCreated) status('کار جدید به فهرست تمرین‌ها اضافه شد.', 'success');
+      else if (data.instructionSaved) status('دستور دائمی ذخیره شد و فقط با درخواست تو اجرا می‌شود.', 'success');
     } catch (error) {
       const message = error?.context?.status === 503
         ? 'کلید Token Harbor در Secrets پیدا نشد یا هنوز فعال نشده است.'
