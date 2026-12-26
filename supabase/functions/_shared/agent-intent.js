@@ -29,9 +29,10 @@ export function parseTaskIntent(input, now = new Date()) {
   const dateMatch = message.match(ISO_DATE);
   if (dateMatch && !isValidIsoDate(dateMatch[0])) return null;
   const colonTitle = message.match(/[:：]\s*(.+)$/)?.[1];
-  let title = colonTitle || message.replace(EXPLICIT_TASK_START, "").replace(EXPLICIT_TASK_END, "")
+  let title = (colonTitle || message.replace(EXPLICIT_TASK_START, "").replace(EXPLICIT_TASK_END, ""))
     .replace(/(?:برای\s+)?(?:پس‌فردا|پس فردا|فردا|امروز)\s*/g, "")
     .replace(/\b20\d{2}-\d{2}-\d{2}\b/g, "")
+    .replace(/فوری|ضروری|خیلی مهم|کم‌اهمیت|عادی/g, "")
     .replace(/^(?:یه|یک)\s*(?:کار|تکلیف|تمرین)?\s*/,"").trim()
     .replace(/^[:：،\s]+|[.!؟?\s]+$/g, "").replace(/\s+(?:رو|را)$/,"").trim();
   if (!title || (!TASK_NOUN.test(title) && !startsWithExplicitAction)) return null;
