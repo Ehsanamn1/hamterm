@@ -162,3 +162,5 @@ body.dark .companion-dock-copy strong{color:var(--ht-primary-deep)}
 body.dark .companion-dock-copy small{color:var(--ht-muted)}
 body.dark .message-bubble{background:var(--ht-chat-bg);color:var(--ht-chat-text)}
 body.dark .message-meta small{color:var(--ht-muted)}
+
+@media(max-width:680px){.assistant-side .side-orb-panel{display:none}}
