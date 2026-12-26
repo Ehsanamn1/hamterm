@@ -105,7 +105,7 @@
     const names = ['profiles','courses','tasks','standing_instructions','approvals','agent_messages'];
     const requests = names.map(name => name === 'profiles'
       ? client.from(name).select('*').eq('id', userId).maybeSingle()
-      : client.from(name).select('*').eq('user_id', userId).order('created_at', { ascending: true }).limit(name === 'agent_messages' ? 100 : 1000));
+      : client.from(name).select('*').eq('user_id', userId).order('created_at', { ascending: name !== 'agent_messages' }).limit(name === 'agent_messages' ? 100 : 1000));
     const results = await Promise.all(requests);
     const failed = results.find(result => result.error);
     if (failed) throw failed.error;
@@ -172,6 +172,7 @@
   async function bootstrapCloud() {
     if (!session?.user || !app()) return;
     const userId = session.user.id;
+    activeConversationId = null;
     const localRaw = localStorage.getItem(STORAGE_KEY);
     const migrationKey = 'hamterm-migrated-' + userId;
     const migrated = localStorage.getItem(migrationKey) === '1';
