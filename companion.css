@@ -2,9 +2,6 @@
 :root{--bg:var(--ht-bg);--surface:var(--ht-surface);--surface-2:var(--ht-surface-raised);--text:var(--ht-ink);--muted:var(--ht-muted);--line:var(--ht-border);--navy:var(--ht-primary-deep);--blue:var(--ht-primary);--teal:var(--ht-color-teal-500);--teal-soft:#E8F7F6;--blue-soft:var(--ht-primary-soft);--radius:var(--ht-radius-card);font-family:var(--ht-font-ui);color:var(--ht-ink);background:var(--ht-bg)}
 body{background:var(--ht-bg);font-family:var(--ht-font-ui);font-size:15px;color:var(--ht-ink)}
 body.dark{--bg:var(--ht-bg);--surface:var(--ht-surface);--surface-2:var(--ht-surface-raised);--text:var(--ht-ink);--muted:var(--ht-muted);--line:var(--ht-border);--navy:var(--ht-primary-deep);--blue:var(--ht-primary);--teal:#77C7C1;--teal-soft:#203A42;--blue-soft:var(--ht-primary-soft)}
-body{background:var(--ht-bg)}
-:root{--bg:var(--ht-bg);--surface:var(--ht-surface);--surface-2:#f8fbfc;--text:var(--ht-ink);--muted:var(--ht-muted);--line:var(--ht-border);--navy:var(--ht-primary-deep);--blue:var(--ht-primary);--teal:#43aaa1;--teal-soft:var(--ht-primary-soft);--blue-soft:#edf6f8;--radius:20px}
-body.dark{--ht-bg:#101d29;--ht-surface:#192a39;--ht-ink:#e5edf3;--ht-muted:#a1b1bf;--ht-primary:#77c7c1;--ht-primary-deep:#a2d8d1;--ht-primary-soft:#203a42;--ht-violet:#aaa2e2;--ht-warm:#e0b477;--ht-border:#304352;--bg:var(--ht-bg);--surface:var(--ht-surface);--surface-2:#1d3140;--text:var(--ht-ink);--muted:var(--ht-muted);--line:var(--ht-border);--navy:#9dc9d3;--blue:#77c7c1;--teal:#77c7c1;--teal-soft:#203a42;--blue-soft:#213744}
 .panel,.stat-card,.course-card,.course-summary-strip{border-radius:20px}
 .panel,.stat-card{box-shadow:0 2px 6px rgba(31,67,86,.025),0 12px 28px rgba(31,67,86,.045)}
 .primary-btn{min-height:44px;border-radius:14px;background:linear-gradient(145deg,#3B82F6,#2563EB);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 5px 0 var(--ht-button-shadow),0 9px 18px rgba(37,99,235,.13);transition:transform .18s var(--ht-motion),box-shadow .18s var(--ht-motion),filter .18s}
@@ -154,3 +151,14 @@ body.reduce-motion .mascot-body,body.reduce-motion .mascot-antenna,body.reduce-m
 body.dark .message-bubble{background:var(--ht-chat-bg);color:var(--ht-chat-text)}
 body.dark .message.user .message-bubble{background:#234339;color:#D2E8E2}
 body.dark .message-meta small{color:#CBD5E1}
+
+/* Final semantic theme overrides: all UI accents resolve through tokens.css. */
+:root{--bg:var(--ht-bg);--surface:var(--ht-surface);--surface-2:var(--ht-surface-raised);--text:var(--ht-ink);--muted:var(--ht-muted);--line:var(--ht-border);--navy:var(--ht-primary-deep);--blue:var(--ht-primary);--teal:var(--ht-color-teal-500);--teal-soft:var(--ht-primary-soft);--blue-soft:var(--ht-primary-soft)}
+body.dark{--bg:var(--ht-bg);--surface:var(--ht-surface);--surface-2:var(--ht-surface-raised);--text:var(--ht-ink);--muted:var(--ht-muted);--line:var(--ht-border);--navy:var(--ht-primary-deep);--blue:var(--ht-primary);--teal:#77C7C1;--teal-soft:var(--ht-primary-soft);--blue-soft:var(--ht-primary-soft)}
+body.dark .mobile-nav-item{color:var(--ht-nav-idle)}
+body.dark .mobile-nav-item.active{color:var(--ht-nav-active-fg);background:var(--ht-nav-active-bg)}
+body.dark .companion-dock{background:var(--ht-dock-bg)}
+body.dark .companion-dock-copy strong{color:var(--ht-primary-deep)}
+body.dark .companion-dock-copy small{color:var(--ht-muted)}
+body.dark .message-bubble{background:var(--ht-chat-bg);color:var(--ht-chat-text)}
+body.dark .message-meta small{color:var(--ht-muted)}
