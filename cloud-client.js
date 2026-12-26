@@ -234,14 +234,25 @@
     syncing = true;
     try {
       if (localRaw && !migrated) {
-        const accepted = window.confirm('اطلاعات موجود روی این دستگاه به حساب ابری‌ات اضافه شود؟\\n\\nاین کار داده‌های محلی را حذف نمی‌کند و اطلاعات ابری موجود را بازنویسی نمی‌کند.');
-        if (!accepted) {
-          cloudReady = false;
-          status('ورود انجام شد؛ انتقال داده‌های این دستگاه فعلاً متوقف است. برای شروع همگام‌سازی دوباره را بزن.', 'warning');
-          return;
-        }
+        // Preserve the existing local workspace and copy it to the new anonymous cloud identity.
         ensureCloudIds(localState);
         await uploadState(localState);
+        if (localState.chat?.length) {
+          activeConversationId = uuid();
+          localStorage.setItem('hamterm-conversation-' + userId, activeConversationId);
+          const messages = localState.chat.slice(-60).map(item => ({
+            id: uuid(),
+            user_id: userId,
+            conversation_id: activeConversationId,
+            role: item.role === 'user' ? 'user' : 'assistant',
+            content: String(item.text || '').slice(0, 12000),
+            created_at: item.at || new Date().toISOString()
+          })).filter(item => item.content.trim());
+          if (messages.length) {
+            const migratedMessages = await client.from('agent_messages').insert(messages);
+            if (migratedMessages.error) throw migratedMessages.error;
+          }
+        }
         localStorage.setItem(migrationKey, '1');
       }
       await flushPendingDeletes();
