@@ -54,7 +54,7 @@ assert.match(app, /\$\$\('\.nav-item, \.mobile-nav-item'\)\.forEach/, 'Desktop a
 assert.match(app, /function normalizeState\(/, 'State normalization is missing');
 assert.match(app, /function trapModalFocus\(/, 'Modal focus management is missing');
 assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synchronization is missing');
-assert.match(serviceWorker, /hamterm-static-v6/, 'Service worker cache version was not bumped');
+assert.match(serviceWorker, /hamterm-static-v7/, 'Service worker cache version was not bumped');
 assert.match(serviceWorker, /key\.startsWith\(CACHE_PREFIX\)/, 'Service worker cache cleanup must remain app-scoped');
 
 console.log(`HamTerm validation passed: ${required.length} required files, ${ids.length} unique HTML IDs, local asset references, state safeguards, navigation, and cache policy.`);
