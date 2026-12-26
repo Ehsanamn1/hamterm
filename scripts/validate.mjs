@@ -55,6 +55,7 @@ assert.match(app, /\$\$\('\.nav-item, \.mobile-nav-item'\)\.forEach/, 'Desktop a
 assert.match(app, /function normalizeState\(/, 'State normalization is missing');
 assert.match(app, /function trapModalFocus\(/, 'Modal focus management is missing');
 assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synchronization is missing');
+assert.doesNotMatch(app, /(^|[^$])\$\([^)]*\)\.(?:forEach|map|filter|reduce|some|every)\(/, 'A single-element querySelector must not be used as a collection');
 assert.match(serviceWorker, /hamterm-static-v11/, 'Service worker cache version was not bumped');
 
 assert.match(html, /app\.js\?v=11/, 'App script must use the current cache-busting version');
