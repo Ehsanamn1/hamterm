@@ -9,6 +9,7 @@
       })
     : null;
   let session = null;
+  let bootstrappedUserId = null;
   let cloudReady = false;
   let syncing = false;
   let syncTimer = null;
@@ -190,6 +191,7 @@
         await uploadState(localState);
         localStorage.setItem(migrationKey, '1');
       }
+      await flushPendingDeletes();
       const remoteRows = await pullRows(userId);
       const remoteState = normalizeCloudRows(localState, remoteRows);
       if (migrated && localRaw) {
@@ -232,9 +234,10 @@
   }
 
   function queueSync() {
-    if (!cloudReady || !session?.user || syncing) return;
+    if (!cloudReady || !session?.user) return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(async () => {
+      if (syncing) { queueSync(); return; }
       try {
         syncing = true;
         await uploadState(app().getState());
@@ -244,10 +247,26 @@
       } finally { syncing = false; }
     }, 900);
   }
+  async function flushPendingDeletes() {
+    if (!session?.user) return;
+    const allowed = new Set(['tasks','standing_instructions']);
+    let pending = [];
+    try { pending = JSON.parse(localStorage.getItem('hamterm-pending-cloud-deletes') || '[]'); } catch { pending = []; }
+    const remaining = [];
+    for (const item of pending) {
+      if (!allowed.has(item.table) || !isUuid(item.id)) continue;
+      const result = await client.from(item.table).delete().eq('id', item.id).eq('user_id', session.user.id);
+      if (result.error) remaining.push(item);
+    }
+    localStorage.setItem('hamterm-pending-cloud-deletes', JSON.stringify(remaining));
+  }
   async function deleteRemote(table, id) {
-    if (!cloudReady || !session?.user || !isUuid(id)) return;
-    const result = await client.from(table).delete().eq('id', id).eq('user_id', session.user.id);
-    if (result.error) status('حذف ابری انجام نشد؛ بعداً دوباره همگام‌سازی کن.', 'warning');
+    if (!session?.user || !['tasks','standing_instructions'].includes(table) || !isUuid(id)) return;
+    let pending = [];
+    try { pending = JSON.parse(localStorage.getItem('hamterm-pending-cloud-deletes') || '[]'); } catch { pending = []; }
+    if (!pending.some(item => item.table === table && item.id === id)) pending.push({ table, id });
+    localStorage.setItem('hamterm-pending-cloud-deletes', JSON.stringify(pending));
+    if (cloudReady) await flushPendingDeletes();
   }
   async function send(message) {
     if (!cloudReady || !session?.user) {
@@ -281,11 +300,18 @@
     }
   }
   async function handleSession(nextSession) {
+    const nextUserId = nextSession?.user?.id || null;
     session = nextSession;
     renderAuth();
-    if (session?.user) await bootstrapCloud();
-    else {
+    if (nextUserId) {
+      if (bootstrappedUserId !== nextUserId) {
+        bootstrappedUserId = nextUserId;
+        await bootstrapCloud();
+      }
+    } else {
+      bootstrappedUserId = null;
       cloudReady = false;
+      activeConversationId = null;
       status('برای فعال‌کردن فضای ابری و دستیار هوشمند وارد حساب شو.');
       const banner = $('#agent-mode-banner');
       if (banner) banner.innerHTML = '<span>ⓘ</span><p>در حالت بدون ورود، اطلاعات فقط روی همین دستگاه ذخیره می‌شود و پاسخ‌های دستیار آزمایشی هستند.</p>';
