@@ -164,3 +164,27 @@ body.dark .message-bubble{background:var(--ht-chat-bg);color:var(--ht-chat-text)
 body.dark .message-meta small{color:var(--ht-muted)}
 
 @media(max-width:680px){.assistant-side .side-orb-panel{display:none}}
+
+/* HamTerm mascot v2 — expressive illustrated character, calm and non-intrusive */
+.companion-dock{display:none!important}
+.mascot{background-image:url('assets/mascot-idle.svg');background-position:center;background-repeat:no-repeat;background-size:contain;filter:drop-shadow(0 10px 12px rgba(27,65,112,.18));cursor:pointer;transform-origin:50% 80%;animation:hamterm-idle-bob 4.4s ease-in-out infinite}
+.mascot>*{display:none!important}
+.mascot[data-state="thinking"],.mascot[data-state="working"]{background-image:url('assets/mascot-thinking.svg');animation:hamterm-thinking 1.8s ease-in-out infinite}
+.mascot[data-state="listening"],.mascot[data-state="calm"]{background-image:url('assets/mascot-calm.svg')}
+.mascot[data-state="success"],.mascot[data-state="speaking"]{background-image:url('assets/mascot-idle.svg');animation:hamterm-cheer .72s ease-in-out 2}
+.mascot[data-state="excited"],.mascot[data-state="wave"]{background-image:url('assets/mascot-wink.svg');animation:hamterm-wave .78s ease-in-out 2}
+.mascot[data-state="surprised"],.mascot[data-state="peek"]{background-image:url('assets/mascot-surprise.svg');animation:hamterm-peek .6s ease-in-out 2}
+.mascot[data-state="error"],.mascot[data-state="sad"]{background-image:url('assets/mascot-sad.svg')}
+.mascot[data-state="stretch"]{background-image:url('assets/mascot-calm.svg');animation:hamterm-stretch 1.4s ease-in-out}
+.mascot--hero{width:172px;height:184px}.mascot--side{width:132px;height:140px}.mascot--chat{width:52px;height:56px}.mascot-stage{width:220px;min-height:188px}
+.chat-avatar{background:linear-gradient(145deg,#eaf5ff,#f1f0ff);border-color:#dbe8f8}
+body.dark .chat-avatar{background:linear-gradient(145deg,#1d3654,#30294f);border-color:#354b70}
+@keyframes hamterm-idle-bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+@keyframes hamterm-thinking{0%,100%{transform:translateY(0) rotate(2deg)}50%{transform:translateY(-4px) rotate(-3deg)}}
+@keyframes hamterm-cheer{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-11px) scale(1.04)}}
+@keyframes hamterm-wave{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(5deg) translateY(-7px)}}
+@keyframes hamterm-peek{0%,100%{transform:scale(1)}50%{transform:scale(1.06) rotate(3deg)}}
+@keyframes hamterm-stretch{0%,100%{transform:scale(1,1)}45%{transform:scale(1.08,.94) rotate(-4deg)}}
+@media(max-width:680px){.mascot-stage{width:150px;min-height:150px}.mascot--hero{width:132px;height:142px}.mascot--side{width:116px;height:124px}}
+@media(prefers-reduced-motion:reduce){.mascot{animation:none!important}}
+body.reduce-motion .mascot{animation:none!important}
