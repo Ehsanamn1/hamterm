@@ -68,6 +68,11 @@ assert.match(app, /return window\.HamTermCloud\.send\(q\)/, 'Chat submit must aw
 assert.match(cloud, /async function send\(message\)[\s\S]*?try \{[\s\S]*?currentApp\.addChat\('user', cleanMessage\)/, 'Chat setup and local persistence must be protected by the send error handler');
 assert.match(cloud, /stage = 'ارتباط با سرور هوش مصنوعی'[\s\S]*?client\.functions\.invoke\('hamterm-agent'/, 'Chat send must report the server invocation stage');
 assert.match(cloud, /finally \{[\s\S]*?sendingMessage = false;/, 'Chat send lock must always be released');
+assert.match(cloud, /function setAgentBanner\(/, 'Agent connection banner must expose live state');
+assert.match(cloud, /async function retryConnection\(/, 'Agent bootstrap must provide a retry action');
+assert.match(cloud, /ناموفق بود: '\s*\+ detail/, 'Bootstrap failures must include their failing stage');
+assert.match(cloud, /if \(bootstrapInFlight\) return bootstrapInFlight/, 'Cloud bootstrap must not run concurrently');
+
 assert.doesNotMatch(cloud.slice(cloud.indexOf('async function bootstrapCloud'), cloud.indexOf('async function refreshCloud')), /data\.(?:taskCreated|instructionSaved)/, 'Bootstrap must not reference a message response payload');
 
 
