@@ -180,3 +180,20 @@ body.live-mode-open{overflow:hidden}
 .student-idea-actions{display:flex;align-items:center;gap:7px;flex:none}.student-idea-actions select{min-height:34px;border:1px solid var(--pv-line);border-radius:10px;background:var(--surface-2);color:var(--pv-ink);padding:5px 8px;font:inherit;font-size:10px}
 @media(max-width:850px){.idea-form{grid-template-columns:1fr 1fr}.idea-form button{grid-column:1/-1;justify-self:start}}
 @media(max-width:680px){.agent-preferences-form{grid-template-columns:1fr}.agent-speech-toggle{grid-column:auto}.agent-preferences-form>button{justify-self:stretch}.idea-form{grid-template-columns:1fr}.idea-form button{grid-column:auto;justify-self:stretch}.student-idea-card{flex-direction:column}.student-idea-actions{width:100%;justify-content:flex-start}.focus-week-bars{gap:4px}}
+
+
+/* Permission-scoped browser companion */
+.browser-companion-panel{margin-bottom:18px}
+.browser-extension-connect{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}
+.browser-extension-connect label,.browser-context-label{display:grid;gap:6px;color:var(--pv-muted);font-size:10px;font-weight:750}
+.browser-extension-connect input,.browser-context-label textarea,.browser-fill-draft textarea{width:100%;border:1px solid var(--pv-line);border-radius:13px;background:var(--surface-2);color:var(--pv-ink);padding:10px 12px;font:inherit;font-size:11px}
+.browser-extension-connect input{min-height:42px}
+.browser-companion-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.browser-companion-actions button,.browser-fill-draft button{min-height:40px}
+.browser-context-label textarea,.browser-fill-draft textarea{resize:vertical;line-height:1.8}
+.browser-fill-draft{display:grid;gap:7px;margin-top:12px;padding:12px;border:1px solid var(--pv-line);border-radius:14px;background:var(--surface-2)}
+.browser-fill-draft strong{font-size:11px;color:var(--pv-ink)}
+.browser-fill-draft p,.browser-companion-note{font-size:10px;color:var(--pv-muted);line-height:1.9;margin:0}
+.browser-fill-draft button{justify-self:start}
+.browser-companion-note{display:block;margin-top:12px}
+@media(max-width:680px){.browser-extension-connect{grid-template-columns:1fr}.browser-extension-connect button{width:100%}.browser-companion-actions button{flex:1}.browser-fill-draft button{width:100%}}
