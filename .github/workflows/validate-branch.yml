@@ -29,6 +29,12 @@ jobs:
         run: node scripts/test-agent-intent.mjs
       - name: Test agent tool registry
         run: node scripts/test-agent-tools.mjs
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Function
+        run: deno check supabase/functions/hamterm-agent/index.ts
       - name: Validate app structure
         run: node scripts/validate.mjs
       - name: Assemble browser preview
