@@ -380,6 +380,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   return json({
     reply: finalReply, conversationId, model: MODEL, memorySaved, taskCreated, createdTask, instructionSaved,
     tool: toolExecution ? { name: toolExecution.name, status: toolExecution.status } : null,
+    toolResult: toolExecution?.result ?? null,
     agentRun: { id: agentRunId, status: runStatus, tracked: runTracked },
   });
 });
