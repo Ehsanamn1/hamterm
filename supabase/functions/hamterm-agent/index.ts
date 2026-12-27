@@ -133,7 +133,10 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     console.error("Token Harbor failed:", response.status);
     return await failRequest("provider_error_" + response.status, 502);
   }
-  const result = await response.json();
+  let result: any;
+  try { result = await response.json(); } catch {
+    return await failRequest("invalid_provider_response", 502);
+  }
   const reply = result?.choices?.[0]?.message?.content;
   if (typeof reply !== "string" || !reply.trim()) return await failRequest("empty_model_response", 502);
 
