@@ -72,7 +72,7 @@ function bind(){
  $('#goal-form')?.addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget,title=f.elements.title.value.trim(),target=Math.max(1,Math.min(100,Number(f.elements.target.value)||1));if(!title)return;state.goals.push({id:crypto.randomUUID?.()||String(Date.now()),title,target,progress:0});save();f.reset();f.elements.target.value='10';renderGoals();toast('هدف جدید اضافه شد.');});
  $('#goal-list')?.addEventListener('click',e=>{const s=e.target.closest('[data-goal-step]');if(s){const g=state.goals.find(x=>x.id===s.dataset.goalStep);if(g){g.progress=Math.min(g.target,g.progress+1);save();renderGoals();}return;}const d=e.target.closest('[data-goal-delete]');if(d&&confirm('این هدف حذف شود؟')){state.goals=state.goals.filter(x=>x.id!==d.dataset.goalDelete);save();renderGoals();toast('هدف حذف شد.');}});
 }
-function init(){addViews();setNav();addIcs();bind();renderFocus();renderGoals();if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
+function init(){addViews();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();renderFocus();renderGoals();if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 window.HamTermProductV2={getState:()=>state,renderFocus,renderGoals};
 })();
