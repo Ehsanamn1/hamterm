@@ -31,8 +31,36 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   const userId = ctx.userClaims?.id || ctx.jwtClaims?.sub;
   if (!userId) return json({ error: "unauthorized" }, 401);
 
-  const toolRegistry = getAgentToolRegistry();
   const toolIntent = resolveAgentToolIntent(message);
+  const startedRun = await ctx.supabase.from("agent_runs").insert({
+    user_id: userId, status: "running", input: message,
+    plan: [{ type: "understand", intent: toolIntent?.name ?? "conversation" }],
+  }).select("id").single();
+  if (startedRun.error || !startedRun.data?.id) {
+    return json({ error: "agent_run_start_failed" }, 500);
+  }
+  const agentRunId = startedRun.data.id;
+  const updateAgentRun = async (
+    status: "completed" | "failed",
+    result: string,
+    plan: unknown[],
+    error: string | null = null,
+  ) => {
+    const updated = await ctx.supabase.from("agent_runs").update({
+      status, result, error, plan, finished_at: new Date().toISOString(),
+    }).eq("id", agentRunId).eq("user_id", userId);
+    if (updated.error) console.error("Agent run finalization failed:", updated.error.message);
+    return !updated.error;
+  };
+  const failRequest = async (error: string, httpStatus: number) => {
+    await updateAgentRun("failed", "", [
+      { type: "understand", intent: toolIntent?.name ?? "conversation" },
+      { type: "failure", code: error },
+    ], error);
+    return json({ error, agentRunId }, httpStatus);
+  };
+
+  const toolRegistry = getAgentToolRegistry();
   let taskCreated = false;
   let createdTask: { id: string; title: string; due_date: string | null; priority: string } | null = null;
   let instructionSaved = false;
@@ -50,7 +78,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     ctx.supabase.from("agent_messages").select("role,content").eq("user_id", userId).eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(12),
   ]);
   if ([courses, tasks, instructions, memories, history].some(x => x.error)) {
-    return json({ error: "context_load_failed" }, 500);
+    return await failRequest("context_load_failed", 500);
   }
 
   if (toolIntent?.name === "tasks.list") {
@@ -82,7 +110,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   const savedUser = await ctx.supabase.from("agent_messages").insert({
     user_id: userId, conversation_id: conversationId, role: "user", content: message,
   });
-  if (savedUser.error) return json({ error: "message_save_failed" }, 500);
+  if (savedUser.error) return await failRequest("message_save_failed", 500);
 
   let response: Response;
   try {
@@ -99,15 +127,15 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
       signal: AbortSignal.timeout(45000),
     });
   } catch {
-    return json({ error: "provider_unreachable" }, 502);
+    return await failRequest("provider_unreachable", 502);
   }
   if (!response.ok) {
     console.error("Token Harbor failed:", response.status);
-    return json({ error: "provider_error", providerStatus: response.status }, 502);
+    return await failRequest("provider_error_" + response.status, 502);
   }
   const result = await response.json();
   const reply = result?.choices?.[0]?.message?.content;
-  if (typeof reply !== "string" || !reply.trim()) return json({ error: "empty_model_response" }, 502);
+  if (typeof reply !== "string" || !reply.trim()) return await failRequest("empty_model_response", 502);
 
   let finalReply = reply.trim();
 
@@ -172,22 +200,23 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   const savedAssistant = await ctx.supabase.from("agent_messages").insert({
     user_id: userId, conversation_id: conversationId, role: "assistant", content: finalReply, model: MODEL,
   });
-  if (savedAssistant.error) return json({ error: "assistant_save_failed" }, 500);
+  if (savedAssistant.error) return await failRequest("assistant_save_failed", 500);
 
-  await ctx.supabase.from("agent_runs").insert({
-    user_id: userId, status: toolExecution?.status === "failed" ? "failed" : "completed", input: message, result: finalReply,
-    plan: [
-      { type: "understand", intent: toolIntent?.name ?? "conversation" },
-      { type: "context_retrieval", status: "completed" },
-      ...(toolExecution ? [{
-        type: "tool_execution", name: toolExecution.name, status: toolExecution.status,
-        access: toolIntent?.access, outputCount: Number(toolExecution.result.count ?? (toolExecution.status === "completed" ? 1 : 0)),
-      }] : []),
-      { type: "llm_response", model: MODEL },
-      { type: "report", status: "completed" },
-    ],
-    finished_at: new Date().toISOString(),
-  });
+  const agentPlan = [
+    { type: "understand", intent: toolIntent?.name ?? "conversation" },
+    { type: "context_retrieval", status: "completed" },
+    ...(toolExecution ? [{
+      type: "tool_execution", name: toolExecution.name, status: toolExecution.status,
+      access: toolIntent?.access, outputCount: Number(toolExecution.result.count ?? (toolExecution.status === "completed" ? 1 : 0)),
+    }] : []),
+    { type: "llm_response", model: MODEL, status: "completed" },
+    { type: "report", status: "completed" },
+  ];
+  const runStatus = toolExecution?.status === "failed" ? "failed" : "completed";
+  const runTracked = await updateAgentRun(
+    runStatus, finalReply, agentPlan,
+    runStatus === "failed" ? String(toolExecution?.result.error ?? "tool_execution_failed") : null,
+  );
   await ctx.supabase.from("audit_events").insert({
     user_id: userId, actor: "agent", action: "chat.completed", resource_type: "conversation",
     resource_id: conversationId, outcome: toolExecution?.status === "failed" ? "failure" : "success", metadata: { model: MODEL, tool: toolExecution?.name ?? null, toolStatus: toolExecution?.status ?? null },
@@ -195,6 +224,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   return json({
     reply: finalReply, conversationId, model: MODEL, memorySaved, taskCreated, createdTask, instructionSaved,
     tool: toolExecution ? { name: toolExecution.name, status: toolExecution.status } : null,
+    agentRun: { id: agentRunId, status: runStatus, tracked: runTracked },
   });
 });
 
