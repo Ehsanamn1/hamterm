@@ -1,3 +1,5 @@
+create extension if not exists supabase_vault with schema vault;
+
 alter table public.courses add column if not exists external_provider text,add column if not exists external_id text;
 alter table public.tasks add column if not exists external_provider text,add column if not exists external_id text;
 alter table public.calendar_events add column if not exists external_provider text,add column if not exists external_id text;
