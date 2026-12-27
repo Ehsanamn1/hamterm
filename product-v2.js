@@ -13,8 +13,51 @@ function addViews(){
  if($('#view-focus'))return;const footer=$('.app-footer');if(!footer)return;const box=document.createElement('div');
  box.innerHTML=[
  '<section class="view product-view" id="view-focus"><div class="pv-heading"><div><span class="pv-eyebrow">تمرکز عمیق</span><h1>وقتشه روی خودت سرمایه‌گذاری کنی.</h1><p>یک بازه انتخاب کن، گوشی رو کنار بذار و با هم جلو بریم.</p></div><span class="pv-live-mark"><i></i> فضای شخصی تو</span></div><div class="focus-layout"><section class="focus-clock-card"><div class="focus-subject"><label for="focus-subject">موضوع این جلسه</label><input id="focus-subject" maxlength="80" placeholder="مثلاً حسابداری ۱"/></div><div class="focus-ring" id="focus-ring"><div class="focus-ring-inner"><span class="focus-status" id="focus-status">آماده‌ای؟</span><strong id="focus-time" dir="ltr">۲۵:۰۰</strong><small id="focus-caption">زمان برای تمرکز تو</small></div></div><div class="focus-presets"><button type="button" data-focus-duration="1500">۲۵ دقیقه</button><button type="button" data-focus-duration="3000">۵۰ دقیقه</button><button type="button" data-focus-duration="5400">۹۰ دقیقه</button></div><div class="focus-actions"><button type="button" class="primary-btn" id="focus-toggle">شروع تمرکز</button><button type="button" class="outline-btn" id="focus-reset">از نو</button></div><p class="focus-hint" id="focus-hint">جلسه‌ها روی همین دستگاه ذخیره می‌شن.</p></section><aside class="focus-side"><section class="pv-stat-card"><span>امروز مطالعه کردی</span><strong id="focus-today-total">۰ دقیقه</strong><small id="focus-session-count">هنوز جلسه‌ای ثبت نشده</small></section><section class="pv-panel"><div class="pv-panel-head"><div><h3>جلسه‌های اخیر</h3><p>تلاش‌های کوچیک، نتیجه‌های بزرگ.</p></div></div><div id="focus-history" class="focus-history"></div></section><section class="pv-panel focus-tip"><span class="focus-tip-icon">✦</span><div><strong>یادآوری هم‌ترم</strong><p>بعد از هر جلسه، ۵ دقیقه استراحت کن.</p></div></section></aside></div></section>',
- '<section class="view product-view" id="view-room"><div class="pv-heading"><div><span class="pv-eyebrow">هم‌مسیرهای دانشگاهی</span><h1>اتاق مطالعه</h1><p>جایی برای هم‌زمان درس‌خواندن و پیدا کردن آدم‌های هم‌فاز.</p></div></div><section class="room-hero"><div class="room-orbit"><span class="room-orbit-core">HT</span><i></i><b></b></div><div class="room-copy"><span class="pv-live-mark"><i></i> فضای تمرکز شخصی</span><h2>فعلاً از همین‌جا شروع کنیم.</h2><p>تایمر و ثبت ساعت مطالعه روی دستگاهت فعال‌اند. حضور زندهٔ اعضا، دوستی و اتاق‌های گروهی تا آماده‌شدن زیرساخت امن و رضایت‌محور شبکه فعال نمی‌شوند.</p><button class="primary-btn" type="button" data-view="focus">رفتن به تایمر تمرکز</button></div></section><div class="room-privacy-note"><strong>حریم خصوصی قبل از شبکه</strong><p>وضعیت آنلاین، ساعت‌های مشغول، دوستی‌ها و دعوت‌ها فقط بعد از طراحی RLS و کنترل جداگانهٔ اشتراک‌گذاری منتشر خواهند شد. در این نسخه هیچ عضو یا حضور ساختگی نمایش داده نمی‌شود.</p></div></section>',
- '<section class="view product-view" id="view-more"><div class="pv-heading"><div><span class="pv-eyebrow">فضای شخصی</span><h1>همه‌چیز سر جای خودش.</h1><p>ابزارهای ترم، حافظه و تنظیماتت رو از اینجا مدیریت کن.</p></div></div><section class="pv-panel goals-panel"><div class="pv-panel-head"><div><h3>هدف‌های این ترم</h3><p>هدف‌های کوچک و قابل پیگیری بساز.</p></div><span class="pv-counter" id="goal-count">۰ هدف</span></div><form id="goal-form" class="goal-form"><label>عنوان هدف<input name="title" maxlength="100" required placeholder="مثلاً حل ۳۰ مسئلهٔ حسابداری"/></label><label>تعداد گام‌ها<input name="target" type="number" min="1" max="100" value="10" required/></label><button class="primary-btn" type="submit">افزودن هدف</button></form><div id="goal-list" class="goal-list"></div></section><div class="more-grid">'+
+ '<section class="view product-view" id="view-room"><div class="pv-heading"><div><span class="pv-eyebrow">شبکهٔ امن دانشجویی</span><h1>هم‌مسیرهای تو</h1><p>پروفایل، اتاق‌های مطالعه، دوست‌ها و جریان یادگیری؛ با کنترل کامل حریم خصوصی.</p></div><span class="pv-live-mark"><i></i> حضور واقعی، فقط با اجازه</span></div>
+ <section class="pv-panel social-profile-panel"><div class="pv-panel-head"><div><h3>پروفایل دانشجویی من</h3><p>تا وقتی کشف‌پذیری را روشن نکنی، در جست‌وجوی دانشجوها نمایش داده نمی‌شوی.</p></div><span class="pv-counter" id="social-profile-status">خصوصی</span></div>
+ <form id="room-profile-form" class="social-profile-form">
+  <label>نام نمایشی<input name="display_name" maxlength="40" required placeholder="نامی که بقیه می‌بینند"/></label>
+  <label>شناسهٔ عمومی<input name="handle" maxlength="24" dir="ltr" placeholder="مثلاً eh_student"/></label>
+  <label>رشته<input name="major" maxlength="100" placeholder="مدیریت صنعتی"/></label>
+  <label>مقطع / ترم<input name="study_level" maxlength="60" placeholder="کارشناسی · ترم ۱"/></label>
+  <label>وایب مطالعه<select name="vibe"><option>متعادل</option><option>آرام</option><option>رقابتی</option><option>گروهی</option><option>سحرخیز</option><option>شب‌زنده‌دار</option></select></label>
+  <label class="social-wide">علایق درسی و مهارتی<input name="interests" maxlength="300" placeholder="مثلاً اقتصاد، زبان روسی، استارتاپ"/></label>
+  <label class="social-wide">معرفی کوتاه<textarea name="bio" maxlength="240" rows="2" placeholder="دوست داری هم‌مطالعه‌ای‌ها چه چیزی درباره‌ات بدانند؟"></textarea></label>
+  <div class="social-toggles social-wide">
+   <label class="social-check"><input type="checkbox" name="discoverable"/><span><b>پروفایلم در جست‌وجو دیده شود</b><small>پیش‌فرض خاموش؛ فقط اطلاعات عمومی همین فرم نمایش داده می‌شود.</small></span></label>
+   <label class="social-check"><input type="checkbox" name="share_presence"/><span><b>وضعیت آنلاینم در اتاق‌ها نمایش داده شود</b><small>خاموش باشد، می‌توانی عضو اتاق بمانی ولی حضور زنده‌ات پخش نمی‌شود.</small></span></label>
+   <label class="social-check"><input type="checkbox" name="share_busy_hours"/><span><b>بازه‌های آزاد هفتگی‌ام را به اشتراک بگذار</b><small>فقط متن بازه‌هایی که خودت وارد می‌کنی؛ تقویم و رویدادهای شخصی منتشر نمی‌شوند.</small></span></label>
+  </div>
+  <label class="social-wide">بازه‌های آزاد (اختیاری)<input name="availability" maxlength="240" placeholder="شنبه ۱۵ تا ۱۸، دوشنبه ۹ تا ۱۲"/></label>
+  <div class="social-wide social-form-actions"><button class="primary-btn" type="submit">ذخیرهٔ پروفایل و حریم خصوصی</button><small id="social-profile-feedback">اطلاعات عمومی فقط پس از فعال‌سازی کشف‌پذیری قابل مشاهده است.</small></div>
+ </form></section>
+ <div class="social-two-col">
+  <section class="pv-panel"><div class="pv-panel-head"><div><h3>پیدا کردن هم‌مطالعه‌ای</h3><p>بر اساس رشته، ترم، علایق و سبک مطالعه.</p></div></div>
+   <form id="room-discover-form" class="social-search"><input name="query" placeholder="نام، رشته یا شناسه..." maxlength="60"/><select name="vibe"><option value="">همهٔ وایب‌ها</option><option>آرام</option><option>متعادل</option><option>رقابتی</option><option>گروهی</option><option>سحرخیز</option><option>شب‌زنده‌دار</option></select><button class="primary-btn" type="submit">جست‌وجو</button></form>
+   <div id="student-directory" class="social-card-list"><div class="pv-empty">برای شروع، پروفایلت را تکمیل و کشف‌پذیری را فعال کن.</div></div>
+  </section>
+  <section class="pv-panel"><div class="pv-panel-head"><div><h3>ساخت اتاق مطالعه</h3><p>اتاق عمومی یا خصوصی با ظرفیت مشخص.</p></div></div>
+   <form id="room-create-form" class="room-create-form">
+    <label>نام اتاق<input name="title" maxlength="80" required placeholder="مثلاً تمرین حسابداری ۱"/></label>
+    <label>موضوع / درس<input name="subject" maxlength="80" placeholder="حسابداری ۱"/></label>
+    <label>توضیح کوتاه<input name="description" maxlength="400" placeholder="هدف جلسه یا قوانین اتاق"/></label>
+    <div class="social-search"><select name="vibe"><option>متعادل</option><option>آرام</option><option>رقابتی</option><option>گروهی</option><option>سحرخیز</option><option>شب‌زنده‌دار</option></select><select name="visibility"><option value="public">عمومی</option><option value="private">خصوصی با دعوت</option></select></div>
+    <label>ظرفیت اعضا<input name="max_members" type="number" min="2" max="12" value="6"/></label>
+    <button class="primary-btn" type="submit">ساخت اتاق</button>
+   </form>
+  </section>
+ </div>
+ <div class="social-two-col">
+  <section class="pv-panel"><div class="pv-panel-head"><div><h3>درخواست‌ها و دعوت‌ها</h3><p>درخواست دوستی و ورود به اتاق‌ها.</p></div></div><div id="social-requests" class="social-card-list"><div class="pv-empty">درخواستی نداری.</div></div><div id="social-room-invites" class="social-card-list"></div></section>
+  <section class="pv-panel"><div class="pv-panel-head"><div><h3>دوستان من</h3><p>ارتباط‌هایی که دوطرفه پذیرفته شده‌اند.</p></div><span class="pv-counter" id="social-friend-count">۰</span></div><div id="social-friends" class="social-card-list"><div class="pv-empty">هنوز دوستی ثبت نشده.</div></div></section>
+ </div>
+ <section class="pv-panel"><div class="pv-panel-head"><div><h3>اتاق‌های مطالعه</h3><p>اتاق عمومی برای پیوستن، اتاق خصوصی فقط با دعوت.</p></div><button type="button" class="subtle-btn" id="room-refresh">به‌روزرسانی</button></div><div id="social-rooms" class="social-room-grid"><div class="pv-empty">در حال بارگذاری اتاق‌ها...</div></div></section>
+ <section class="pv-panel social-feed-panel"><div class="pv-panel-head"><div><h3>فید یادگیری</h3><p>پیشرفت، پرسش و تجربه‌های کوتاه دانشجویی.</p></div></div><form id="feed-form" class="feed-form"><textarea name="content" rows="2" maxlength="1200" required placeholder="امروز روی چی کار کردی؟ یا چه چیزی یاد گرفتی؟"></textarea><div><select name="visibility"><option value="public">عمومی</option><option value="friends">فقط دوستان</option><option value="private">فقط خودم</option></select><button class="primary-btn" type="submit">انتشار</button></div></form><div id="social-feed" class="social-card-list"><div class="pv-empty">هنوز پستی در فید نیست.</div></div></section>
+ <section class="pv-panel room-detail-panel" id="room-detail" hidden><div class="pv-panel-head"><div><h3 id="room-detail-title">اتاق مطالعه</h3><p id="room-detail-subtitle">حضور و گفت‌وگوی اعضا</p></div><div class="room-detail-actions"><button type="button" class="subtle-btn" id="room-leave">خروج از اتاق</button><button type="button" class="icon-btn" id="room-close" aria-label="بستن اتاق">×</button></div></div>
+  <div class="room-live-grid"><div><strong>اعضای اتاق</strong><div id="room-live-members" class="social-card-list"></div></div><div><strong>دعوت دوست</strong><div class="social-search"><select id="room-invite-student"><option value="">انتخاب دوست</option></select><button type="button" class="outline-btn" id="room-invite-send">دعوت</button></div><label class="room-presence-select">وضعیت من<select id="room-presence-state"><option value="studying">در حال مطالعه</option><option value="break">استراحت</option><option value="idle">حاضر، ولی آزاد</option></select></label></div></div>
+  <div id="room-chat-messages" class="room-chat-messages" aria-live="polite"></div><form id="room-message-form" class="room-message-form"><input name="content" maxlength="1000" required placeholder="پیام کوتاه برای اعضای اتاق..."/><button class="primary-btn" type="submit">ارسال</button></form>
+ </section>
+ </section>', '<section class="view product-view" id="view-more"><div class="pv-heading"><div><span class="pv-eyebrow">فضای شخصی</span><h1>همه‌چیز سر جای خودش.</h1><p>ابزارهای ترم، حافظه و تنظیماتت رو از اینجا مدیریت کن.</p></div></div><section class="pv-panel goals-panel"><div class="pv-panel-head"><div><h3>هدف‌های این ترم</h3><p>هدف‌های کوچک و قابل پیگیری بساز.</p></div><span class="pv-counter" id="goal-count">۰ هدف</span></div><form id="goal-form" class="goal-form"><label>عنوان هدف<input name="title" maxlength="100" required placeholder="مثلاً حل ۳۰ مسئلهٔ حسابداری"/></label><label>تعداد گام‌ها<input name="target" type="number" min="1" max="100" value="10" required/></label><button class="primary-btn" type="submit">افزودن هدف</button></form><div id="goal-list" class="goal-list"></div></section><div class="more-grid">'+
  [['tasks','کارها و تکالیف','موعدها و پیگیری تکالیف','✓'],['courses','درس‌های من','فهرست درس‌ها و استادها','▤'],['memory','حافظهٔ هم‌ترم','اطلاعات ذخیره‌شده','⌁'],['documents','فایل‌ها و جزوه‌ها','تحلیل و خلاصهٔ اسناد','▧'],['agent-tasks','کارهای ایجنت','اجراها، نتیجه‌ها و تأییدها','✳'],['university','اتصال دانشگاه','بهستان و iLearn','⌂'],['settings','تنظیمات','پوسته و حریم خصوصی','⚙'],['today','نمای امروز','مرور وضعیت ترم','◷']].map(x=>'<button type="button" class="more-link-card" data-view="'+x[0]+'"><span class="more-icon">'+x[3]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></button>').join('')+'</div></section>'
  ].join('');
  [...box.children].forEach(v=>footer.before(v));
@@ -72,7 +115,192 @@ function bind(){
  $('#goal-form')?.addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget,title=f.elements.title.value.trim(),target=Math.max(1,Math.min(100,Number(f.elements.target.value)||1));if(!title)return;state.goals.push({id:crypto.randomUUID?.()||String(Date.now()),title,target,progress:0});save();f.reset();f.elements.target.value='10';renderGoals();toast('هدف جدید اضافه شد.');});
  $('#goal-list')?.addEventListener('click',e=>{const s=e.target.closest('[data-goal-step]');if(s){const g=state.goals.find(x=>x.id===s.dataset.goalStep);if(g){g.progress=Math.min(g.target,g.progress+1);save();renderGoals();}return;}const d=e.target.closest('[data-goal-delete]');if(d&&confirm('این هدف حذف شود؟')){state.goals=state.goals.filter(x=>x.id!==d.dataset.goalDelete);save();renderGoals();toast('هدف حذف شد.');}});
 }
-function init(){addViews();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();renderFocus();renderGoals();if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
+
+let roomRefreshInFlight=false, activeRoomId=null, activeRoomSubscription=null, roomRowsCache=[], friendRowsCache=[];
+function socialStatus(message,type='success'){toast(message,type);}
+function matchStudentScore(me,other){
+ let score=0,labels=[];
+ if(me.major&&other.major&&me.major.trim().toLowerCase()===other.major.trim().toLowerCase()){score+=35;labels.push('رشتهٔ مشترک');}
+ if(me.study_level&&other.study_level&&me.study_level===other.study_level){score+=20;labels.push('ترم نزدیک');}
+ if(me.vibe&&other.vibe&&me.vibe===other.vibe){score+=25;labels.push('وایب مشابه');}
+ const overlap=(me.interests||[]).filter(x=>(other.interests||[]).some(y=>String(y).toLowerCase()===String(x).toLowerCase()));
+ if(overlap.length){score+=Math.min(20,overlap.length*10);labels.push('علایق مشترک');}
+ return {score:Math.min(100,score),labels};
+}
+function renderDirectory(rows,me){
+ const box=$('#student-directory');if(!box)return;
+ if(!me?.discoverable){box.innerHTML='<div class="pv-empty">برای حضور در جست‌وجوی دانشجوها، کشف‌پذیری پروفایل را از بخش بالا روشن کن.</div>';return;}
+ if(!rows.length){box.innerHTML='<div class="pv-empty">دانشجوی قابل‌کشفی با این جست‌وجو پیدا نشد؛ بعداً دوباره سر بزن.</div>';return;}
+ box.innerHTML=rows.map(p=>{const m=matchStudentScore(me,p);return '<article class="social-person-card"><div class="social-person-avatar">'+esc((p.display_name||'د').slice(0,1))+'</div><div class="social-person-copy"><strong>'+esc(p.display_name||'دانشجو')+'</strong><small>'+esc([p.major,p.study_level].filter(Boolean).join(' · ')||p.university||'دانشجو')+'</small><p>'+esc(p.bio||'')+'</p><div class="social-tags">'+(m.labels.length?m.labels.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>دانشجوی قابل‌کشف</span>')+'</div></div><div class="social-person-actions"><small>'+fa(m.score)+'٪ هم‌مسیر</small><button type="button" class="outline-btn" data-friend-request="'+esc(p.id)+'">درخواست دوستی</button><button type="button" class="text-btn" data-block-student="'+esc(p.id)+'">مسدودسازی</button></div></article>';}).join('');
+}
+function renderSocialRequests(rows){
+ const box=$('#social-requests');if(!box)return;
+ const pending=rows.filter(x=>x.status==='pending');
+ if(!pending.length){box.innerHTML='<div class="pv-empty">درخواست دوستی در انتظاری نداری.</div>';return;}
+ box.innerHTML=pending.map(x=>{const p=x.incoming?x.sender:x.receiver;return '<article class="social-request-row"><div><strong>'+esc(p?.display_name||'دانشجو')+'</strong><small>'+(x.incoming?'درخواست دوستی برای تو':'درخواست ارسال‌شده')+'</small></div><div class="social-row-actions">'+(x.incoming?'<button type="button" class="primary-btn" data-friend-action="accepted" data-request-id="'+x.id+'">پذیرش</button><button type="button" class="outline-btn" data-friend-action="declined" data-request-id="'+x.id+'">رد</button>':'<button type="button" class="outline-btn" data-friend-action="cancelled" data-request-id="'+x.id+'">لغو</button>')+'</div></article>';}).join('');
+}
+function renderSocialFriends(rows){
+ const box=$('#social-friends');if(!box)return;
+ $('#social-friend-count').textContent=fa(rows.length);
+ box.innerHTML=rows.length?rows.map(x=>'<article class="social-request-row"><div><strong>'+esc(x.profile?.display_name||'دانشجو')+'</strong><small>'+esc([x.profile?.major,x.profile?.study_level].filter(Boolean).join(' · '))+'</small></div><div class="social-row-actions"><button type="button" class="text-btn" data-remove-friend="'+esc(x.profile?.id||'')+'">حذف دوستی</button><button type="button" class="text-btn" data-block-student="'+esc(x.profile?.id||'')+'">مسدود</button></div></article>').join(''):'<div class="pv-empty">هنوز دوستی ثبت نشده.</div>';
+}
+function renderRoomInvites(rows,rooms){
+ const box=$('#social-room-invites');if(!box)return;
+ box.innerHTML=rows.length?'<div class="social-subhead">دعوت‌های اتاق</div>'+rows.map(x=>{const r=rooms.find(y=>y.id===x.room_id);return '<article class="social-request-row"><div><strong>'+esc(r?.title||'اتاق خصوصی')+'</strong><small>'+(x.invitee_id===window.HamTermCloud?.getUserId?.()?'دعوت شدی':'دعوت ارسال‌شده')+'</small></div><div class="social-row-actions">'+(x.invitee_id===window.HamTermCloud?.getUserId?.()?'<button type="button" class="primary-btn" data-room-invite-action="accepted" data-invite-id="'+x.id+'">پذیرش</button><button type="button" class="outline-btn" data-room-invite-action="declined" data-invite-id="'+x.id+'">رد</button>':'<button type="button" class="outline-btn" data-room-invite-action="cancelled" data-invite-id="'+x.id+'">لغو</button>')+'</div></article>';}).join(''):'';
+}
+function renderRooms(rows,myIds){
+ const box=$('#social-rooms');if(!box)return;
+ roomRowsCache=rows;
+ if(!rows.length){box.innerHTML='<div class="pv-empty">هنوز اتاق فعالی نیست. می‌توانی اولین اتاق مطالعه را بسازی.</div>';return;}
+ box.innerHTML=rows.map(r=>{const mine=myIds.includes(r.id);return '<article class="social-room-card"><div class="social-room-icon">✳</div><div class="social-room-copy"><strong>'+esc(r.title)+'</strong><small>'+esc([r.subject,r.vibe,r.visibility==='private'?'خصوصی':'عمومی'].filter(Boolean).join(' · '))+'</small><p>'+esc(r.description||'اتاق مطالعهٔ دانشجویی')+'</p></div><button type="button" class="'+(mine?'primary-btn':'outline-btn')+'" data-room-action="'+(mine?'open':'join')+'" data-room-id="'+r.id+'">'+(mine?'ورود به اتاق':'پیوستن')+'</button></article>';}).join('');
+}
+function renderFeed(rows){
+ const box=$('#social-feed');if(!box)return;
+ if(!rows.length){box.innerHTML='<div class="pv-empty">فید هنوز خلوت است؛ اولین تجربهٔ یادگیری را منتشر کن.</div>';return;}
+ const reactions=['❤️','👏','🔥','💡','🤝','😂'];
+ box.innerHTML=rows.map(p=>'<article class="social-post"><div class="social-post-head"><div class="social-person-avatar small">'+esc((p.profile?.display_name||'د').slice(0,1))+'</div><div><strong>'+esc(p.profile?.display_name||'دانشجو')+'</strong><small>'+esc(p.profile?.major||'')+' · '+esc(new Date(p.created_at).toLocaleString('fa-IR'))+'</small></div><span class="pv-counter">'+(p.visibility==='public'?'عمومی':p.visibility==='friends'?'دوستان':'شخصی')+'</span></div><p>'+esc(p.content)+'</p><div class="social-reactions">'+reactions.map(r=>{const n=p.reactions.filter(x=>x.reaction===r).length,active=p.reactions.some(x=>x.user_id===window.HamTermCloud?.getUserId?.()&&x.reaction===r);return '<button type="button" class="'+(active?'active':'')+'" data-post-reaction="'+r+'" data-post-id="'+p.id+'">'+r+' '+(n?fa(n):'')+'</button>';}).join('')+'</div></article>').join('');
+}
+async function renderRoom(){
+ const cloud=window.HamTermCloud;if(roomRefreshInFlight||!cloud?.isAuthenticated?.()||!$('#view-room'))return;
+ roomRefreshInFlight=true;
+ try{
+  const [profile,prefs,requests,friends,rooms,myIds,invites,feed]=await Promise.all([
+   cloud.getMySocialProfile(),cloud.getSocialPreferences(),cloud.listFriendRequests(),cloud.listFriends(),
+   cloud.listStudyRooms(),cloud.listMyStudyRoomIds(),cloud.listRoomInvites(),cloud.listStudyFeed()
+  ]);
+  const form=$('#room-profile-form');
+  if(form&&document.activeElement?.form!==form){
+   form.elements.display_name.value=profile?.display_name||'دانشجو';form.elements.handle.value=profile?.handle||'';
+   form.elements.major.value=profile?.major||'';form.elements.study_level.value=profile?.study_level||'';
+   form.elements.vibe.value=profile?.vibe||'متعادل';form.elements.interests.value=(profile?.interests||[]).join('، ');
+   form.elements.bio.value=profile?.bio||'';form.elements.discoverable.checked=profile?.discoverable===true;
+   form.elements.share_presence.checked=prefs.share_presence;form.elements.share_busy_hours.checked=prefs.share_busy_hours;
+   form.elements.availability.value=(prefs.weekly_windows||[]).join('، ');
+  }
+  $('#social-profile-status').textContent=profile?.discoverable?'قابل‌کشف':'خصوصی';
+  $('#social-profile-feedback').textContent=profile?.discoverable?'پروفایلت در جست‌وجوی دانشجوها نمایش داده می‌شود.':'پروفایلت فقط برای خودت و ارتباط‌های مجاز قابل مشاهده است.';
+  renderDirectory(await cloud.listStudentDirectory(),profile||{discoverable:false});
+  renderSocialRequests(requests);friendRowsCache=friends;renderSocialFriends(friends);
+  renderRooms(rooms,myIds);renderRoomInvites(invites,rooms);renderFeed(feed);
+ }catch(e){socialStatus('بارگذاری شبکهٔ دانشجویی کامل نشد: '+(e.message||'خطای نامشخص'),'error');}
+ finally{roomRefreshInFlight=false;}
+}
+async function openStudyRoom(roomId){
+ const cloud=window.HamTermCloud;if(!cloud)return;
+ if(activeRoomSubscription){await activeRoomSubscription.unsubscribe().catch(()=>{});activeRoomSubscription=null;}
+ activeRoomId=roomId;
+ const room=roomRowsCache.find(x=>x.id===roomId);
+ $('#room-detail').hidden=false;$('#room-detail-title').textContent=room?.title||'اتاق مطالعه';
+ $('#room-detail-subtitle').textContent=[room?.subject,room?.visibility==='private'?'خصوصی':'عمومی'].filter(Boolean).join(' · ');
+ $('#room-detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ const [members,messages]=await Promise.all([cloud.listRoomMembers(roomId),cloud.listRoomMessages(roomId)]);
+ renderRoomMembers(members,{});
+ renderRoomMessages(messages);
+ const friends=friendRowsCache||[];
+ $('#room-invite-student').innerHTML='<option value="">انتخاب دوست</option>'+friends.filter(x=>x.profile?.id).map(x=>'<option value="'+esc(x.profile.id)+'">'+esc(x.profile.display_name)+'</option>').join('');
+ try{
+  activeRoomSubscription=await cloud.subscribeRoomPresence(roomId,state=>renderRoomMembers(members,state),async()=>{renderRoomMessages(await cloud.listRoomMessages(roomId));});
+  await cloud.updateRoomPresence(roomId,'studying');
+ }catch(e){socialStatus('حضور زنده در این اتاق برقرار نشد؛ پیام‌ها همچنان قابل استفاده‌اند. '+(e.message||''),'warning');}
+}
+function renderRoomMembers(members,presenceState){
+ const box=$('#room-live-members');if(!box)return;
+ const live=new Map();
+ Object.values(presenceState||{}).flat().forEach(x=>{const p=x?.payload||x;if(p?.user_id)live.set(p.user_id,p);});
+ box.innerHTML=members.map(m=>{const p=live.get(m.user_id);const name=m.profile?.display_name||'دانشجو';const state=p?.presence_state||m.presence_state||'idle';const label=p?'آنلاین':state==='studying'?'در حال مطالعه':state==='break'?'استراحت':'عضو اتاق';return '<div class="social-member-row"><span class="social-presence-dot '+(p?'online':'')+'"></span><strong>'+esc(name)+'</strong><small>'+label+'</small>'+(m.role==='owner'?'<span class="pv-counter">میزبان</span>':'')+'</div>';}).join('')||'<div class="pv-empty">هنوز عضوی نیست.</div>';
+}
+function renderRoomMessages(rows){
+ const box=$('#room-chat-messages');if(!box)return;
+ box.innerHTML=rows.map(m=>'<article class="room-chat-message"><strong>'+esc(m.profile?.display_name||'دانشجو')+'</strong><p>'+esc(m.content)+'</p><small>'+esc(new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}))+'</small></article>').join('')||'<div class="pv-empty">گفت‌وگو را با یک پیام محترمانه شروع کن.</div>';
+ box.scrollTop=box.scrollHeight;
+}
+function bindRoom(){
+ const root=$('#view-room');if(!root||root.dataset.bound==='1')return;root.dataset.bound='1';
+ $('#room-profile-form')?.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.currentTarget,btn=f.querySelector('button[type=submit]');btn.disabled=true;
+  try{
+   const profile=await window.HamTermCloud.saveMySocialProfile({
+    display_name:f.elements.display_name.value,handle:f.elements.handle.value,major:f.elements.major.value,
+    study_level:f.elements.study_level.value,vibe:f.elements.vibe.value,interests:f.elements.interests.value,
+    bio:f.elements.bio.value,discoverable:f.elements.discoverable.checked
+   });
+   const windows=f.elements.availability.value.split(/[،,\\n]/).map(x=>x.trim()).filter(Boolean).slice(0,28);
+   await window.HamTermCloud.saveSocialPreferences({
+    share_presence:f.elements.share_presence.checked,share_busy_hours:f.elements.share_busy_hours.checked,
+    weekly_windows:windows
+   });
+   socialStatus('پروفایل و تنظیمات حریم خصوصی ذخیره شد.');await renderRoom();
+  }catch(err){socialStatus('ذخیره نشد: '+(err.message||''),'error');}finally{btn.disabled=false;}
+ });
+ $('#room-discover-form')?.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.currentTarget;
+  try{const rows=await window.HamTermCloud.listStudentDirectory({query:f.elements.query.value,vibe:f.elements.vibe.value});const me=await window.HamTermCloud.getMySocialProfile();renderDirectory(rows,me);}
+  catch(err){socialStatus('جست‌وجو ناموفق بود: '+(err.message||''),'error');}
+ });
+ $('#room-create-form')?.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.currentTarget,btn=f.querySelector('button[type=submit]');btn.disabled=true;
+  try{const room=await window.HamTermCloud.createStudyRoom({title:f.elements.title.value,subject:f.elements.subject.value,description:f.elements.description.value,vibe:f.elements.vibe.value,visibility:f.elements.visibility.value,max_members:f.elements.max_members.value});socialStatus('اتاق مطالعه ساخته شد.');await renderRoom();await openStudyRoom(room.id);f.reset();}
+  catch(err){socialStatus('ساخت اتاق ناموفق بود: '+(err.message||''),'error');}finally{btn.disabled=false;}
+ });
+ $('#room-list')?.addEventListener('click',()=>{});
+ $('#social-rooms')?.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-room-action]');if(!b)return;b.disabled=true;
+  try{if(b.dataset.roomAction==='join'){await window.HamTermCloud.joinStudyRoom(b.dataset.roomId);socialStatus('به اتاق پیوستی.');await renderRoom();}await openStudyRoom(b.dataset.roomId);}
+  catch(err){socialStatus('ورود به اتاق انجام نشد: '+(err.message||''),'error');}finally{b.disabled=false;}
+ });
+ $('#room-refresh')?.addEventListener('click',renderRoom);
+ $('#social-requests')?.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-friend-action]');if(!b)return;b.disabled=true;
+  try{await window.HamTermCloud.respondFriendRequest(b.dataset.requestId,b.dataset.friendAction);socialStatus('درخواست به‌روزرسانی شد.');await renderRoom();}
+  catch(err){socialStatus('تغییر درخواست انجام نشد: '+(err.message||''),'error');}finally{b.disabled=false;}
+ });
+ $('#social-room-invites')?.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-room-invite-action]');if(!b)return;b.disabled=true;
+  try{const r=await window.HamTermCloud.respondRoomInvite(b.dataset.inviteId,b.dataset.roomInviteAction);socialStatus('دعوت به‌روزرسانی شد.');await renderRoom();if(r.status==='accepted')await openStudyRoom(r.room_id);}
+  catch(err){socialStatus('پاسخ به دعوت ناموفق بود: '+(err.message||''),'error');}finally{b.disabled=false;}
+ });
+ $('#social-friends')?.addEventListener('click',async e=>{
+  const remove=e.target.closest('[data-remove-friend]'),block=e.target.closest('[data-block-student]');
+  if(!remove&&!block)return;const id=(remove||block).dataset[remove?'removeFriend':'blockStudent'];
+  if(!confirm(remove?'این دوستی حذف شود؟':'این دانشجو مسدود شود؟'))return;
+  try{if(remove)await window.HamTermCloud.removeFriend(id);else await window.HamTermCloud.blockStudent(id);socialStatus(remove?'دوستی حذف شد.':'کاربر مسدود شد.');await renderRoom();}
+  catch(err){socialStatus('عملیات انجام نشد: '+(err.message||''),'error');}
+ });
+ $('#student-directory')?.addEventListener('click',async e=>{
+  const add=e.target.closest('[data-friend-request]'),block=e.target.closest('[data-block-student]');if(!add&&!block)return;
+  const id=(add||block).dataset[add?'friendRequest':'blockStudent'];(add||block).disabled=true;
+  try{if(add){await window.HamTermCloud.sendFriendRequest(id);socialStatus('درخواست دوستی ارسال شد.');}else{if(!confirm('این دانشجو مسدود شود؟'))return;await window.HamTermCloud.blockStudent(id);socialStatus('کاربر مسدود شد.');}await renderRoom();}
+  catch(err){socialStatus('عملیات انجام نشد: '+(err.message||''),'error');}finally{(add||block).disabled=false;}
+ });
+ $('#feed-form')?.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.currentTarget,btn=f.querySelector('button');btn.disabled=true;
+  try{await window.HamTermCloud.createStudyPost(f.elements.content.value,f.elements.visibility.value);f.reset();socialStatus('پست منتشر شد.');await renderRoom();}
+  catch(err){socialStatus('انتشار پست ناموفق بود: '+(err.message||''),'error');}finally{btn.disabled=false;}
+ });
+ $('#social-feed')?.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-post-reaction]');if(!b)return;b.disabled=true;
+  try{await window.HamTermCloud.togglePostReaction(b.dataset.postId,b.dataset.postReaction);await renderRoom();}
+  catch(err){socialStatus('ثبت واکنش ناموفق بود: '+(err.message||''),'error');}finally{b.disabled=false;}
+ });
+ $('#room-message-form')?.addEventListener('submit',async e=>{
+  e.preventDefault();if(!activeRoomId)return;const f=e.currentTarget,btn=f.querySelector('button'),value=f.elements.content.value.trim();if(!value)return;btn.disabled=true;
+  try{await window.HamTermCloud.sendRoomMessage(activeRoomId,value);f.reset();renderRoomMessages(await window.HamTermCloud.listRoomMessages(activeRoomId));}
+  catch(err){socialStatus('ارسال پیام اتاق ناموفق بود: '+(err.message||''),'error');}finally{btn.disabled=false;}
+ });
+ $('#room-leave')?.addEventListener('click',async()=>{
+  if(!activeRoomId||!confirm('از این اتاق خارج شوی؟ اگر میزبان باشی اتاق بسته می‌شود.'))return;
+  try{await window.HamTermCloud.leaveStudyRoom(activeRoomId);if(activeRoomSubscription)await activeRoomSubscription.unsubscribe();activeRoomSubscription=null;activeRoomId=null;$('#room-detail').hidden=true;socialStatus('از اتاق خارج شدی.');await renderRoom();}
+  catch(err){socialStatus('خروج از اتاق ناموفق بود: '+(err.message||''),'error');}
+ });
+ $('#room-close')?.addEventListener('click',async()=>{if(activeRoomSubscription)await activeRoomSubscription.unsubscribe();activeRoomSubscription=null;activeRoomId=null;$('#room-detail').hidden=true;});
+ $('#room-presence-state')?.addEventListener('change',async e=>{if(!activeRoomId)return;try{await window.HamTermCloud.updateRoomPresence(activeRoomId,e.target.value);}catch(err){socialStatus('تغییر وضعیت حضور ناموفق بود: '+(err.message||''),'error');}});
+ $('#room-invite-send')?.addEventListener('click',async()=>{
+  const id=$('#room-invite-student')?.value;if(!id||!activeRoomId){socialStatus('اول یک دوست انتخاب کن.','warning');return;}
+  try{await window.HamTermCloud.inviteStudentToRoom(activeRoomId,id);socialStatus('دعوت اتاق ارسال شد.');}catch(err){socialStatus('ارسال دعوت ناموفق بود: '+(err.message||''),'error');}
+ });
+}
+
+function init(){addViews();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();bindRoom();renderFocus();renderGoals();document.addEventListener('hamterm:cloud-ready',()=>renderRoom());if(window.HamTermCloud?.isAuthenticated?.())setTimeout(renderRoom,1200);if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 window.HamTermProductV2={getState:()=>state,renderFocus,renderGoals};
 })();
