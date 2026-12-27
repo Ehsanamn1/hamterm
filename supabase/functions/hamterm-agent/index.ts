@@ -87,9 +87,10 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   ) => {
     const updated = await ctx.supabase.from("agent_runs").update({
       status, result, error, plan, finished_at: new Date().toISOString(),
-    }).eq("id", agentRunId).eq("user_id", userId);
+    }).eq("id", agentRunId).eq("user_id", userId).eq("status", "running")
+      .select("id").maybeSingle();
     if (updated.error) console.error("Agent run finalization failed:", updated.error.message);
-    return !updated.error;
+    return Boolean(updated.data);
   };
   const failRequest = async (error: string, httpStatus: number) => {
     await updateAgentRun("failed", "", [
@@ -372,7 +373,9 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   );
   await ctx.supabase.from("audit_events").insert({
     user_id: userId, actor: "agent", action: "chat.completed", resource_type: "conversation",
-    resource_id: conversationId, outcome: toolExecution?.status === "failed" ? "failure" : "success", metadata: { model: MODEL, tool: toolExecution?.name ?? null, toolStatus: toolExecution?.status ?? null },
+    resource_id: conversationId,
+    outcome: toolExecution?.status === "failed" ? "failure" : "success",
+    metadata: { model: MODEL, tool: toolExecution?.name ?? null, toolStatus: toolExecution?.status ?? null, attachment: attachmentName || null },
   });
   return json({
     reply: finalReply, conversationId, model: MODEL, memorySaved, taskCreated, createdTask, instructionSaved,
