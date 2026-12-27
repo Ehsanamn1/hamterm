@@ -340,6 +340,7 @@
         await uploadState(app().getState());
 
         cloudReady = true;
+        document.dispatchEvent(new CustomEvent('hamterm:cloud-ready', { detail: { userId } }));
         status('حساب متصل است؛ داده‌های ترم همگام شدند و دستیار آمادهٔ ارسال پیام است.', 'success');
         setAgentBanner('اتصال برقرار شد. هم‌ترم آمادهٔ گفت‌وگو با دستیار هوشمند است.', 'success');
         app().renderAll();
