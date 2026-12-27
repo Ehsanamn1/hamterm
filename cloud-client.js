@@ -452,7 +452,8 @@
           conversationId: activeConversationId,
           runId,
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-          attachment: options?.attachment || null
+          attachment: options?.attachment || null,
+          mode: options?.mode === 'multi_agent' ? 'multi_agent' : 'single'
         }),
         signal: controller.signal
       });
@@ -471,7 +472,8 @@
       stage = 'نمایش پاسخ';
       currentApp.addChat('agent', data.reply.trim(), data.tool || null);
       setOrb('success');
-      status(data.tool?.status === 'failed' ? 'پاسخ دریافت شد، اما اجرای عملیات در سامانه ناموفق بود.' : data.tool?.status === 'completed' ? 'پاسخ دریافت شد؛ عملیات مربوط هم با موفقیت اجرا شد.' : data.memorySaved ? 'پاسخ دریافت شد؛ حافظه‌ی جدید هم ذخیره شد.' : 'پاسخ مدل دریافت و در تاریخچه ذخیره شد.', data.tool?.status === 'failed' ? 'warning' : 'success');
+      status(data.multiAgent?.agents?.length ? 'پاسخ با همکاری سه همیار تخصصی آماده شد.' : data.tool?.status === 'failed' ? 'پاسخ دریافت شد، اما اجرای عملیات در سامانه ناموفق بود.' : data.tool?.status === 'completed' ? 'پاسخ دریافت شد؛ عملیات مربوط هم با موفقیت اجرا شد.' : data.memorySaved ? 'پاسخ دریافت شد؛ حافظه‌ی جدید هم ذخیره شد.' : 'پاسخ مدل دریافت و در تاریخچه ذخیره شد.', data.tool?.status === 'failed' ? 'warning' : 'success');
+      if (data.multiAgent?.agents?.length) document.dispatchEvent(new CustomEvent('hamterm:multi-agent-complete', { detail: { agents: data.multiAgent.agents } }));
       await refreshMemories();
       if (data.tool?.status === 'completed') {
         if (data.tool.name === 'tasks.complete' && data.toolResult?.task?.id && app()) {
