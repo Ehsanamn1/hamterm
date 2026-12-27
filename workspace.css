@@ -73,3 +73,15 @@ body.dark .mini-action.primary{color:var(--ht-primary)}
   .document-note{display:grid;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){.workspace-view,.workspace-list-item,.run-progress-track span{animation:none!important;transition:none!important;transform:none!important}}
+
+/* Search and chat action affordances. */
+.conversation-search-label{display:block;margin:10px 0 6px;color:var(--ht-muted);font-size:11px;font-weight:700}
+.conversation-search-input{width:100%;margin-bottom:13px;border:1px solid var(--ht-border);border-radius:11px;padding:10px 12px;background:var(--ht-surface);color:var(--ht-ink);font:inherit;font-size:12px;outline:none}
+.conversation-search-input:focus{border-color:var(--ht-primary);box-shadow:0 0 0 3px var(--ht-primary-soft)}
+.message-action-btn{border:1px solid var(--ht-border);border-radius:9px;padding:5px 8px;background:var(--ht-surface-raised);color:var(--ht-muted);font:inherit;font-size:10px;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.message-action-btn:hover{color:var(--ht-primary);border-color:var(--ht-primary);background:var(--ht-primary-soft)}
+.message-action-btn:disabled{opacity:.55;cursor:wait}
+.message-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.page-heading-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:680px){.page-heading-actions{width:100%;justify-content:stretch}.page-heading-actions>*{flex:1}.message-action-btn{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.message-action-btn,.conversation-search-input{transition:none!important}}
