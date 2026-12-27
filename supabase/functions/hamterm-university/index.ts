@@ -183,22 +183,22 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     if (error) return json({ error: "connection_status_unavailable" }, 500);
     return json({ connection: data || null });
   }
+  let admin: ReturnType<typeof makeAdminClient>;
+  try { admin = makeAdminClient(); } catch (e) {
+    return json({ error: e instanceof Error ? e.message : "admin_client_unavailable" }, 503);
+  }
   if (action === "disconnect") {
-    const { data, error } = await ctx.supabase.rpc("delete_university_token");
+    const { data, error } = await admin.rpc("delete_university_token", { p_user_id: userId });
     if (error) return json({ error: "disconnect_failed" }, 500);
     return json({ disconnected: data === true });
   }
   if (action === "connect") {
     const token = typeof body.token === "string" ? body.token.trim() : "";
     if (token.length < 20 || token.length > 512) return json({ error: "invalid_webservice_token" }, 400);
-    const { error: storeError } = await ctx.supabase.rpc("store_university_token", { p_token: token });
+    const { error: storeError } = await admin.rpc("store_university_token", { p_user_id: userId, p_token: token });
     if (storeError) return json({ error: "secure_token_storage_failed" }, 500);
   }
 
-  let admin: ReturnType<typeof makeAdminClient>;
-  try { admin = makeAdminClient(); } catch (e) {
-    return json({ error: e instanceof Error ? e.message : "admin_client_unavailable" }, 503);
-  }
   const { data: token, error: tokenError } = await admin.rpc("read_university_token", { p_user_id: userId });
   if (tokenError || typeof token !== "string" || !token) return json({ error: "university_not_connected" }, 409);
 
