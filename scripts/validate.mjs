@@ -60,7 +60,7 @@ assert.match(html, /product-v2\.css\?v=20/, 'Product V2 styles are not loaded');
 assert.match(productV2, /id="view-focus"[\s\S]*?id="focus-toggle"/, 'Functional focus timer UI is missing');
 assert.match(productV2, /id="goal-form"[\s\S]*?data-goal-step/, 'Goal tracking UI is missing');
 assert.match(productV2, /parseIcs[\s\S]*?saveCalendarEvent/, 'ICS calendar import must persist to the real calendar backend');
-assert.match(productV2, /data-view="room"/, 'Study room navigation is missing');
+assert.match(productV2, /\['room','اتاق'/, 'Study room navigation is missing');
 assert.match(productV2Css, /@media\(max-width:680px\)/, 'Product V2 mobile layout is missing');
 for (const state of ['idle','listening','thinking','working','success','error','sleeping','curious']) assert.ok(phase1Css.includes('data-state="'+state+'"'), `Missing mascot visual state: ${state}`);
 assert.match(phase1, /180000/, 'Mascot sleep timeout must be three minutes');
