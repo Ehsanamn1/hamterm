@@ -32,12 +32,47 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   if (body.action === "cancel") {
     const runId = body.runId;
     if (!isUuid(runId)) return json({ error: "invalid_run_id" }, 400);
-    const cancelled = await ctx.supabase.from("agent_runs").update({
-      status: "cancelled", error: "user_cancelled", finished_at: new Date().toISOString(),
+    const now = new Date().toISOString();
+    let cancelled = await ctx.supabase.from("agent_runs").update({
+      status: "cancelled", error: "user_cancelled", finished_at: now,
     }).eq("id", runId).eq("user_id", userId).eq("status", "running")
       .select("id").maybeSingle();
     if (cancelled.error) return json({ error: "cancel_failed" }, 500);
-    if (!cancelled.data) return json({ error: "run_not_cancellable", status: "not_running" }, 409);
+    if (!cancelled.data) {
+      const existing = await ctx.supabase.from("agent_runs").select("id,status")
+        .eq("id", runId).eq("user_id", userId).maybeSingle();
+      if (existing.error) return json({ error: "cancel_lookup_failed" }, 500);
+      if (existing.data?.status === "cancelled") return json({ status: "cancelled", runId });
+      if (existing.data?.status === "running") {
+        cancelled = await ctx.supabase.from("agent_runs").update({
+          status: "cancelled", error: "user_cancelled", finished_at: now,
+        }).eq("id", runId).eq("user_id", userId).eq("status", "running")
+          .select("id").maybeSingle();
+        if (cancelled.error) return json({ error: "cancel_failed" }, 500);
+        if (!cancelled.data) return json({ error: "run_not_cancellable", status: "not_running" }, 409);
+      } else if (!existing.data) {
+        const marker = await ctx.supabase.from("agent_runs").insert({
+          id: runId, user_id: userId, status: "cancelled",
+          input: "[cancelled before start]", plan: [{ type: "cancelled_before_start" }],
+          result: "", error: "user_cancelled_before_start", finished_at: now,
+        }).select("id").maybeSingle();
+        if (marker.error) {
+          const raced = await ctx.supabase.from("agent_runs").select("status")
+            .eq("id", runId).eq("user_id", userId).maybeSingle();
+          if (raced.data?.status !== "running") {
+            if (raced.data?.status === "cancelled") return json({ status: "cancelled", runId });
+            return json({ error: "cancel_marker_failed" }, 500);
+          }
+          cancelled = await ctx.supabase.from("agent_runs").update({
+            status: "cancelled", error: "user_cancelled", finished_at: now,
+          }).eq("id", runId).eq("user_id", userId).eq("status", "running")
+            .select("id").maybeSingle();
+          if (cancelled.error || !cancelled.data) return json({ error: "cancel_failed" }, 500);
+        }
+      } else {
+        return json({ error: "run_not_cancellable", status: existing.data.status }, 409);
+      }
+    }
     await ctx.supabase.from("audit_events").insert({
       user_id: userId, actor: "user", action: "agent_run.cancelled", resource_type: "agent_run",
       resource_id: runId, outcome: "success", metadata: {},
