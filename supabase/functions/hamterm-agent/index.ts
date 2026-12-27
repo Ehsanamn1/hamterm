@@ -267,7 +267,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
         if (currentRun.data?.status === "cancelled") return json({ error: "run_cancelled", runId: agentRunId, status: "cancelled" }, 409);
         return await failRequest("client_disconnected", 499);
       }
-      console.error("Multi-agent orchestration failed:", error?.message || error);
+      console.error("Multi-agent orchestration failed:", error instanceof Error ? error.message : String(error));
       return await failRequest("multi_agent_provider_failed", 502);
     }
   } else {
