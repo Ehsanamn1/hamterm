@@ -120,7 +120,8 @@ function parseCalendarCreateIntent(message, now = new Date(), timeZone = "UTC") 
   if (!hasAction || !hasCalendar || /(?:چطور|چگونه|چجوری|آیا|چرا|توضیح بده)/.test(message)) return null;
   const when = parseCalendarDateTime(message, now, timeZone);
   if (!when) return null;
-  let title = message.match(/[:：]\s*(.+)$/)?.[1] || message;
+  const normalizedMessage = toLatinDigits(message);
+  let title = normalizedMessage.match(/[:：]\s*(.+)$/)?.[1] || normalizedMessage;
   title = title
     .replace(/^(?:لطفاً\s*)?/, "")
     .replace(/(?:لطفاً\s*)?(?:در\s*)?تقویم(?:م)?\s*(?:ثبت کن|اضافه کن|قرار بده)?/g, "")
@@ -128,7 +129,7 @@ function parseCalendarCreateIntent(message, now = new Date(), timeZone = "UTC") 
     .replace(/(?:پس‌فردا|پس فردا|فردا|امروز)\s*/g, "")
     .replace(/(?:ساعت|راس)\s*\d{1,2}(?::\d{2})?/g, "")
     .replace(/\b20\d{2}-\d{2}-\d{2}\b/g, "")
-    .replace(/[:：،\s]+$/g, "").trim();
+    .replace(/[:：،\s]+$/g, "").replace(/\s+(?:رو|را)$/,"").trim();
   if (title.length < 2) title = "یادآوری شخصی";
   const eventType = /امتحان/.test(title) ? "exam"
     : /کلاس|جلسه/.test(title) ? "class"
@@ -150,6 +151,7 @@ function parseTaskCompletionIntent(message) {
 
 function parseApprovalCreateIntent(message) {
   if (!/(?:درخواست تأیید|درخواست تایید|برای تأیید|برای تایید|تأیید نهایی|تایید نهایی)/.test(message)) return null;
+  if (/(?:چطور|چگونه|چجوری|آیا|چرا|توضیح بده)/.test(message)) return null;
   const detail = message.trim().slice(0, 1600);
   const title = (detail.split(/[.!؟?\n]/)[0] || "درخواست تأیید").slice(0, 160);
   return { title, detail };
@@ -193,7 +195,7 @@ export function resolveAgentToolIntent(input, now = new Date(), timeZone = "UTC"
   if (isMemoryListRequest(message)) return { name: "memories.list", access: "read", args: {} };
   if (isCalendarListRequest(message)) return { name: "calendar.list", access: "read", args: {} };
   if (/تأییدها|تاییدها|در انتظار تأیید|در انتظار تایید/.test(message)) return { name: "approvals.list", access: "read", args: {} };
-  if (/فایل‌ها|فایلهای|اسناد|سندهای من/.test(message)) return { name: "documents.list", access: "read", args: {} };
+  if (/فایل‌ها|فایل‌های|فایلهای|فایل‌های من|اسناد|سندهای من/.test(message)) return { name: "documents.list", access: "read", args: {} };
 
   return null;
 }
