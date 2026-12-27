@@ -122,7 +122,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   ) => {
     const updated = await ctx.supabase.from("agent_runs").update({
       status, result, error, plan, finished_at: new Date().toISOString(),
-    }).eq("id", agentRunId).eq("user_id", userId).eq("status", "running")
+    }).eq("id", agentRunId).eq("user_id", userId).in("status", ["running", "executing"])
       .select("id").maybeSingle();
     if (updated.error) console.error("Agent run finalization failed:", updated.error.message);
     return Boolean(updated.data);
@@ -229,6 +229,23 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   if (latestRun.error) return await failRequest("agent_run_status_check_failed", 500);
   if (latestRun.data?.status === "cancelled") {
     return json({ error: "run_cancelled", runId: agentRunId, status: "cancelled" }, 409);
+  }
+
+  if (toolIntent?.access === "write-reversible") {
+    const claimed = await ctx.supabase.from("agent_runs").update({
+      status: "executing",
+      plan: [{ type: "understand", intent: toolIntent.name }, { type: "tool_execution", status: "executing", name: toolIntent.name }],
+    }).eq("id", agentRunId).eq("user_id", userId).eq("status", "running")
+      .select("id").maybeSingle();
+    if (claimed.error) return await failRequest("agent_run_claim_failed", 500);
+    if (!claimed.data) {
+      const current = await ctx.supabase.from("agent_runs").select("status")
+        .eq("id", agentRunId).eq("user_id", userId).maybeSingle();
+      if (current.data?.status === "cancelled") {
+        return json({ error: "run_cancelled", runId: agentRunId, status: "cancelled" }, 409);
+      }
+      return json({ error: "agent_run_not_claimable", runId: agentRunId, status: current.data?.status || "unknown" }, 409);
+    }
   }
 
   let finalReply = reply.trim();
