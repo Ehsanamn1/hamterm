@@ -992,6 +992,11 @@
     if(error)throw error;
     return data||[];
   }
+  async function listMyStudyRoomIds() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('room_members').select('room_id').eq('user_id',uid).limit(100);
+    if(error)throw error;return (data||[]).map(x=>x.room_id);
+  }
   async function createStudyRoom(input={}) {
     const uid=requireSocialUser();
     const {data,error}=await client.from('study_rooms').insert({
@@ -1171,6 +1176,7 @@
     blockStudent,
     reportStudent,
     listStudyRooms,
+    listMyStudyRoomIds,
     createStudyRoom,
     joinStudyRoom,
     leaveStudyRoom,
