@@ -25,6 +25,8 @@ jobs:
           node --check cloud-client.js
           node --check companion.js
           node --check workspace.js
+          node --check phase1.js
+          node --check product-v2.js
           node --check sw.js
       - name: Test agent intent parser
         run: node scripts/test-agent-intent.mjs
@@ -34,15 +36,17 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check Supabase Edge Function
-        run: deno check supabase/functions/hamterm-agent/index.ts
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check supabase/functions/hamterm-agent/index.ts
+          deno check supabase/functions/hamterm-university/index.ts
       - name: Validate app structure
         run: node scripts/validate.mjs
       - name: Assemble browser preview
         run: |
           mkdir -p preview/assets
-          cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js workspace.js workspace.css manifest.webmanifest sw.js preview/
-          cp assets/icon.svg assets/mascot-*.svg preview/assets/
+          cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js phase1.js phase1.css product-v2.js product-v2.css workspace.js workspace.css manifest.webmanifest sw.js preview/
+          cp -a assets/. preview/assets/
           cp .nojekyll preview/
       - name: Upload browser preview artifact
         uses: actions/upload-artifact@v4
