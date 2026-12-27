@@ -106,8 +106,16 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     : message;
 
   const toolIntent = resolveAgentToolIntent(message, new Date(), timeZone);
+  const requestedMode = body.mode === "multi_agent" && !toolIntent ? "multi_agent" : "single";
+  if (requestedMode === "multi_agent") {
+    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const recentMultiAgent = await ctx.supabase.from("agent_runs").select("id", { count: "exact", head: true })
+      .eq("user_id", userId).eq("mode", "multi_agent").gte("started_at", since);
+    if (recentMultiAgent.error) return json({ error: "multi_agent_rate_check_failed" }, 500);
+    if ((recentMultiAgent.count ?? 0) >= 3) return json({ error: "multi_agent_hourly_limit", limit: 3 }, 429);
+  }
   const startedRun = await ctx.supabase.from("agent_runs").insert({
-    ...(runId ? { id: runId } : {}), user_id: userId, status: "running", input: message,
+    ...(runId ? { id: runId } : {}), user_id: userId, status: "running", input: message, mode: requestedMode,
     plan: [{ type: "understand", intent: toolIntent?.name ?? "conversation" }],
   }).select("id").single();
   if (startedRun.error || !startedRun.data?.id) {
@@ -205,7 +213,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
 
   let result: any;
   let multiAgentMeta: { agents: string[] } | null = null;
-  const useMultiAgent = body.mode === "multi_agent" && !toolIntent;
+  const useMultiAgent = requestedMode === "multi_agent";
   if (useMultiAgent) {
     const specialists = [
       { name: "مدرس تخصصی", role: "مدرس تخصصی", instruction: "مسئله را از دید یک مدرس دقیق بررسی کن؛ مفاهیم، پیش‌نیازها و توضیح گام‌به‌گام را استخراج کن. اگر اطلاعات ناکافی است، فرض نساز." },
