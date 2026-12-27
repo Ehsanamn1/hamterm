@@ -2,7 +2,7 @@ name: Validate HamTerm feature branch
 
 on:
   push:
-    branches: [feat/mvp-0.3-0.4, feat/hamterm-live-companion-ui]
+    branches: ['feat/**', 'fix/**']
   pull_request:
     branches: [main]
 
@@ -49,10 +49,19 @@ jobs:
           mkdir -p preview/assets
           cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js phase1.js phase1.css product-v2.js product-v2.css workspace.js workspace.css manifest.webmanifest sw.js preview/
           cp -a assets/. preview/assets/
+          cp -a browser-extension preview/browser-extension
           cp .nojekyll preview/
       - name: Upload browser preview artifact
         uses: actions/upload-artifact@v4
         with:
           name: hamterm-ui-preview
           path: preview/
+          if-no-files-found: error
+      - name: Package browser companion
+        run: zip -r browser-extension.zip browser-extension
+      - name: Upload browser companion artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hamterm-browser-companion
+          path: browser-extension.zip
           if-no-files-found: error
