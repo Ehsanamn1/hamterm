@@ -57,7 +57,7 @@ function addViews(){
   <div class="room-live-grid"><div><strong>اعضای اتاق</strong><div id="room-live-members" class="social-card-list"></div></div><div><strong>دعوت دوست</strong><div class="social-search"><select id="room-invite-student"><option value="">انتخاب دوست</option></select><button type="button" class="outline-btn" id="room-invite-send">دعوت</button></div><label class="room-presence-select">وضعیت من<select id="room-presence-state"><option value="studying">در حال مطالعه</option><option value="break">استراحت</option><option value="idle">حاضر، ولی آزاد</option></select></label></div></div>
   <div id="room-chat-messages" class="room-chat-messages" aria-live="polite"></div><form id="room-message-form" class="room-message-form"><input name="content" maxlength="1000" required placeholder="پیام کوتاه برای اعضای اتاق..."/><button class="primary-btn" type="submit">ارسال</button></form>
  </section>
- </section>`, '<section class="view product-view" id="view-more"><div class="pv-heading"><div><span class="pv-eyebrow">فضای شخصی</span><h1>همه‌چیز سر جای خودش.</h1><p>ابزارهای ترم، حافظه و تنظیماتت رو از اینجا مدیریت کن.</p></div></div><section class="pv-panel goals-panel"><div class="pv-panel-head"><div><h3>هدف‌های این ترم</h3><p>هدف‌های کوچک و قابل پیگیری بساز.</p></div><span class="pv-counter" id="goal-count">۰ هدف</span></div><form id="goal-form" class="goal-form"><label>عنوان هدف<input name="title" maxlength="100" required placeholder="مثلاً حل ۳۰ مسئلهٔ حسابداری"/></label><label>تعداد گام‌ها<input name="target" type="number" min="1" max="100" value="10" required/></label><button class="primary-btn" type="submit">افزودن هدف</button></form><div id="goal-list" class="goal-list"></div></section><div class="more-grid">'+
+ </section>`, '<section class="view product-view" id="view-more"><div class="pv-heading"><div><span class="pv-eyebrow">فضای شخصی</span><h1>همه‌چیز سر جای خودش.</h1><p>ابزارهای ترم، حافظه و تنظیماتت رو از اینجا مدیریت کن.</p></div></div><section class="pv-panel goals-panel"><div class="pv-panel-head"><div><h3>هدف‌های این ترم</h3><p>هدف‌های کوچک و قابل پیگیری بساز.</p></div><span class="pv-counter" id="goal-count">۰ هدف</span></div><form id="goal-form" class="goal-form"><label>عنوان هدف<input name="title" maxlength="100" required placeholder="مثلاً حل ۳۰ مسئلهٔ حسابداری"/></label><label>تعداد گام‌ها<input name="target" type="number" min="1" max="100" value="10" required/></label><button class="primary-btn" type="submit">افزودن هدف</button></form><div id="goal-list" class="goal-list"></div></section><section class="pv-panel reminder-panel"><div class="pv-panel-head"><div><h3>یادآوری‌های هوشمند</h3><p>حتی اگر صفحه بسته باشد، زمان‌بندی در پایگاه داده اجرا می‌شود؛ اعلان مرورگر هنگام بازبودن برنامه نمایش داده می‌شود.</p></div><span class="pv-counter" id="notification-count">۰ خوانده‌نشده</span></div><form id="reminder-form" class="reminder-form"><label>عنوان یادآوری<input name="title" maxlength="120" required placeholder="مثلاً مرور فصل دوم حسابداری"/></label><label>توضیح کوتاه<input name="body" maxlength="500" placeholder="چه چیزی را باید به خاطر بیاورم؟"/></label><label>زمان یادآوری<input name="scheduled_for" type="datetime-local" required/></label><div class="reminder-actions"><button class="primary-btn" type="submit">زمان‌بندی یادآوری</button><button class="outline-btn" type="button" id="notification-permission">فعال‌سازی اعلان مرورگر</button></div></form><div class="reminder-columns"><div><strong>اعلان‌ها</strong><div id="notifications-list" class="social-card-list"><div class="pv-empty">در حال بارگذاری اعلان‌ها...</div></div></div><div><strong>یادآوری‌های در صف</strong><div id="reminder-jobs" class="social-card-list"><div class="pv-empty">یادآوری زمان‌بندی‌شده‌ای نداری.</div></div></div></div></section><div class="more-grid">'+
  [['tasks','کارها و تکالیف','موعدها و پیگیری تکالیف','✓'],['courses','درس‌های من','فهرست درس‌ها و استادها','▤'],['memory','حافظهٔ هم‌ترم','اطلاعات ذخیره‌شده','⌁'],['documents','فایل‌ها و جزوه‌ها','تحلیل و خلاصهٔ اسناد','▧'],['agent-tasks','کارهای ایجنت','اجراها، نتیجه‌ها و تأییدها','✳'],['university','اتصال دانشگاه','بهستان و iLearn','⌂'],['settings','تنظیمات','پوسته و حریم خصوصی','⚙'],['today','نمای امروز','مرور وضعیت ترم','◷']].map(x=>'<button type="button" class="more-link-card" data-view="'+x[0]+'"><span class="more-icon">'+x[3]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></button>').join('')+'</div></section>'
  ].join('');
  [...box.children].forEach(v=>footer.before(v));
@@ -428,7 +428,54 @@ function bindLiveMode(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&liveSession.active)livePause();});
 }
 
-function init(){addViews();bindLiveMode();bindMultiAgent();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();bindRoom();renderFocus();renderGoals();document.addEventListener('hamterm:cloud-ready',()=>{renderRoom();syncStudyData();});if(window.HamTermCloud?.isAuthenticated?.())setTimeout(()=>{renderRoom();syncStudyData();},1200);if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
+
+const shownNotificationIds=new Set();
+function localDateTimeValue(date=new Date()){
+ const shifted=new Date(date.getTime()-date.getTimezoneOffset()*60000);
+ return shifted.toISOString().slice(0,16);
+}
+async function renderNotifications(){
+ const cloud=window.HamTermCloud;if(!cloud?.isAuthenticated?.()||!$('#notifications-list'))return;
+ try{
+  const [notifications,jobs]=await Promise.all([cloud.listNotifications(),cloud.listAgentJobs()]);
+  const unread=notifications.filter(n=>!n.read_at);
+  $('#notification-count').textContent=fa(unread.length)+' خوانده‌نشده';
+  $('#notifications-list').innerHTML=notifications.length?notifications.map(n=>'<article class="notification-row '+(!n.read_at?'unread':'')+'"><div><strong>'+esc(n.title)+'</strong><p>'+esc(n.body||'')+'</p><small>'+esc(new Date(n.created_at).toLocaleString('fa-IR'))+'</small></div><div class="notification-actions">'+(!n.read_at?'<button type="button" class="text-btn" data-notification-read="'+n.id+'">خواندم</button>':'')+'<button type="button" class="text-btn" data-notification-delete="'+n.id+'">حذف</button></div></article>').join(''):'<div class="pv-empty">هنوز اعلانی نداری.</div>';
+  $('#reminder-jobs').innerHTML=jobs.length?jobs.map(job=>'<article class="notification-row"><div><strong>'+esc(job.payload?.title||'یادآوری')+'</strong><p>'+esc(job.payload?.body||'')+'</p><small>'+esc(new Date(job.scheduled_for).toLocaleString('fa-IR'))+' · در صف</small></div><button type="button" class="text-btn" data-reminder-cancel="'+job.id+'">لغو</button></article>').join(''):'<div class="pv-empty">یادآوری زمان‌بندی‌شده‌ای نداری.</div>';
+  if('Notification'in window&&Notification.permission==='granted'&&!document.hidden){
+   for(const n of unread){if(shownNotificationIds.has(n.id))continue;shownNotificationIds.add(n.id);
+    try{const notification=new Notification(n.title,{body:n.body||'یادآوری جدید در هم‌ترم',tag:'hamterm-'+n.id});notification.onclick=()=>{window.focus();notification.close();};}catch{}
+   }
+  }
+ }catch(e){toast('بارگذاری اعلان‌ها ناموفق بود: '+(e.message||''),'warning');}
+}
+function bindNotifications(){
+ const form=$('#reminder-form');if(!form||form.dataset.bound==='1')return;form.dataset.bound='1';
+ form.elements.scheduled_for.min=localDateTimeValue(new Date(Date.now()+60000));
+ form.elements.scheduled_for.value=localDateTimeValue(new Date(Date.now()+3600000));
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.currentTarget,btn=f.querySelector('button[type=submit]');btn.disabled=true;
+  try{await window.HamTermCloud.scheduleAgentJob({title:f.elements.title.value,body:f.elements.body.value,scheduled_for:new Date(f.elements.scheduled_for.value).toISOString()});f.elements.title.value='';f.elements.body.value='';toast('یادآوری در صف زمان‌بندی قرار گرفت.');await renderNotifications();}
+  catch(err){toast('زمان‌بندی انجام نشد: '+(err.message||''),'error');}finally{btn.disabled=false;}
+ });
+ $('#notification-permission')?.addEventListener('click',async()=>{
+  if(!('Notification'in window)){toast('این مرورگر از اعلان پشتیبانی نمی‌کند.','warning');return;}
+  try{const permission=await Notification.requestPermission();toast(permission==='granted'?'اعلان مرورگر فعال شد.':'اجازهٔ اعلان داده نشد.',permission==='granted'?'success':'warning');}
+  catch{toast('دریافت مجوز اعلان ناموفق بود.','error');}
+ });
+ $('#notifications-list')?.addEventListener('click',async e=>{
+  const read=e.target.closest('[data-notification-read]'),del=e.target.closest('[data-notification-delete]');if(!read&&!del)return;
+  try{if(read)await window.HamTermCloud.markNotificationRead(read.dataset.notificationRead);else await window.HamTermCloud.deleteNotification(del.dataset.notificationDelete);await renderNotifications();}
+  catch(err){toast('عملیات اعلان انجام نشد: '+(err.message||''),'error');}
+ });
+ $('#reminder-jobs')?.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-reminder-cancel]');if(!b)return;
+  try{const ok=await window.HamTermCloud.cancelAgentJob(b.dataset.reminderCancel);toast(ok?'یادآوری لغو شد.':'این یادآوری دیگر در صف نیست.',ok?'success':'warning');await renderNotifications();}
+  catch(err){toast('لغو یادآوری ناموفق بود: '+(err.message||''),'error');}
+ });
+}
+
+function init(){addViews();bindLiveMode();bindMultiAgent();bindNotifications();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();bindRoom();renderFocus();renderGoals();document.addEventListener('hamterm:cloud-ready',()=>{renderRoom();syncStudyData();renderNotifications();});if(window.HamTermCloud?.isAuthenticated?.())setTimeout(()=>{renderRoom();syncStudyData();renderNotifications();},1200);setInterval(()=>{if(!document.hidden)renderNotifications();},30000);if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 window.HamTermProductV2={getState:()=>state,renderFocus,renderGoals};
 })();
