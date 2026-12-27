@@ -9,7 +9,7 @@
   const dateOnly = (d=new Date()) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const dt = value => value ? new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(new Date(value)) : 'بدون زمان';
   const toast = (message,type='success') => App()?.toast?.(message,type);
-  const labels = {running:'در حال اجرا',queued:'در صف',completed:'تکمیل‌شده',failed:'ناموفق',cancelled:'متوقف‌شده',pending:'در انتظار'};
+  const labels = {running:'در حال اجرا',executing:'در حال ثبت عملیات',queued:'در صف',completed:'تکمیل‌شده',failed:'ناموفق',cancelled:'متوقف‌شده',pending:'در انتظار'};
   const glyph = path => '<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
   const navViews = [
     ['calendar','تقویم','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>'],
