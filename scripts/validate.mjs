@@ -71,6 +71,14 @@ assert.match(workspace, /saveCalendarEvent/, 'Calendar workspace write integrati
 assert.match(workspace, /listAgentRuns/, 'Agent run center integration is missing');
 assert.match(workspace, /pdfjsLib/, 'PDF extraction is missing');
 assert.match(workspace, /ws-conversation-search/, 'Conversation search is missing');
+assert.match(productV2, /hamterm-product-v2/, 'Product V2 local state namespace is missing');
+assert.match(productV2, /data-focus-duration="1500"/, '25-minute focus preset is missing');
+assert.match(productV2, /data-focus-duration="3000"/, '50-minute focus preset is missing');
+assert.match(productV2, /data-focus-duration="5400"/, '90-minute focus preset is missing');
+assert.match(productV2, /id="goal-form"/, 'Term goal form is missing');
+assert.match(productV2, /async function saveIcs[\s\S]*?cloud\.saveCalendarEvent/, 'ICS import must persist selected events to Supabase');
+assert.match(productV2, /اتاق‌های گروهی تا آماده‌شدن زیرساخت امن/, 'Room UI must disclose that shared presence is not yet live');
+assert.match(productV2, /\['assistant','گفت‌وگو'[\s\S]*?\['calendar','برنامه'[\s\S]*?\['focus','تمرکز'[\s\S]*?\['room','اتاق'[\s\S]*?\['more','بیشتر'/, 'Five primary product destinations are missing');
 assert.match(app, /data-edit-resend/, 'Edit-and-resend chat action is missing');
 assert.match(app, /data-retry-response/, 'Retry response action is missing');
 assert.match(workspaceCss, /@media\(max-width:680px\)/, 'Workspace mobile layout is missing');
