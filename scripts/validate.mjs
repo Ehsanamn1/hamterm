@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const required = [
-  'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'manifest.webmanifest',
+  'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'workspace.js', 'workspace.css', 'manifest.webmanifest',
   'sw.js', 'assets/icon.svg', 'assets/hamterm-mascot.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', 'assets/mascot-face-idle.svg', 'assets/mascot-face-thinking.svg', 'assets/mascot-face-calm.svg', 'assets/mascot-face-sad.svg', 'assets/mascot-face-surprise.svg', 'assets/mascot-face-wink.svg', 'supabase/functions/_shared/agent-tools.mjs', '.nojekyll'
 ];
 
@@ -21,6 +21,8 @@ const serviceWorker = readFileSync(join(root, 'sw.js'), 'utf8');
 const cloud = readFileSync(join(root, 'cloud-client.js'), 'utf8');
 const companion = readFileSync(join(root, 'companion.js'), 'utf8');
 const companionCss = readFileSync(join(root, 'companion.css'), 'utf8');
+const workspace = readFileSync(join(root, 'workspace.js'), 'utf8');
+const workspaceCss = readFileSync(join(root, 'workspace.css'), 'utf8');
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 assert.deepEqual([...new Set(duplicates)], [], 'Duplicate HTML IDs found');
@@ -33,7 +35,7 @@ assert.match(html, /id="main-content" tabindex="-1"/, 'Main content focus target
 assert.match(html, /aria-pressed="false"><svg viewBox="0 0 24 24"/, 'Voice input must have a labeled semantic control');
 assert.match(app, /function speakAssistantMessage\(/, 'Speech playback is missing');
 assert.match(app, /setOrb\('speaking'\)/, 'Speaking state is not connected to the companion');
-assert.match(html, /MVP 0\.5\.0/, 'HTML version label is out of date');
+assert.match(html, /MVP 0\.6\.0/, 'HTML version label is out of date');
 assert.equal((html.match(/class="mobile-nav-item/g) || []).length, 4, 'Mobile bottom navigation must have exactly four destinations');
 assert.ok(!html.includes('id="companion-dock"'), 'Floating assistant dock must not be present');
 assert.match(html, /id="theme-toggle"/, 'Quick theme toggle is missing');
@@ -41,6 +43,10 @@ assert.match(html, /id="memory-list"/, 'Persistent memory panel is missing');
 assert.match(html, /data-mascot/, 'The live companion character is missing');
 assert.match(companion, /hamterm:mascot-state/, 'Mascot state events are missing');
 assert.match(companionCss, /prefers-reduced-motion:reduce/, 'Reduced-motion support is missing');
+assert.match(workspace, /calendar_events/, 'Calendar workspace integration is missing');
+assert.match(workspace, /listAgentRuns/, 'Agent run center integration is missing');
+assert.match(workspace, /pdfjsLib/, 'PDF extraction is missing');
+assert.match(workspaceCss, /@media\(max-width:680px\)/, 'Workspace mobile layout is missing');
 assert.match(readFileSync(join(root, 'tokens.css'), 'utf8'), /--ht-color-blue-600:#2563EB/i, 'Generated UI Pro Max primary color token is missing');
 
 for (const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
@@ -61,9 +67,10 @@ assert.ok(cacheVersion, 'Service worker cache version is missing');
 const appVersion = html.match(/app\.js\?v=(\d+)/)?.[1];
 const cloudVersion = html.match(/cloud-client\.js\?v=(\d+)/)?.[1];
 const companionVersion = html.match(/companion\.js\?v=(\d+)/)?.[1];
-assert.ok(appVersion && cloudVersion && companionVersion, 'Script cache-busting versions are missing');
+assert.ok(appVersion && cloudVersion && companionVersion && workspaceVersion, 'Script cache-busting versions are missing');
 assert.equal(appVersion, cloudVersion, 'App and cloud client cache versions must match');
 assert.equal(appVersion, companionVersion, 'App and companion cache versions must match');
+assert.equal(appVersion, workspaceVersion, 'App and workspace cache versions must match');
 assert.ok(Number(cacheVersion) >= Number(appVersion), 'Service worker cache version must not be older than app assets');
 for (const file of required.filter(path => path.includes('mascot-face-'))) {
   assert.ok(serviceWorker.includes('./' + file), `Service worker does not precache: ${file}`);
