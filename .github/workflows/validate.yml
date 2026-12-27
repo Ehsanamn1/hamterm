@@ -30,6 +30,7 @@ jobs:
           node --check app.js
           node --check cloud-client.js
           node --check companion.js
+          node --check phase1.js
           node --check workspace.js
           node --check sw.js
 
