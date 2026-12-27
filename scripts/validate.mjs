@@ -86,7 +86,10 @@ assert.match(serviceWorker, /request\.destination === 'script'[\s\S]*?fetch\(req
 assert.match(serviceWorker, /key\.startsWith\(CACHE_PREFIX\)/, 'Service worker cache cleanup must remain app-scoped');
 assert.match(app, /return window\.HamTermCloud\.send\(q\)/, 'Chat submit must await the cloud send result');
 assert.match(cloud, /async function send\(message(?:,\s*options\s*=\s*\{\})?\)[\s\S]*?try \{[\s\S]*?currentApp\.addChat\('user', cleanMessage\)/, 'Chat setup and local persistence must be protected by the send error handler');
-assert.match(cloud, /stage = 'ارتباط با سرور هوش مصنوعی'[\s\S]*?client\.functions\.invoke\('hamterm-agent'/, 'Chat send must report the server invocation stage');
+assert.match(cloud, /new AbortController\(\)/, 'AbortController must support stopping active chat fetches');
+assert.match(cloud, /activeAgentController\?\.abort\(\)/, 'Confirmed server cancellation must abort the active client request');
+assert.match(edgeFunction, /AbortSignal\.any\(\[req\.signal, AbortSignal\.timeout/, 'Client disconnect must be propagated to the model provider');
+assert.match(cloud, /stage = 'ارتباط با سرور هوش مصنوعی'[\s\S]*?fetch\(SUPABASE_URL \+ '\/functions\/v1\/hamterm-agent'/, 'Chat send must report the direct Edge Function request stage');
 assert.match(cloud, /finally \{[\s\S]*?sendingMessage = false;/, 'Chat send lock must always be released');
 assert.match(cloud, /function setAgentBanner\(/, 'Agent connection banner must expose live state');
 assert.match(cloud, /async function retryConnection\(/, 'Agent bootstrap must provide a retry action');
