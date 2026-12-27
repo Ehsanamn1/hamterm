@@ -92,7 +92,8 @@ assert.match(extensionBackground, /onMessageExternal/, 'Browser companion extern
 assert.match(extensionBackground, /permission_required/, 'Browser companion must enforce per-site permission');
 assert.match(extensionBackground, /type === "approve_fill"/, 'Browser companion explicit form approval is missing');
 assert.doesNotMatch(extensionBackground, /form\.submit\(|\.requestSubmit\(|\.click\(\)/, 'Browser companion must not submit or click forms automatically');
-assert.match(extensionBackground, /password.*file.*hidden.*submit/s, 'Browser companion must exclude sensitive form controls');
+assert.match(extensionBackground, /allowedInputTypes = \[\"text\",\"email\",\"tel\",\"search\",\"url\",\"number\",\"date\",\"datetime-local\",\"month\",\"week\",\"time\"\]/, 'Browser companion must use an explicit safe input allowlist');
+assert.match(extensionBackground, /el\.tagName === \"INPUT\" && !allowedInputTypes\.includes\(type\)/, 'Browser companion must reject non-text input types');
 assert.match(productV2, /id="browser-read-page"[\s\S]*?id="browser-stage-fill"/, 'Browser companion controls are missing');
 assert.match(productV2, /function renderNotifications[\s\S]*?function bindNotifications/, 'Notification center controller is missing');
 assert.match(cloud, /async function scheduleAgentJob[\s\S]*?from\('agent_jobs'\)/, 'Reminder queue API is missing');
