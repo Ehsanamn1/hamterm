@@ -231,15 +231,15 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
       }
     }
   } else if (toolIntent?.name === "calendar.create") {
-args = toolIntent.args as { title: string; eventType: string; startAt: string; endAt: string; description: string };
-    const dupe = await ctx.supabase.from("calendar_events").select("id,title,start_at")
+    const args = toolIntent.args as { title: string; eventType: string; startAt: string; endAt: string; description: string };
+    const duplicate = await ctx.supabase.from("calendar_events").select("id,title,start_at")
       .eq("user_id", userId).eq("title", args.title).eq("start_at", args.startAt)
       .eq("status", "scheduled").limit(1).maybeSingle();
-    if (dupe.error) {
+    if (duplicate.error) {
       toolExecution = { name: toolIntent.name, status: "failed", result: { error: "calendar_deduplication_failed" } };
       finalReply += "\n\nبررسی تکراری‌بودن رویداد انجام نشد؛ رویداد تازه‌ای ثبت نکردم.";
-    } else if (dupe.data) {
-      toolExecution = { name: toolIntent.name, status: "completed", result: { event: dupe.data, alreadyExists: true } };
+    } else if (duplicate.data) {
+      toolExecution = { name: toolIntent.name, status: "completed", result: { event: duplicate.data, alreadyExists: true } };
       finalReply += "\n\nاین رویداد از قبل در تقویمت وجود داشت؛ نسخهٔ تکراری نساختم.";
     } else {
       const inserted = await ctx.supabase.from("calendar_events").insert({
@@ -300,9 +300,7 @@ args = toolIntent.args as { title: string; eventType: string; startAt: string; e
         finalReply += "\n\nدرخواست تأیید برای بررسی تو ثبت شد. تأیید آن فقط تصمیم تو را ثبت می‌کند و به‌تنهایی هیچ پیام یا اقدام بیرونی را ارسال نمی‌کند.";
       }
     }
-  }
-
-
+  } else if (toolIntent?.name === "instructions.create") {
     const { title, body, triggerText, executionPolicy } = toolIntent.args as { title: string; body: string; triggerText: string; executionPolicy: string };
     const existingInstruction = await ctx.supabase.from("standing_instructions").select("id")
       .eq("user_id", userId).eq("title", title).eq("body", body).eq("enabled", true).limit(1);
