@@ -46,7 +46,7 @@
     if (!footer) return;
     const markup = [
       '<section class="view workspace-view" id="view-calendar">',
-      '<div class="page-heading"><div><div class="eyebrow">برنامه‌ریزی ترم</div><h1 tabindex="-1">تقویم و یادآورها</h1><p>رویدادها، کلاس‌ها و زمان‌های مطالعه در یک نمای واحد.</p></div><button class="primary-btn" id="ws-add-event">＋ رویداد جدید</button></div>',
+      '<div class="page-heading"><div><div class="eyebrow">برنامه‌ریزی ترم</div><h1 tabindex="-1">تقویم و یادآورها</h1><p>رویدادها، کلاس‌ها و زمان‌های مطالعه در یک نمای واحد.</p></div><button class="primary-btn" id="ws-add-event">＋ رویداد جدید</button></div><p class="form-hint">یادآورها در این نسخه فقط هنگام باز بودن هم‌ترم و صفحهٔ تقویم بررسی می‌شوند؛ اعلان پس‌زمینه یا Push هنوز فعال نیست.</p>',
       '<div class="workspace-grid">',
       '<section class="panel workspace-panel"><div class="panel-heading"><div><h3>افزودن رویداد</h3><p>زمان و نوع رویداد را مشخص کن.</p></div></div>',
       '<form id="ws-event-form" class="workspace-form">',
@@ -193,6 +193,8 @@
     const count = Math.max(1,Math.min(4,Number(data.hours)||2));
     const [hour,minute] = (data.startTime||'18:00').split(':').map(Number);
     const today = new Date(); today.setHours(0,0,0,0);
+    const horizon = new Date(today); horizon.setDate(horizon.getDate()+9);
+    const busy = await Cloud().listCalendarEvents(today.toISOString(),horizon.toISOString());
     const slots = [];
     let index = 0;
     for(let offset=1;offset<=7 && index<tasks.length;offset++){
@@ -200,9 +202,17 @@
       if(!availableDays.includes(d.getDay())) continue;
       for(let block=0;block<count && index<tasks.length;block++){
         const start=new Date(d); start.setHours(hour+block,minute,0,0);
-        const task=tasks[index++];
+        const end=new Date(start.getTime()+50*60000);
+        const overlaps = busy.some(item=>{
+          const busyStart=Date.parse(item.start_at);
+          const busyEnd=Date.parse(item.end_at||new Date(busyStart+60*60000).toISOString());
+          return Number.isFinite(busyStart)&&Number.isFinite(busyEnd)&&start.getTime()<busyEnd&&end.getTime()>busyStart;
+        });
+        if(overlaps) continue;
+        const task=tasks[index];
         const course=(state.courses||[]).find(item=>item.id===task.courseId);
         slots.push({task,start,course});
+        index++;
       }
     }
     if(!slots.length) return toast('زمانی برای برنامه پیدا نشد.','warning');
@@ -320,19 +330,24 @@
 
   async function analyzePdf(file) {
     const cloud=Cloud(),button=$('#ws-upload-pdf');
-    if(!cloud?.isAuthenticated?.())return toast('برای تحلیل فایل اتصال امن لازم است.','error');
+    if(!cloud?.isAuthenticated?.())return toast('برای تحلیل فایل اتصال امن هم‌ترم لازم است.','error');
+    let documentId=null;
     button.disabled=true;button.textContent='در حال استخراج و تحلیل...';
     try{
       const text=await extractPdf(file);
       const doc=await cloud.saveDocument(file.name,file.type||'application/pdf',file.size,text,'');
+      documentId=doc.id;
       const sent=await cloud.send('لطفاً فایل پیوست را بخوان، خلاصهٔ ساختاریافته، مفاهیم کلیدی، اصطلاحات، فرمول‌ها و پرسش‌های احتمالی مطالعه را استخراج کن.',{attachment:{name:file.name,text}});
       if(!sent)throw new Error('درخواست تحلیل فایل کامل نشد.');
       const latest=[...(App()?.getState()?.chat||[])].reverse().find(item=>item.role==='agent');
       await cloud.updateDocumentSummary(doc.id,latest?.text||'تحلیل در تاریخچهٔ گفت‌وگو ثبت شد.','ready');
       await renderDocuments();
       toast('PDF استخراج و تحلیل شد؛ خلاصه در اسناد ذخیره شد.');
-    }catch(error){toast('تحلیل PDF ناموفق بود: '+(error.message||''),'error');}
-    finally{button.disabled=false;button.textContent='بارگذاری PDF';}
+    }catch(error){
+      if(documentId)try{await cloud.updateDocumentSummary(documentId,'تحلیل انجام نشد؛ می‌توانی دوباره تلاش کنی.','failed');}catch{}
+      await renderDocuments();
+      toast('تحلیل PDF ناموفق بود: '+(error.message||''),'error');
+    }finally{button.disabled=false;button.textContent='بارگذاری PDF';}
   }
 
   async function refreshVisibleView() {
