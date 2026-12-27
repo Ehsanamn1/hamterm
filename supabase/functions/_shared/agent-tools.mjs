@@ -46,7 +46,7 @@ function isTaskListRequest(message) {
 }
 
 function isCourseListRequest(message) {
-  const hasCourseEntity = /درس‌ها|درسهای|درس‌هام|درسهای من|کلاس‌ها|کلاسهای من/.test(message);
+  const hasCourseEntity = /درس‌ها|درس‌هایی|درس‌های من|درسهای|درس‌هام|درسهای من|کلاس‌ها|کلاس‌های من|کلاسهای من/.test(message);
   const hasReadAction = /لیست|فهرست|نشون بده|نشان بده|نمایش بده|بررسی کن|چی دارم|چیه|کدام|کدوما/.test(message);
   return hasCourseEntity && hasReadAction && !/(چطور|چگونه|چجوری|چرا|توضیح بده)/.test(message);
 }
