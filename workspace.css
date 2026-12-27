@@ -30,7 +30,8 @@
 .calendar-event-marker{width:9px;height:38px;border-radius:20px;background:#88a9d2;flex:none}
 .calendar-event-marker.type-exam{background:#c77777}.calendar-event-marker.type-class{background:#77a99c}.calendar-event-marker.type-deadline{background:#d2a35d}.calendar-event-marker.type-reminder{background:#9689c7}
 .run-status-dot{width:9px;height:9px;border-radius:50%;background:#a2aab5;flex:none}
-.run-status-dot.status-running,.run-status-dot.status-queued{background:#d5a246;box-shadow:0 0 0 4px rgba(213,162,70,.12)}
+.run-status-dot.status-running,.run-status-dot.status-executing,.run-status-dot.status-queued{background:#d5a246;box-shadow:0 0 0 4px rgba(213,162,70,.12)}
+.run-status-dot.status-executing{background:#668fba;box-shadow:0 0 0 4px rgba(102,143,186,.12)}
 .run-status-dot.status-completed{background:#48a48c;box-shadow:0 0 0 4px rgba(72,164,140,.12)}
 .run-status-dot.status-failed{background:#c46d6d;box-shadow:0 0 0 4px rgba(196,109,109,.12)}
 .run-status-dot.status-cancelled{background:#8c91a1}
