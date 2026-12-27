@@ -634,7 +634,7 @@
       body: { action: 'cancel', runId }
     });
     if (error) {
-      status('توقف عملیات ثبت نشد: ' + errorText(error), 'error');
+      status(error?.context?.status === 409 ? 'عملیات وارد مرحلهٔ ثبت شده یا قبلاً پایان یافته و دیگر قابل توقف نیست.' : 'توقف عملیات ثبت نشد: ' + errorText(error), error?.context?.status === 409 ? 'warning' : 'error');
       return false;
     }
     status('درخواست توقف ثبت شد؛ هم‌ترم پیش از هر تغییر نوشتنی وضعیت را دوباره بررسی می‌کند.', 'warning');
@@ -678,7 +678,7 @@
     const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
     const stale = await client.from('agent_runs').update({
       status: 'failed', error: 'stale_run_timeout', finished_at: new Date().toISOString()
-    }).eq('user_id', session.user.id).eq('status', 'running').lt('started_at', staleBefore);
+    }).eq('user_id', session.user.id).in('status', ['running','executing']).lt('started_at', staleBefore);
     if (stale.error) console.warn('Stale Agent run reconciliation failed:', stale.error.message);
     const { data, error } = await client.from('agent_runs')
       .select('id,status,input,plan,result,error,started_at,finished_at')
