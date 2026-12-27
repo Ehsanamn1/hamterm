@@ -283,7 +283,7 @@
     conversationItems=Array.isArray(items)?items:[];
     const query=String($('#ws-conversation-search')?.value||'').trim().toLocaleLowerCase();
     const filtered=conversationItems.filter(item=>
-      !query || (String(item.title||'')+' '+String(item.preview||'')).toLocaleLowerCase().includes(query)
+      !query || (String(item.title||'')+' '+String(item.preview||'')+' '+String(item.searchText||'')).toLocaleLowerCase().includes(query)
     );
     if(!conversationItems.length){box.innerHTML='<div class="empty-state">هنوز گفت‌وگوی قبلی ثبت نشده است.</div>';return;}
     if(!filtered.length){box.innerHTML='<div class="empty-state">مکالمه‌ای با این عبارت پیدا نشد.</div>';return;}
