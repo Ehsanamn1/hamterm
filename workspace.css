@@ -85,3 +85,6 @@ body.dark .mini-action.primary{color:var(--ht-primary)}
 .page-heading-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media(max-width:680px){.page-heading-actions{width:100%;justify-content:stretch}.page-heading-actions>*{flex:1}.message-action-btn{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.message-action-btn,.conversation-search-input{transition:none!important}}
+
+.connector-card .text-link{font-size:11px;color:var(--ht-primary);text-decoration:none;font-weight:700}
+.connector-card .text-link:hover{text-decoration:underline}
