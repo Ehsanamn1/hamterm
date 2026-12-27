@@ -51,6 +51,7 @@ jobs:
           node --check app.js
           node --check cloud-client.js
           node --check companion.js
+          node --check phase1.js
           node --check workspace.js
           node --check sw.js
           node scripts/validate.mjs
@@ -72,6 +73,8 @@ jobs:
           test -s public/app.js
           test -s public/cloud-client.js
           test -s public/companion.js
+          test -s public/phase1.js
+          test -s public/phase1.css
           test -s public/workspace.js
           test -s public/workspace.css
           test -s public/tokens.css
