@@ -47,6 +47,9 @@ assert.match(workspace, /listCalendarEvents/, 'Calendar workspace read integrati
 assert.match(workspace, /saveCalendarEvent/, 'Calendar workspace write integration is missing');
 assert.match(workspace, /listAgentRuns/, 'Agent run center integration is missing');
 assert.match(workspace, /pdfjsLib/, 'PDF extraction is missing');
+assert.match(workspace, /ws-conversation-search/, 'Conversation search is missing');
+assert.match(app, /data-edit-resend/, 'Edit-and-resend chat action is missing');
+assert.match(app, /data-retry-response/, 'Retry response action is missing');
 assert.match(workspaceCss, /@media\(max-width:680px\)/, 'Workspace mobile layout is missing');
 assert.match(readFileSync(join(root, 'tokens.css'), 'utf8'), /--ht-color-blue-600:#2563EB/i, 'Generated UI Pro Max primary color token is missing');
 

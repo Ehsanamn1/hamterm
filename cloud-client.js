@@ -791,17 +791,18 @@
     if (!session?.user) return [];
     const { data, error } = await client.from('agent_messages')
       .select('conversation_id,role,content,created_at')
-      .eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(300);
+      .eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(1200);
     if (error) throw error;
     const conversations = new Map();
     for (const message of data || []) {
       if (!conversations.has(message.conversation_id)) conversations.set(message.conversation_id, {
-        id: message.conversation_id, title: '', preview: message.content || '', updatedAt: message.created_at, count: 0
+        id: message.conversation_id, title: '', preview: message.content || '',
+        searchText: '', updatedAt: message.created_at, count: 0
       });
       const item = conversations.get(message.conversation_id);
       item.count += 1;
       if (!item.title && message.role === 'user') item.title = String(message.content || '').slice(0, 72);
-      if (!item.preview) item.preview = String(message.content || '').slice(0, 100);
+      item.searchText = (item.searchText + ' ' + String(message.content || '')).slice(0, 10000);
     }
     return [...conversations.values()];
   }
