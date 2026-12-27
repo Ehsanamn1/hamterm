@@ -974,8 +974,8 @@
   }
   async function blockStudent(otherId) {
     const uid=requireSocialUser();
-    const {error}=await client.from('user_blocks').upsert({blocker_id:uid,blocked_id:otherId},{onConflict:'blocker_id,blocked_id'});
-    if(error)throw error;
+    const {error}=await client.from('user_blocks').insert({blocker_id:uid,blocked_id:otherId});
+    if(error && error.code!=='23505')throw error;
     await removeFriend(otherId).catch(()=>{});
     return true;
   }
@@ -990,12 +990,7 @@
     const {data,error}=await client.from('study_rooms').select('id,owner_id,title,description,subject,vibe,visibility,max_members,status,created_at')
       .order('created_at',{ascending:false}).limit(100);
     if(error)throw error;
-    const rows=data||[];
-    const members=await Promise.all(rows.map(async r=>{
-      const {count,error:countError}=await client.from('room_members').select('*',{count:'exact',head:true}).eq('room_id',r.id);
-      if(countError)throw countError;return {...r,member_count:count||0};
-    }));
-    return members;
+    return data||[];
   }
   async function createStudyRoom(input={}) {
     const uid=requireSocialUser();
