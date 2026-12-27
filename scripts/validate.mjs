@@ -58,9 +58,9 @@ assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synch
 assert.doesNotMatch(app, /(^|[^$])\$\([^)]*\)\.(?:forEach|map|filter|reduce|some|every)\(/, 'A single-element querySelector must not be used as a collection');
 const cacheVersion = serviceWorker.match(/hamterm-static-v(\d+)/)?.[1];
 assert.ok(cacheVersion, 'Service worker cache version is missing');
-const appVersion = html.match(/app\.js\\?v=(\d+)/)?.[1];
-const cloudVersion = html.match(/cloud-client\.js\\?v=(\d+)/)?.[1];
-const companionVersion = html.match(/companion\.js\\?v=(\d+)/)?.[1];
+const appVersion = html.match(/app\.js\?v=(\d+)/)?.[1];
+const cloudVersion = html.match(/cloud-client\.js\?v=(\d+)/)?.[1];
+const companionVersion = html.match(/companion\.js\?v=(\d+)/)?.[1];
 assert.ok(appVersion && cloudVersion && companionVersion, 'Script cache-busting versions are missing');
 assert.equal(appVersion, cloudVersion, 'App and cloud client cache versions must match');
 assert.equal(appVersion, companionVersion, 'App and companion cache versions must match');
