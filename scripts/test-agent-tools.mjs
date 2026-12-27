@@ -9,6 +9,12 @@ assert.deepEqual(getAgentToolRegistry().map((tool) => tool.name), [
   "memories.save",
   "memories.list",
   "instructions.create",
+  "calendar.create",
+  "calendar.list",
+  "tasks.complete",
+  "approvals.create",
+  "approvals.list",
+  "documents.list",
 ]);
 
 assert.deepEqual(resolveAgentToolIntent("یادم بنداز فردا تمرین حسابداری رو انجام بدم", now), {
@@ -34,4 +40,11 @@ assert.equal(resolveAgentToolIntent("سلام، درباره درس‌ها حر�
 assert.equal(resolveAgentToolIntent(""), null);
 assert.equal(resolveAgentToolIntent("x".repeat(6001)), null);
 
+assert.equal(resolveAgentToolIntent("فردا ساعت ۹ مطالعه مدیریت مالی رو در تقویم ثبت کن", now)?.name, "calendar.create");
+assert.equal(resolveAgentToolIntent("برای فردا ساعت ۲۵ یادآوری ثبت کن", now), null);
+assert.equal(resolveAgentToolIntent("تقویم این هفته‌ام رو نشون بده")?.name, "calendar.list");
+assert.equal(resolveAgentToolIntent("تکلیف آمار رو انجام‌شده علامت بزن")?.name, "tasks.complete");
+assert.equal(resolveAgentToolIntent("برای ارسال این ایمیل به استاد درخواست تأیید بساز")?.name, "approvals.create");
+assert.equal(resolveAgentToolIntent("چه چیزهایی در انتظار تأیید هستند؟")?.name, "approvals.list");
+assert.equal(resolveAgentToolIntent("فایل‌های من رو نشون بده")?.name, "documents.list");
 console.log("Agent tool registry tests passed.");
