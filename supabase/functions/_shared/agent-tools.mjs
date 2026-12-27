@@ -69,31 +69,56 @@ function toLatinDigits(value) {
   });
 }
 
-function parseCalendarDateTime(input, now = new Date()) {
+function zonedDateParts(date, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  }).formatToParts(date);
+  return Object.fromEntries(parts.filter(part => part.type !== "literal").map(part => [part.type, Number(part.value)]));
+}
+
+function zonedLocalToUtc(date, hour, minute, timeZone) {
+  const [year, month, day] = date.split("-").map(Number);
+  const target = Date.UTC(year, month - 1, day, hour, minute, 0);
+  let candidate = target;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const parts = zonedDateParts(new Date(candidate), timeZone);
+    const represented = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+    const delta = target - represented;
+    candidate += delta;
+    if (delta === 0) break;
+  }
+  const finalParts = zonedDateParts(new Date(candidate), timeZone);
+  if (finalParts.year !== year || finalParts.month !== month || finalParts.day !== day
+    || finalParts.hour !== hour || finalParts.minute !== minute) return null;
+  return new Date(candidate);
+}
+
+function parseCalendarDateTime(input, now = new Date(), timeZone = "UTC") {
   const message = toLatinDigits(input);
   let date = message.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/)?.[0] || null;
   if (!date) {
     const offset = /پس‌فردا|پس فردا/.test(message) ? 2 : /فردا/.test(message) ? 1 : /امروز/.test(message) ? 0 : null;
     if (offset === null) return null;
-    date = localDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset));
+    const localNow = zonedDateParts(now, timeZone);
+    const next = new Date(Date.UTC(localNow.year, localNow.month - 1, localNow.day + offset, 12));
+    date = next.toISOString().slice(0, 10);
   }
   const time = message.match(/(?:ساعت|راس)\s*(\d{1,2})(?::(\d{2}))?/);
   if (!time) return null;
   const hour = Number(time[1]);
   const minute = Number(time[2] || 0);
   if (hour > 23 || minute > 59) return null;
-  const iso = date + "T" + String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0") + ":00";
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime()) || parsed.getFullYear() !== Number(date.slice(0,4))
-    || parsed.getMonth() + 1 !== Number(date.slice(5,7)) || parsed.getDate() !== Number(date.slice(8,10))) return null;
-  return { startAt: parsed.toISOString(), endAt: new Date(parsed.getTime() + 60 * 60 * 1000).toISOString(), date, hour, minute };
+  const parsed = zonedLocalToUtc(date, hour, minute, timeZone);
+  if (!parsed) return null;
+  return { startAt: parsed.toISOString(), endAt: new Date(parsed.getTime() + 60 * 60 * 1000).toISOString(), date, hour, minute, timeZone };
 }
 
-function parseCalendarCreateIntent(message, now = new Date()) {
+function parseCalendarCreateIntent(message, now = new Date(), timeZone = "UTC") {
   const hasAction = /ثبت کن|اضافه کن|قرار بده|بذار(?:ش)?|یادآوری کن|یادم بنداز/.test(message);
   const hasCalendar = /تقویم|یادآور|یادآوری|برنامه/.test(message);
   if (!hasAction || !hasCalendar || /(?:چطور|چگونه|چجوری|آیا|چرا|توضیح بده)/.test(message)) return null;
-  const when = parseCalendarDateTime(message, now);
+  const when = parseCalendarDateTime(message, now, timeZone);
   if (!when) return null;
   let title = message.match(/[:：]\s*(.+)$/)?.[1] || message;
   title = title
@@ -135,18 +160,23 @@ export function getAgentToolRegistry() {
   return TOOL_DEFINITIONS.map((tool) => ({ ...tool }));
 }
 
-export function resolveAgentToolIntent(input, now = new Date()) {
+export function resolveAgentToolIntent(input, now = new Date(), timeZone = "UTC") {
   if (typeof input !== "string") return null;
   const message = normalizeText(input);
   if (!message || message.length > MAX_MESSAGE_LENGTH) return null;
+  let taskNow = now;
+  try {
+    const local = zonedDateParts(now, timeZone);
+    taskNow = new Date(Date.UTC(local.year, local.month - 1, local.day, 12));
+  } catch { taskNow = now; }
 
-  const task = parseTaskIntent(message, now);
+  const task = parseTaskIntent(message, taskNow);
   if (task) return { name: "tasks.create", access: "write-reversible", args: task };
 
   const instruction = parseInstructionIntent(message);
   if (instruction) return { name: "instructions.create", access: "write-reversible", args: instruction };
 
-  const calendarCreate = parseCalendarCreateIntent(message, now);
+  const calendarCreate = parseCalendarCreateIntent(message, now, timeZone);
   if (calendarCreate) return { name: "calendar.create", access: "write-reversible", args: calendarCreate };
 
   const completion = parseTaskCompletionIntent(message);
