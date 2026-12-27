@@ -122,12 +122,12 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     }).select("id,title,due_date,priority").single();
     if (inserted.error) {
       toolExecution = { name: toolIntent.name, status: "failed", result: { error: "task_create_failed" } };
-      finalReply += "\\n\\nثبت کار در سامانه با خطا روبه‌رو شد؛ بنابراین آن را به‌عنوان کار ثبت‌شده تأیید نمی‌کنم.";
+      finalReply += "\n\nثبت کار در سامانه با خطا روبه‌رو شد؛ بنابراین آن را به‌عنوان کار ثبت‌شده تأیید نمی‌کنم.";
     } else {
       createdTask = inserted.data;
       taskCreated = true;
       toolExecution = { name: toolIntent.name, status: "completed", result: { task: createdTask } };
-      finalReply += "\\n\\nکار «" + createdTask.title + "» با موفقیت به فهرست کارها اضافه شد.";
+      finalReply += "\n\nکار «" + createdTask.title + "» با موفقیت به فهرست کارها اضافه شد.";
     }
   } else if (toolIntent?.name === "instructions.create") {
     const { title, body, triggerText, executionPolicy } = toolIntent.args;
@@ -137,11 +137,11 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     });
     if (savedInstruction.error) {
       toolExecution = { name: toolIntent.name, status: "failed", result: { error: "instruction_save_failed" } };
-      finalReply += "\\n\\nذخیرهٔ دستور دائمی انجام نشد؛ چیزی به‌عنوان دستور ثبت‌شده تأیید نمی‌شود.";
+      finalReply += "\n\nذخیرهٔ دستور دائمی انجام نشد؛ چیزی به‌عنوان دستور ثبت‌شده تأیید نمی‌شود.";
     } else {
       instructionSaved = true;
       toolExecution = { name: toolIntent.name, status: "completed", result: { title, enabled: true, executionPolicy } };
-      finalReply += "\\n\\nدستور دائمی ذخیره شد؛ سیاست اجرای آن «فقط با درخواست تو» باقی می‌ماند.";
+      finalReply += "\n\nدستور دائمی ذخیره شد؛ سیاست اجرای آن «فقط با درخواست تو» باقی می‌ماند.";
     }
   } else if (toolIntent?.name === "memories.save") {
     const { content: memoryContent, memoryType } = toolIntent.args;
@@ -149,10 +149,10 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
       .eq("user_id", userId).eq("content", memoryContent).limit(1);
     if (existing.error) {
       toolExecution = { name: toolIntent.name, status: "failed", result: { error: "memory_lookup_failed" } };
-      finalReply += "\\n\\nبررسی حافظه با خطا روبه‌رو شد؛ ذخیره‌شدن این مورد تأیید نمی‌شود.";
+      finalReply += "\n\nبررسی حافظه با خطا روبه‌رو شد؛ ذخیره‌شدن این مورد تأیید نمی‌شود.";
     } else if (existing.data?.length) {
       toolExecution = { name: toolIntent.name, status: "completed", result: { saved: false, alreadyExists: true, memoryType } };
-      finalReply += "\\n\\nاین مورد از قبل در حافظهٔ هم‌ترم وجود داشت.";
+      finalReply += "\n\nاین مورد از قبل در حافظهٔ هم‌ترم وجود داشت.";
     } else {
       const saved = await ctx.supabase.from("memories").insert({
         user_id: userId, memory_type: memoryType, content: memoryContent,
@@ -160,11 +160,11 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
       });
       if (saved.error) {
         toolExecution = { name: toolIntent.name, status: "failed", result: { error: "memory_save_failed" } };
-        finalReply += "\\n\\nذخیرهٔ حافظه انجام نشد؛ این مورد را به‌عنوان اطلاعات ذخیره‌شده در نظر نمی‌گیرم.";
+        finalReply += "\n\nذخیرهٔ حافظه انجام نشد؛ این مورد را به‌عنوان اطلاعات ذخیره‌شده در نظر نمی‌گیرم.";
       } else {
         memorySaved = true;
         toolExecution = { name: toolIntent.name, status: "completed", result: { saved: true, alreadyExists: false, memoryType } };
-        finalReply += "\\n\\nاین نکته با موفقیت در حافظهٔ هم‌ترم ذخیره شد.";
+        finalReply += "\n\nاین نکته با موفقیت در حافظهٔ هم‌ترم ذخیره شد.";
       }
     }
   }
@@ -181,7 +181,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
       { type: "context_retrieval", status: "completed" },
       ...(toolExecution ? [{
         type: "tool_execution", name: toolExecution.name, status: toolExecution.status,
-        access: toolIntent?.access, outputCount: Number(toolExecution.result.count ?? (taskCreated ? 1 : 0)),
+        access: toolIntent?.access, outputCount: Number(toolExecution.result.count ?? (toolExecution.status === "completed" ? 1 : 0)),
       }] : []),
       { type: "llm_response", model: MODEL },
       { type: "report", status: "completed" },
@@ -190,7 +190,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   });
   await ctx.supabase.from("audit_events").insert({
     user_id: userId, actor: "agent", action: "chat.completed", resource_type: "conversation",
-    resource_id: conversationId, outcome: "success", metadata: { model: MODEL },
+    resource_id: conversationId, outcome: toolExecution?.status === "failed" ? "failure" : "success", metadata: { model: MODEL, tool: toolExecution?.name ?? null, toolStatus: toolExecution?.status ?? null },
   });
   return json({
     reply: finalReply, conversationId, model: MODEL, memorySaved, taskCreated, createdTask, instructionSaved,
