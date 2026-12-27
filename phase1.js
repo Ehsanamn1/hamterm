@@ -48,6 +48,8 @@
  document.addEventListener('submit',e=>{if(e.target.matches('#chat-form')){wake();setState('thinking');}});
  document.addEventListener('pointerdown',e=>{const m=e.target.closest('[data-mascot]');if(!m)return;wake();setState('wave');setTimeout(()=>{if(current==='wave')setState('idle');},900);});
  document.addEventListener('pointermove',pointerMove,{passive:true});
+ document.addEventListener('pointerover',e=>{const m=e.target.closest('[data-mascot]');if(m&&current==='idle')setState('curious');},{passive:true});
+ document.addEventListener('pointerout',e=>{const m=e.target.closest('[data-mascot]');if(m&&!m.contains(e.relatedTarget)&&current==='curious')setState('idle');},{passive:true});
  document.addEventListener('keydown',wake,{passive:true});
  document.addEventListener('pointerdown',wake,{passive:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();scheduleBlink();}else{clearTimeout(blinkTimer);clearTimeout(blinkEnd);}});
