@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const required = [
-  'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'workspace.js', 'workspace.css', 'supabase/functions/hamterm-agent/index.ts', 'manifest.webmanifest',
+  'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'phase1.js', 'phase1.css', 'workspace.js', 'workspace.css', 'supabase/functions/hamterm-agent/index.ts', 'manifest.webmanifest',
   'sw.js', 'assets/icon.svg', 'assets/hamterm-mascot.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', 'assets/mascot-face-idle.svg', 'assets/mascot-face-thinking.svg', 'assets/mascot-face-calm.svg', 'assets/mascot-face-sad.svg', 'assets/mascot-face-surprise.svg', 'assets/mascot-face-wink.svg', 'supabase/functions/_shared/agent-tools.mjs', '.nojekyll'
 ];
 
@@ -20,6 +20,8 @@ const app = readFileSync(join(root, 'app.js'), 'utf8');
 const serviceWorker = readFileSync(join(root, 'sw.js'), 'utf8');
 const cloud = readFileSync(join(root, 'cloud-client.js'), 'utf8');
 const companion = readFileSync(join(root, 'companion.js'), 'utf8');
+const phase1 = readFileSync(join(root, 'phase1.js'), 'utf8');
+const phase1Css = readFileSync(join(root, 'phase1.css'), 'utf8');
 const companionCss = readFileSync(join(root, 'companion.css'), 'utf8');
 const workspace = readFileSync(join(root, 'workspace.js'), 'utf8');
 const workspaceCss = readFileSync(join(root, 'workspace.css'), 'utf8');
@@ -49,6 +51,11 @@ assert.match(html, /id="theme-toggle"/, 'Quick theme toggle is missing');
 assert.match(html, /id="memory-list"/, 'Persistent memory panel is missing');
 assert.match(html, /data-mascot/, 'The live companion character is missing');
 assert.match(companion, /hamterm:mascot-state/, 'Mascot state events are missing');
+assert.match(html, /phase1\\.css\\?v=19/, 'Phase 1 design layer is not loaded');
+assert.match(html, /phase1\\.js\\?v=19/, 'Phase 1 mascot runtime is not loaded');
+for (const state of ['idle','listening','thinking','working','success','error','sleeping','curious']) assert.ok(phase1Css.includes('data-state=\\"'+state+'\\"'), `Missing mascot visual state: ${state}`);
+assert.match(phase1, /180000/, 'Mascot sleep timeout must be three minutes');
+assert.match(phase1, /hamterm:agent-run-started/, 'Mascot working state is not linked to agent runs');
 assert.match(companionCss, /prefers-reduced-motion:reduce/, 'Reduced-motion support is missing');
 assert.match(workspace, /listCalendarEvents/, 'Calendar workspace read integration is missing');
 assert.match(workspace, /saveCalendarEvent/, 'Calendar workspace write integration is missing');
