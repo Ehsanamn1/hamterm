@@ -5,7 +5,7 @@ Date: 2026-12-27
 ## Delivered
 - Added a per-user university_connections record and stable external IDs for imported courses, tasks and calendar events.
 - Added a secure Moodle connector Edge Function (JWT required).
-- Web Service tokens are stored encrypted in Supabase Vault through a user-scoped SECURITY DEFINER RPC. Tokens are never returned to the browser or stored in localStorage.
+- Web Service tokens are stored encrypted in Supabase Vault through SECURITY DEFINER RPCs executable only by the server-side service role; the Edge Function validates the caller JWT before passing the authenticated user ID. Tokens are never returned to the browser or stored in localStorage.
 - The Edge Function reads the token only with the Supabase secret key available server-side and verifies it with Moodle core_webservice_get_site_info.
 - Syncs enrolled courses via core_enrol_get_users_courses.
 - Attempts assignment sync via mod_assign_get_assignments and Moodle calendar events via core_calendar_get_calendar_events.

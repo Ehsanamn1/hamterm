@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const required = [
-  'supabase/migrations/20261227130000_hamterm_agent_modes_and_multi_agent_rate_limit.sql', 'supabase/migrations/20261227140000_hamterm_background_jobs_and_notifications.sql', 'supabase/migrations/20261227141000_hamterm_background_job_owner_cancellation_security.sql', 'supabase/migrations/20261227142000_hamterm_background_worker_guard_exception.sql', 'supabase/migrations/20261227143000_hamterm_background_job_cancel_update_grant.sql', 'supabase/migrations/20261227150000_hamterm_university_moodle_vault_connector.sql', 'supabase/functions/hamterm-university/index.ts', 'supabase/migrations/20261227120000_hamterm_social_rooms_and_synced_study.sql', 'supabase/migrations/20261227121000_hamterm_social_privacy_and_rate_limits.sql', 'supabase/migrations/20261227122000_hamterm_social_profile_visibility_for_connections.sql', 'supabase/migrations/20261227123000_hamterm_social_realtime_publication.sql',
+  'supabase/migrations/20261227130000_hamterm_agent_modes_and_multi_agent_rate_limit.sql', 'supabase/migrations/20261227140000_hamterm_background_jobs_and_notifications.sql', 'supabase/migrations/20261227141000_hamterm_background_job_owner_cancellation_security.sql', 'supabase/migrations/20261227142000_hamterm_background_worker_guard_exception.sql', 'supabase/migrations/20261227143000_hamterm_background_job_cancel_update_grant.sql', 'supabase/migrations/20261227150000_hamterm_university_moodle_vault_connector.sql', 'supabase/migrations/20261227152000_hamterm_university_vault_rpc_service_role_only.sql', 'supabase/functions/hamterm-university/index.ts', 'supabase/migrations/20261227120000_hamterm_social_rooms_and_synced_study.sql', 'supabase/migrations/20261227121000_hamterm_social_privacy_and_rate_limits.sql', 'supabase/migrations/20261227122000_hamterm_social_profile_visibility_for_connections.sql', 'supabase/migrations/20261227123000_hamterm_social_realtime_publication.sql',
   'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'phase1.js', 'phase1.css', 'product-v2.js', 'product-v2.css', 'workspace.js', 'workspace.css', 'supabase/functions/hamterm-agent/index.ts', 'manifest.webmanifest',
   'sw.js', 'assets/icon.svg', 'assets/hamterm-mascot.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', 'assets/mascot-face-idle.svg', 'assets/mascot-face-thinking.svg', 'assets/mascot-face-calm.svg', 'assets/mascot-face-sad.svg', 'assets/mascot-face-surprise.svg', 'assets/mascot-face-wink.svg', 'supabase/functions/_shared/agent-tools.mjs', '.nojekyll'
 ];
@@ -31,6 +31,7 @@ const workspaceCss = readFileSync(join(root, 'workspace.css'), 'utf8');
 const edgeFunction = readFileSync(join(root, 'supabase/functions/hamterm-agent/index.ts'), 'utf8');
 const backgroundMigration = readFileSync(join(root, 'supabase/migrations/20261227140000_hamterm_background_jobs_and_notifications.sql'), 'utf8');
 const universityMigration = readFileSync(join(root, 'supabase/migrations/20261227150000_hamterm_university_moodle_vault_connector.sql'), 'utf8');
+const universitySecurityMigration = readFileSync(join(root, 'supabase/migrations/20261227152000_hamterm_university_vault_rpc_service_role_only.sql'), 'utf8');
 const universityFunction = readFileSync(join(root, 'supabase/functions/hamterm-university/index.ts'), 'utf8');
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -92,6 +93,11 @@ assert.match(universityFunction, /method: "POST"[\s\S]*?form\.toString\(\)/, 'Mo
 assert.doesNotMatch(universityFunction, /console\.(?:log|error)\([^)]*token/i, 'Moodle token must never be logged');
 assert.match(universityMigration, /vault\.create_secret/, 'Moodle tokens must be stored in Supabase Vault');
 assert.match(universityMigration, /auth\.role\(\).*service_role/s, 'Moodle token read must be restricted to service role');
+assert.match(universitySecurityMigration, /grant execute on function public\.store_university_token\(uuid,text\) to service_role/i, 'Token storage must be callable only by the server role');
+assert.match(universitySecurityMigration, /grant execute on function public\.delete_university_token\(uuid\) to service_role/i, 'Token deletion must be callable only by the server role');
+assert.match(universityFunction, /admin\.rpc\("store_university_token"/, 'Vault token storage must use the server-side service client');
+assert.match(universityFunction, /admin\.rpc\("delete_university_token"/, 'Vault token deletion must use the server-side service client');
+assert.doesNotMatch(universityFunction, /ctx\.supabase\.rpc\("(?:store|delete)_university_token"/, 'Browser-authenticated clients must not call Vault mutation RPCs');
 assert.match(cloud, /async function subscribeRoomPresence[\s\S]*?private:true[\s\S]*?presenceState/, 'Private realtime presence subscription is missing');
 assert.match(cloud, /async function createStudyRoom[\s\S]*?from\('study_rooms'\)/, 'Study room backend client is missing');
 assert.match(cloud, /async function sendFriendRequest[\s\S]*?from\('friend_requests'\)/, 'Friend request backend client is missing');
