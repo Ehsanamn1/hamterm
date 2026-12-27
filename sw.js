@@ -1,8 +1,8 @@
-const CACHE_NAME = 'hamterm-static-v18';
+const CACHE_NAME = 'hamterm-static-v19';
 const CACHE_PREFIX = 'hamterm-static-';
 const CORE_ASSETS = [
   './','./index.html','./styles.css','./tokens.css','./companion.css',
-  './app.js?v=18','./cloud-client.js?v=18','./companion.js?v=18','./workspace.js?v=18','./workspace.css','./manifest.webmanifest',
+  './app.js?v=19','./cloud-client.js?v=19','./companion.js?v=19','./workspace.js?v=19','./workspace.css','./phase1.css?v=19','./phase1.js?v=19','./manifest.webmanifest',
   './assets/icon.svg','./assets/hamterm-mascot.svg','./assets/mascot-idle.svg','./assets/mascot-thinking.svg',
   './assets/mascot-wink.svg','./assets/mascot-calm.svg','./assets/mascot-surprise.svg',
   './assets/mascot-sad.svg',
