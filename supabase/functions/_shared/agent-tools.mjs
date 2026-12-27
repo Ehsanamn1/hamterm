@@ -173,14 +173,14 @@ export function resolveAgentToolIntent(input, now = new Date(), timeZone = "UTC"
     taskNow = new Date(Date.UTC(local.year, local.month - 1, local.day, 12));
   } catch { taskNow = now; }
 
+  const calendarCreate = parseCalendarCreateIntent(message, now, timeZone);
+  if (calendarCreate) return { name: "calendar.create", access: "write-reversible", args: calendarCreate };
+
   const task = parseTaskIntent(message, taskNow);
   if (task) return { name: "tasks.create", access: "write-reversible", args: task };
 
   const instruction = parseInstructionIntent(message);
   if (instruction) return { name: "instructions.create", access: "write-reversible", args: instruction };
-
-  const calendarCreate = parseCalendarCreateIntent(message, now, timeZone);
-  if (calendarCreate) return { name: "calendar.create", access: "write-reversible", args: calendarCreate };
 
   const completion = parseTaskCompletionIntent(message);
   if (completion) return { name: "tasks.complete", access: "write-reversible", args: completion };
