@@ -1169,9 +1169,6 @@
     return {channel,unsubscribe:()=>client.removeChannel(channel)};
   }
 
-  window.HamTermCloud = {
-    isAuthenticated: () => Boolean(session?.user),
-
   async function scheduleAgentJob(input={}) {
     const uid=requireSocialUser();
     const scheduled=new Date(input.scheduled_for||input.scheduledFor||'');
@@ -1213,6 +1210,9 @@
     const {data,error}=await client.rpc('cancel_agent_job',{p_job_id:id});
     if(error)throw error;return data===true;
   }
+
+  window.HamTermCloud = {
+    isAuthenticated: () => Boolean(session?.user),
 
     getUserId: socialUserId,
     scheduleAgentJob,
