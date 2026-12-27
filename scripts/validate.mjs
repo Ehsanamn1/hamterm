@@ -95,7 +95,8 @@ assert.match(universityMigration, /vault\.create_secret/, 'Moodle tokens must be
 assert.match(universityMigration, /auth\.role\(\).*service_role/s, 'Moodle token read must be restricted to service role');
 assert.match(universitySecurityMigration, /grant execute on function public\.store_university_token\(uuid,text\) to service_role/i, 'Token storage must be callable only by the server role');
 assert.match(universitySecurityMigration, /grant execute on function public\.delete_university_token\(uuid\) to service_role/i, 'Token deletion must be callable only by the server role');
-assert.match(universityFunction, /admin\.rpc\("store_university_token"[\s\S]*?admin\.rpc\("delete_university_token"/, 'Vault mutations must use the server-side service client');
+assert.match(universityFunction, /admin\.rpc\("store_university_token"/, 'Vault token storage must use the server-side service client');
+assert.match(universityFunction, /admin\.rpc\("delete_university_token"/, 'Vault token deletion must use the server-side service client');
 assert.doesNotMatch(universityFunction, /ctx\.supabase\.rpc\("(?:store|delete)_university_token"/, 'Browser-authenticated clients must not call Vault mutation RPCs');
 assert.match(cloud, /async function subscribeRoomPresence[\s\S]*?private:true[\s\S]*?presenceState/, 'Private realtime presence subscription is missing');
 assert.match(cloud, /async function createStudyRoom[\s\S]*?from\('study_rooms'\)/, 'Study room backend client is missing');
