@@ -88,7 +88,8 @@ assert.match(productV2, /data-focus-duration="3000"/, '50-minute focus preset is
 assert.match(productV2, /data-focus-duration="5400"/, '90-minute focus preset is missing');
 assert.match(productV2, /id="goal-form"/, 'Term goal form is missing');
 assert.match(productV2, /async function saveIcs[\s\S]*?cloud\.saveCalendarEvent/, 'ICS import must persist selected events to Supabase');
-assert.match(productV2, /اتاق‌های گروهی تا آماده‌شدن زیرساخت امن/, 'Room UI must disclose that shared presence is not yet live');
+assert.match(productV2, /پروفایلم در جست‌وجو دیده شود[\s\S]*?وضعیت آنلاینم در اتاق‌ها نمایش داده شود/, 'Opt-in profile discovery and presence controls are missing');
+assert.match(productV2, /هیچ عضو یا حضور ساختگی نمایش داده نمی‌شود|حضور واقعی، فقط با اجازه/, 'Room UI must not imply fake live presence');
 assert.match(productV2, /\['assistant','گفت‌وگو'[\s\S]*?\['calendar','برنامه'[\s\S]*?\['focus','تمرکز'[\s\S]*?\['room','اتاق'[\s\S]*?\['more','بیشتر'/, 'Five primary product destinations are missing');
 assert.match(app, /data-edit-resend/, 'Edit-and-resend chat action is missing');
 assert.match(app, /data-retry-response/, 'Retry response action is missing');
