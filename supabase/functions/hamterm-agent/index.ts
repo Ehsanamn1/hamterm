@@ -220,7 +220,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     const requestModel = async (messages: Array<{ role: string; content: string }>, maxTokens: number) => {
       const response = await fetch(PROVIDER_URL, {
         method: "POST",
-        headers: { Authorization: \`Bearer \${apiKey}\`, "Content-Type": "application/json" },
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ model: MODEL, messages, temperature: 0.25, max_tokens: maxTokens, stream: false }),
         signal: AbortSignal.any([req.signal, AbortSignal.timeout(60000)]),
       });
@@ -267,7 +267,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     try {
       response = await fetch(PROVIDER_URL, {
         method: "POST",
-        headers: { Authorization: \`Bearer \${apiKey}\`, "Content-Type": "application/json" },
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           model: MODEL,
           messages: [{ role: "system", content: prompt }, ...(history.data ?? []).reverse(), { role: "user", content: modelUserMessage }],
