@@ -20,7 +20,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   let body: {
     action?: unknown; message?: unknown; conversationId?: unknown; runId?: unknown;
-    timeZone?: unknown; attachment?: unknown;
+    timeZone?: unknown; attachment?: unknown; mode?: unknown;
   };
   try { body = await req.json(); } catch { return json({ error: "invalid_json" }, 400); }
   const userId = ctx.userClaims?.id || ctx.jwtClaims?.sub;
@@ -106,8 +106,16 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     : message;
 
   const toolIntent = resolveAgentToolIntent(message, new Date(), timeZone);
+  const requestedMode = body.mode === "multi_agent" && !toolIntent ? "multi_agent" : "single";
+  if (requestedMode === "multi_agent") {
+    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const recentMultiAgent = await ctx.supabase.from("agent_runs").select("id", { count: "exact", head: true })
+      .eq("user_id", userId).eq("mode", "multi_agent").gte("started_at", since);
+    if (recentMultiAgent.error) return json({ error: "multi_agent_rate_check_failed" }, 500);
+    if ((recentMultiAgent.count ?? 0) >= 3) return json({ error: "multi_agent_hourly_limit", limit: 3 }, 429);
+  }
   const startedRun = await ctx.supabase.from("agent_runs").insert({
-    ...(runId ? { id: runId } : {}), user_id: userId, status: "running", input: message,
+    ...(runId ? { id: runId } : {}), user_id: userId, status: "running", input: message, mode: requestedMode,
     plan: [{ type: "understand", intent: toolIntent?.name ?? "conversation" }],
   }).select("id").single();
   if (startedRun.error || !startedRun.data?.id) {
@@ -203,38 +211,98 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   });
   if (savedUser.error) return await failRequest("message_save_failed", 500);
 
-  let response: Response;
-  try {
-    response = await fetch(PROVIDER_URL, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [{ role: "system", content: prompt }, ...(history.data ?? []).reverse(), { role: "user", content: modelUserMessage }],
-        temperature: 0.4,
-        max_tokens: 1400,
-        stream: false,
-      }),
-      signal: AbortSignal.any([req.signal, AbortSignal.timeout(45000)]),
-    });
-  } catch {
-    if (req.signal.aborted) {
-      const currentRun = await ctx.supabase.from("agent_runs").select("status")
-        .eq("id", agentRunId).eq("user_id", userId).maybeSingle();
-      if (currentRun.data?.status === "cancelled") {
-        return json({ error: "run_cancelled", runId: agentRunId, status: "cancelled" }, 409);
-      }
-      return await failRequest("client_disconnected", 499);
-    }
-    return await failRequest("provider_unreachable", 502);
-  }
-  if (!response.ok) {
-    console.error("Token Harbor failed:", response.status);
-    return await failRequest("provider_error_" + response.status, 502);
-  }
   let result: any;
-  try { result = await response.json(); } catch {
-    return await failRequest("invalid_provider_response", 502);
+  let multiAgentMeta: { agents: string[] } | null = null;
+  const useMultiAgent = requestedMode === "multi_agent";
+  if (useMultiAgent) {
+    const specialists = [
+      { name: "مدرس تخصصی", role: "مدرس تخصصی", instruction: "مسئله را از دید یک مدرس دقیق بررسی کن؛ مفاهیم، پیش‌نیازها و توضیح گام‌به‌گام را استخراج کن. اگر اطلاعات ناکافی است، فرض نساز." },
+      { name: "برنامه‌ریز مطالعه", role: "برنامه‌ریز مطالعه", instruction: "از دید مربی برنامه‌ریزی دانشجویی، اولویت‌ها، گام‌های اجرایی و زمان‌بندی واقع‌بینانه را پیشنهاد بده. به داده‌های واقعی ترم توجه کن." },
+      { name: "منتقد و بازبین", role: "منتقد و بازبین", instruction: "پاسخ را نقادانه بررسی کن؛ خطاها، فرض‌های پنهان، ابهام‌ها، ریسک‌ها و راه‌های بهتر را پیدا کن. اگر چیزی قابل اثبات نیست، صریح بگو." },
+    ];
+    const planUpdate = await ctx.supabase.from("agent_runs").update({
+      plan: [{ type: "orchestration", status: "running", agents: specialists.map(x => ({ name: x.name, status: "running" })) }],
+    }).eq("id", agentRunId).eq("user_id", userId).eq("status", "running");
+    if (planUpdate.error) return await failRequest("multi_agent_plan_failed", 500);
+    const sharedHistory = [...(history.data ?? [])].reverse().slice(-8);
+    const requestModel = async (messages: Array<{ role: string; content: string }>, maxTokens: number) => {
+      const response = await fetch(PROVIDER_URL, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: MODEL, messages, temperature: 0.25, max_tokens: maxTokens, stream: false }),
+        signal: AbortSignal.any([req.signal, AbortSignal.timeout(60000)]),
+      });
+      if (!response.ok) throw new Error("provider_error_" + response.status);
+      const payload = await response.json();
+      const content = payload?.choices?.[0]?.message?.content;
+      if (typeof content !== "string" || !content.trim()) throw new Error("empty_specialist_response");
+      return content.trim();
+    };
+    try {
+      const reports = await Promise.allSettled(specialists.map(async specialist => ({
+        name: specialist.name,
+        content: await requestModel([
+          { role: "system", content: prompt + "\n\nنقش تو فقط «" + specialist.role + "» است. " + specialist.instruction + " پاسخ را فارسی، مستقل و فشرده بنویس. اقدام بیرونی یا ثبت داده را ادعا نکن." },
+          ...sharedHistory,
+          { role: "user", content: modelUserMessage },
+        ], 760),
+      })));
+      const successfulReports = reports
+        .filter((x): x is PromiseFulfilledResult<{ name: string; content: string }> => x.status === "fulfilled")
+        .map(x => x.value);
+      if (successfulReports.length < 2) {
+        const failed = reports.find(x => x.status === "rejected") as PromiseRejectedResult | undefined;
+        throw new Error(failed?.reason?.message || "multi_agent_insufficient_results");
+      }
+      const synthesis = await requestModel([
+        { role: "system", content: prompt + "\n\nتو هماهنگ‌کنندهٔ نهایی سه همیار تخصصی هستی. خروجی‌ها را مقایسه کن، تناقض‌ها را حل کن و فقط یک پاسخ منسجم و کاربردی به فارسی بده. نکته‌های بی‌پشتوانه را حذف یا با عدم‌قطعیت مشخص کن. نام نقش‌ها را فقط در صورت مفیدبودن ذکر کن. هیچ اقدام بیرونی یا ذخیره‌سازی را ادعا نکن." },
+        { role: "user", content: "درخواست دانشجو:\n" + modelUserMessage + "\n\nگزارش همیارها:\n" + successfulReports.map(x => "### " + x.name + "\n" + x.content).join("\n\n") },
+      ], 1500);
+      result = { choices: [{ message: { content: synthesis } }] };
+      multiAgentMeta = { agents: successfulReports.map(x => x.name) };
+    } catch (error) {
+      if (req.signal.aborted) {
+        const currentRun = await ctx.supabase.from("agent_runs").select("status")
+          .eq("id", agentRunId).eq("user_id", userId).maybeSingle();
+        if (currentRun.data?.status === "cancelled") return json({ error: "run_cancelled", runId: agentRunId, status: "cancelled" }, 409);
+        return await failRequest("client_disconnected", 499);
+      }
+      console.error("Multi-agent orchestration failed:", error instanceof Error ? error.message : String(error));
+      return await failRequest("multi_agent_provider_failed", 502);
+    }
+  } else {
+    let response: Response;
+    try {
+      response = await fetch(PROVIDER_URL, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: MODEL,
+          messages: [{ role: "system", content: prompt }, ...(history.data ?? []).reverse(), { role: "user", content: modelUserMessage }],
+          temperature: 0.4,
+          max_tokens: 1400,
+          stream: false,
+        }),
+        signal: AbortSignal.any([req.signal, AbortSignal.timeout(45000)]),
+      });
+    } catch {
+      if (req.signal.aborted) {
+        const currentRun = await ctx.supabase.from("agent_runs").select("status")
+          .eq("id", agentRunId).eq("user_id", userId).maybeSingle();
+        if (currentRun.data?.status === "cancelled") {
+          return json({ error: "run_cancelled", runId: agentRunId, status: "cancelled" }, 409);
+        }
+        return await failRequest("client_disconnected", 499);
+      }
+      return await failRequest("provider_unreachable", 502);
+    }
+    if (!response.ok) {
+      console.error("Token Harbor failed:", response.status);
+      return await failRequest("provider_error_" + response.status, 502);
+    }
+    try { result = await response.json(); } catch {
+      return await failRequest("invalid_provider_response", 502);
+    }
   }
   const reply = result?.choices?.[0]?.message?.content;
   if (typeof reply !== "string" || !reply.trim()) return await failRequest("empty_model_response", 502);
@@ -448,6 +516,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     reply: finalReply, conversationId, model: MODEL, memorySaved, taskCreated, createdTask, instructionSaved,
     tool: toolExecution ? { name: toolExecution.name, status: toolExecution.status } : null,
     toolResult: toolExecution?.result ?? null,
+    multiAgent: multiAgentMeta,
     agentRun: { id: agentRunId, status: runStatus, tracked: runTracked },
   });
 });

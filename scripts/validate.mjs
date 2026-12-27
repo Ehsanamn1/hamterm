@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const required = [
+  'supabase/migrations/20261227130000_hamterm_agent_modes_and_multi_agent_rate_limit.sql',
   'supabase/migrations/20261227120000_hamterm_social_rooms_and_synced_study.sql', 'supabase/migrations/20261227121000_hamterm_social_privacy_and_rate_limits.sql', 'supabase/migrations/20261227122000_hamterm_social_profile_visibility_for_connections.sql', 'supabase/migrations/20261227123000_hamterm_social_realtime_publication.sql',
   'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'phase1.js', 'phase1.css', 'product-v2.js', 'product-v2.css', 'workspace.js', 'workspace.css', 'supabase/functions/hamterm-agent/index.ts', 'manifest.webmanifest',
   'sw.js', 'assets/icon.svg', 'assets/hamterm-mascot.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', 'assets/mascot-face-idle.svg', 'assets/mascot-face-thinking.svg', 'assets/mascot-face-calm.svg', 'assets/mascot-face-sad.svg', 'assets/mascot-face-surprise.svg', 'assets/mascot-face-wink.svg', 'supabase/functions/_shared/agent-tools.mjs', '.nojekyll'
@@ -54,14 +55,22 @@ assert.match(html, /id="theme-toggle"/, 'Quick theme toggle is missing');
 assert.match(html, /id="memory-list"/, 'Persistent memory panel is missing');
 assert.match(html, /data-mascot/, 'The live companion character is missing');
 assert.match(companion, /hamterm:mascot-state/, 'Mascot state events are missing');
-assert.match(html, /phase1\.css\?v=21/, 'Phase 1 design layer is not loaded');
-assert.match(html, /phase1\.js\?v=21/, 'Phase 1 mascot runtime is not loaded');
-assert.match(html, /product-v2\.js\?v=21/, 'Product V2 runtime is not loaded');
-assert.match(html, /product-v2\.css\?v=21/, 'Product V2 styles are not loaded');
+assert.match(html, /phase1\.css\?v=22/, 'Phase 1 design layer is not loaded');
+assert.match(html, /phase1\.js\?v=22/, 'Phase 1 mascot runtime is not loaded');
+assert.match(html, /product-v2\.js\?v=22/, 'Product V2 runtime is not loaded');
+assert.match(html, /product-v2\.css\?v=22/, 'Product V2 styles are not loaded');
 assert.match(productV2, /id="view-focus"[\s\S]*?id="focus-toggle"/, 'Functional focus timer UI is missing');
 assert.match(productV2, /id="room-profile-form"/, 'Student profile and privacy controls are missing');
 assert.match(productV2, /id="room-create-form"/, 'Study room creation UI is missing');
 assert.match(productV2, /id="room-message-form"/, 'Room chat UI is missing');
+assert.match(html, /id="live-mode-open"/, 'Live voice entry point is missing');
+assert.match(productV2, /function liveBegin[\s\S]*?function livePause/, 'Hands-free live voice controller is missing');
+assert.match(productV2Css, /ht-mouth-talk/, 'Speaking mascot animation is missing');
+assert.match(html, /id="multi-agent-send"/, 'Multi-agent request control is missing');
+assert.match(cloud, /mode: options\?\.mode === 'multi_agent'/, 'Cloud client does not send multi-agent mode');
+assert.match(edgeFunction, /Promise\.allSettled\(specialists\.map/, 'Multi-agent specialist orchestration is missing');
+assert.match(edgeFunction, /multi_agent_hourly_limit/, 'Multi-agent quota guard is missing');
+assert.match(edgeFunction, /multiAgent: multiAgentMeta/, 'Multi-agent result metadata is missing');
 assert.match(productV2, /data-post-reaction/, 'Study feed reactions are missing');
 assert.match(productV2, /syncStudyData/, 'Cloud sync for focus sessions and goals is missing');
 assert.match(cloud, /async function subscribeRoomPresence[\s\S]*?private:true[\s\S]*?presenceState/, 'Private realtime presence subscription is missing');
@@ -129,8 +138,8 @@ assert.match(html, /controllerchange[\s\S]*?location\.reload\(\)/, 'A newly acti
 assert.match(serviceWorker, /request\.destination === 'script'[\s\S]*?fetch\(request, \{ cache: 'no-store' \}\)/, 'JavaScript assets must bypass stale browser cache entries');
 
 assert.match(serviceWorker, /key\.startsWith\(CACHE_PREFIX\)/, 'Service worker cache cleanup must remain app-scoped');
-assert.match(serviceWorker, /\.\/product-v2\.js\?v=21/, 'Service worker must precache Product V2 runtime');
-assert.match(serviceWorker, /\.\/product-v2\.css\?v=21/, 'Service worker must precache Product V2 styles');
+assert.match(serviceWorker, /\.\/product-v2\.js\?v=22/, 'Service worker must precache Product V2 runtime');
+assert.match(serviceWorker, /\.\/product-v2\.css\?v=22/, 'Service worker must precache Product V2 styles');
 assert.match(app, /return window\.HamTermCloud\.send\(q\)/, 'Chat submit must await the cloud send result');
 assert.match(cloud, /async function send\(message(?:,\s*options\s*=\s*\{\})?\)[\s\S]*?try \{[\s\S]*?currentApp\.addChat\('user', cleanMessage\)/, 'Chat setup and local persistence must be protected by the send error handler');
 assert.match(cloud, /new AbortController\(\)/, 'AbortController must support stopping active chat fetches');

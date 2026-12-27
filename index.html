@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="companion.css" />
   <link rel="stylesheet" href="workspace.css" />
-  <link rel="stylesheet" href="phase1.css?v=21" />
-  <link rel="stylesheet" href="product-v2.css?v=21" />
+  <link rel="stylesheet" href="phase1.css?v=22" />
+  <link rel="stylesheet" href="product-v2.css?v=22" />
   <script>
     if ('serviceWorker' in navigator) {
       let refreshingForWorker = false;
@@ -96,7 +96,7 @@
       <section class="view active" id="view-assistant">
         <div class="page-heading assistant-heading"><div><div class="eyebrow">مرکز فرمان</div><h1 tabindex="-1">دستیار تو، هم‌ترم</h1><p>دستور بده، برنامه بچین و از روند انجام کارها گزارش بگیر.</p></div><div class="agent-status-chip"><span class="pulse-dot"></span> <span>آماده‌ی دریافت دستور</span></div></div>
         <div class="assistant-layout">
-          <section class="panel chat-panel"><div class="chat-header"><div class="chat-avatar"><span class="mascot mascot--chat mascot-face-shell" data-mascot data-state="idle" role="img" aria-label="چهرهٔ دستیار هم‌ترم"><img data-mascot-face src="assets/mascot-face-idle.svg" alt="" aria-hidden="true" /></span></div><div><strong>هم‌ترم</strong><small><span class="live-dot"></span> <span id="agent-live-label">همراه ترم تو</span></small></div><button class="icon-btn chat-info" id="agent-info-btn" title="درباره دستیار">ⓘ</button></div><div class="demo-banner" id="agent-mode-banner" role="status" aria-live="polite" aria-atomic="true"><span>ⓘ</span><p>در حال اتصال امن به دستیار هوشمند...</p></div><div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="گفت‌وگو با هم‌ترم"></div><div class="suggestion-row"><button class="suggestion-chip" data-prompt="برای این هفته یه برنامه مطالعه جمع‌وجور بچین.">برنامه‌ی این هفته</button><button class="suggestion-chip" data-prompt="یه دستور دائمی بساز که هر تمرین جدید رو دو روز قبل از موعد یادآوری کنه.">ساخت دستور دائمی</button><button class="suggestion-chip" data-prompt="کارهای نزدیک به موعدم رو بررسی کن.">بررسی موعدها</button></div><form class="chat-composer" id="chat-form"><button type="button" class="voice-btn" id="voice-btn" title="ورودی صوتی" aria-label="شروع ورودی صوتی" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><input id="chat-input" type="text" maxlength="1200" autocomplete="off" aria-label="پیام به دستیار" placeholder="به هم‌ترم بگو چه کاری برات انجام بده..." /><button class="send-btn" type="submit" aria-label="ارسال پیام"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg></button></form><div class="composer-foot"><span>Enter برای ارسال</span><span>همیشه می‌تونی دستورها رو ویرایش یا متوقف کنی.</span></div></section>
+          <section class="panel chat-panel"><div class="chat-header"><div class="chat-avatar"><span class="mascot mascot--chat mascot-face-shell" data-mascot data-state="idle" role="img" aria-label="چهرهٔ دستیار هم‌ترم"><img data-mascot-face src="assets/mascot-face-idle.svg" alt="" aria-hidden="true" /></span></div><div><strong>هم‌ترم</strong><small><span class="live-dot"></span> <span id="agent-live-label">همراه ترم تو</span></small></div><button class="icon-btn chat-info" id="agent-info-btn" title="درباره دستیار">ⓘ</button></div><div class="demo-banner" id="agent-mode-banner" role="status" aria-live="polite" aria-atomic="true"><span>ⓘ</span><p>در حال اتصال امن به دستیار هوشمند...</p></div><div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="گفت‌وگو با هم‌ترم"></div><div class="suggestion-row"><button class="suggestion-chip" data-prompt="برای این هفته یه برنامه مطالعه جمع‌وجور بچین.">برنامه‌ی این هفته</button><button class="suggestion-chip" data-prompt="یه دستور دائمی بساز که هر تمرین جدید رو دو روز قبل از موعد یادآوری کنه.">ساخت دستور دائمی</button><button class="suggestion-chip" data-prompt="کارهای نزدیک به موعدم رو بررسی کن.">بررسی موعدها</button></div><form class="chat-composer" id="chat-form"><button type="button" class="voice-btn" id="voice-btn" title="ورودی صوتی" aria-label="شروع ورودی صوتی" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"/></svg></button><input id="chat-input" type="text" maxlength="1200" autocomplete="off" aria-label="پیام به دستیار" placeholder="به هم‌ترم بگو چه کاری برات انجام بده..." /><button class="send-btn" type="submit" aria-label="ارسال پیام"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg></button></form><div class="composer-foot"><button type="button" class="live-mode-launch" id="live-mode-open">◉ گفت‌وگوی زنده</button><button type="button" class="multi-agent-launch" id="multi-agent-send">✳ تحلیل سه‌همیاری</button><span>Enter برای ارسال · می‌تونی هر عملیات را متوقف کنی.</span></div></section>
           <aside class="assistant-side"><section class="panel side-orb-panel"><div class="side-orb-wrap"><span class="mascot mascot--side mascot-face-shell" data-mascot data-state="idle" role="img" aria-label="چهرهٔ دستیار هم‌ترم"><img data-mascot-face src="assets/mascot-face-idle.svg" alt="" aria-hidden="true" /></span></div><strong>من کنارتم.</strong><p>کارها رو شفاف جلو می‌بریم؛ تصمیم نهایی همیشه با توئه.</p><div class="side-orb-state"><span class="pulse-dot"></span> وضعیت: <b>آماده</b></div></section><section class="panel instructions-panel"><div class="panel-heading"><div><h3>دستورهای دائمی</h3><p>روال‌هایی که برای من تعریف کردی</p></div><button class="icon-btn tiny" id="new-instruction-btn" title="دستور جدید">＋</button></div><div id="instruction-list"></div></section><section class="panel memory-panel"><div class="panel-heading"><div><h3>حافظه‌ی هم‌ترم</h3><p>چیزهایی که صریحاً خواستی به خاطر بسپارم</p></div><span class="soft-badge" id="memory-count">۰ مورد</span></div><div id="memory-list" class="memory-list"><div class="empty-state">در حال بارگذاری حافظه...</div></div></section><section class="panel activity-panel"><div class="panel-heading"><div><h3>گزارش فعالیت</h3><p>آخرین اتفاق‌های ثبت‌شده</p></div></div><div id="activity-list"></div></section></aside>
         </div>
       </section>
@@ -126,12 +126,12 @@
   <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true"><section class="modal" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><span class="eyebrow" id="modal-eyebrow">فضای ترم</span><h2 id="modal-title">افزودن کار جدید</h2></div><button class="icon-btn" id="modal-close" aria-label="بستن">×</button></div><div id="modal-content"></div></section></div>
   <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=21" defer></script>
-  <script src="cloud-client.js?v=21" defer></script>
-  <script src="companion.js?v=21" defer></script>
-  <script src="phase1.js?v=21" defer></script>
+  <script src="app.js?v=22" defer></script>
+  <script src="cloud-client.js?v=22" defer></script>
+  <script src="companion.js?v=22" defer></script>
+  <script src="phase1.js?v=22" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
-  <script src="workspace.js?v=21" defer></script>
-  <script src="product-v2.js?v=21" defer></script>
+  <script src="workspace.js?v=22" defer></script>
+  <script src="product-v2.js?v=22" defer></script>
 </body>
 </html>
