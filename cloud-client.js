@@ -665,6 +665,11 @@
   }
   async function listAgentRuns(limit = 40) {
     if (!session?.user) return [];
+    const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    const stale = await client.from('agent_runs').update({
+      status: 'failed', error: 'stale_run_timeout', finished_at: new Date().toISOString()
+    }).eq('user_id', session.user.id).eq('status', 'running').lt('started_at', staleBefore);
+    if (stale.error) console.warn('Stale Agent run reconciliation failed:', stale.error.message);
     const { data, error } = await client.from('agent_runs')
       .select('id,status,input,plan,result,error,started_at,finished_at')
       .eq('user_id', session.user.id)
