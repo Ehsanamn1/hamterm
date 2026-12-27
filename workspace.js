@@ -534,6 +534,7 @@
     const hash=location.hash.replace('#','');
     if(['calendar','agent-tasks','memory','documents','university'].includes(hash))App()?.switchView?.(hash,false);
     document.addEventListener('hamterm:cloud-ready',refreshVisible);
+    document.addEventListener('hamterm:tool-executed',refreshVisible);
     window.addEventListener('focus',refreshVisible);
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshVisible();});
     setInterval(()=>{
