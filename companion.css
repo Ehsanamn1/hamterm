@@ -218,3 +218,6 @@ body.reduce-motion .mascot-face-shell,body.reduce-motion .mascot-face-shell [dat
 .message-tool-meta svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .message.agent .message-content:has(.message-tool-meta) .message-bubble{border-color:color-mix(in srgb,var(--ht-primary) 16%,var(--ht-border))}
 @media(prefers-reduced-motion:reduce){.message-tool-meta{transition:none!important}}
+
+.message-avatar img{display:block;width:25px;height:25px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(34,74,128,.14))}
+.message.agent .message-avatar{background:transparent!important;box-shadow:none!important;border:0!important}
