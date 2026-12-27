@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="companion.css" />
+  <link rel="stylesheet" href="workspace.css" />
   <script>
     if ('serviceWorker' in navigator) {
       let refreshingForWorker = false;
@@ -108,7 +109,7 @@
 </section><section class="panel settings-panel"><h3>پروفایل دانشجو</h3><p>نامی که هم‌ترم در محیط برنامه استفاده می‌کنه.</p><form id="profile-form" class="settings-form"><label>نام نمایشی<input id="setting-name" maxlength="40" placeholder="مثلاً احسان" /></label><label>دانشگاه<input value="دانشگاه تهران" disabled /></label><button class="primary-btn" type="submit">ذخیره تغییرات</button></form></section><section class="panel settings-panel"><h3>ظاهر برنامه</h3><p>حالت نمایش رو انتخاب کن.</p><div class="theme-options"><button class="theme-option active" data-theme="light"><span>☼</span><b>روشن</b></button><button class="theme-option" data-theme="dark"><span>☾</span><b>تیره</b></button></div><label class="toggle-row"><span><b>حرکت‌های ظریف رابط</b><small>انیمیشن‌های کوتاه گوی و کارت‌ها</small></span><input type="checkbox" id="motion-toggle" checked /><i></i></label><button class="outline-btn" id="export-data">↓ دریافت نسخه پشتیبان (JSON)</button><label class="outline-btn import-label">↑ بازیابی نسخه پشتیبان<input type="file" id="import-data" accept="application/json" hidden /></label></section><section class="panel settings-panel privacy-settings"><h3>حریم خصوصی و محدودیت‌ها</h3><p>در نسخه‌ی فعلی:</p><ul><li>بدون ورود، داده‌ها فقط در همین مرورگر ذخیره می‌شوند؛ پس از ورود، همگام‌سازی ابری فعال می‌شود.</li><li>هیچ رمز عبور دانشگاهی یا اطلاعات ایلرن دریافت نمی‌شود.</li><li>هیچ پیامی به استاد یا شخص دیگری ارسال نمی‌شود.</li><li>اعلان مرورگر فقط وقتی این صفحه باز باشد قابل بررسی است.</li><li>در حالت اتصال ناشناس، چت و داده‌های ترم در Supabase ذخیره می‌شوند و درخواست مدل از Edge Function امن عبور می‌کند.</li></ul><div class="privacy-callout"><span>⌑</span><span>نشست ناشناس به همین مرورگر وابسته است؛ پاک‌کردن داده‌های مرورگر یا استفاده از دستگاه دیگر ممکن است دسترسی به فضای شخصی را از بین ببرد.</span></div></section><section class="panel settings-panel danger-panel"><h3>مدیریت داده‌ها</h3><p>می‌تونی داده‌های آزمایشی رو پاک کنی و برنامه رو به حالت اولیه برگردونی.</p><button class="danger-btn" id="reset-data">پاک کردن داده‌ها و بازنشانی نمونه</button></section></div>
       </section>
 
-      <footer class="app-footer"><span>هم‌ترم <b>·</b> نسخه‌ی MVP 0.5.0</span><span>ساخته‌شده برای تمرکز بیشتر روی یادگیری <i>✳</i></span></footer>
+      <footer class="app-footer"><span>هم‌ترم <b>·</b> نسخه‌ی MVP 0.6.0</span><span>ساخته‌شده برای تمرکز بیشتر روی یادگیری <i>✳</i></span></footer>
     </main>
   </div>
 
@@ -123,8 +124,10 @@
   <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true"><section class="modal" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><span class="eyebrow" id="modal-eyebrow">فضای ترم</span><h2 id="modal-title">افزودن کار جدید</h2></div><button class="icon-btn" id="modal-close" aria-label="بستن">×</button></div><div id="modal-content"></div></section></div>
   <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=13" defer></script>
-  <script src="cloud-client.js?v=13" defer></script>
-  <script src="companion.js?v=13" defer></script>
+  <script src="app.js?v=14" defer></script>
+  <script src="cloud-client.js?v=14" defer></script>
+  <script src="companion.js?v=14" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="workspace.js?v=14" defer></script>
 </body>
 </html>
