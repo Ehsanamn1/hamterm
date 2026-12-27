@@ -196,7 +196,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     ? { name: toolExecution.name, status: toolExecution.status, access: toolIntent?.access }
     : null;
 
-  const agentName = String(preferences.data?.agent_name || "هم‌ترم").replace(/[^\\p{L}\\p{N} ._-]/gu, "").replace(/\\s+/g, " ").trim().slice(0, 40) || "هم‌ترم";
+  const agentName = String(preferences.data?.agent_name || "هم‌ترم").replace(/[^\p{L}\p{N} ._-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40) || "هم‌ترم";
   const agentTone = String(preferences.data?.agent_tone || "دوستانه");
   const toneInstruction: Record<string, string> = {
     "دوستانه": "گرم، ساده و محترمانه؛ بدون اغراق و تعریف بی‌مورد",
