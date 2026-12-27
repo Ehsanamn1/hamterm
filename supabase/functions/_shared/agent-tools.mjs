@@ -175,6 +175,10 @@ export function resolveAgentToolIntent(input, now = new Date(), timeZone = "UTC"
 
   const calendarCreate = parseCalendarCreateIntent(message, now, timeZone);
   if (calendarCreate) return { name: "calendar.create", access: "write-reversible", args: calendarCreate };
+  const malformedCalendarRequest = /(?:تقویم|یادآوری|یادآور)/.test(message)
+    && /(?:ساعت|راس)/.test(message)
+    && /(?:ثبت کن|اضافه کن|قرار بده|بذار|یادم بنداز|یادآوری کن)/.test(message);
+  if (malformedCalendarRequest) return null;
 
   const task = parseTaskIntent(message, taskNow);
   if (task) return { name: "tasks.create", access: "write-reversible", args: task };
