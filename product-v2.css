@@ -152,3 +152,31 @@ body.live-mode-open{overflow:hidden}
 .moodle-data-row strong{display:block;font-size:11px;color:var(--pv-ink)}.moodle-data-row small{display:block;margin-top:4px;color:var(--pv-muted);font-size:9px}.moodle-data-row p{font-size:10px;color:var(--pv-muted);line-height:1.7;margin:5px 0 0}
 @media(max-width:850px){.moodle-connect-layout{grid-template-columns:1fr}.moodle-sync-results{grid-template-columns:1fr 1fr}}
 @media(max-width:680px){.moodle-sync-results{grid-template-columns:1fr}.moodle-actions button{flex:1}.moodle-connector .pv-panel-head{flex-direction:column}}
+
+
+/* Study streak, weekly rhythm, agent identity and private idea notebook */
+.focus-streak-card strong{color:var(--pv-violet)}
+.focus-week-panel{padding-bottom:14px}
+.focus-week-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;align-items:end;min-height:110px;padding:8px 2px 0}
+.focus-week-day{display:grid;grid-template-rows:74px auto auto;gap:4px;justify-items:center;min-width:0}
+.focus-week-track{width:min(100%,24px);height:74px;border-radius:99px;background:var(--surface-2);display:flex;align-items:flex-end;overflow:hidden}
+.focus-week-track i{display:block;width:100%;border-radius:99px;background:linear-gradient(180deg,#8c7be9,#6288ef);min-height:0;transition:height .3s ease}
+.focus-week-day small{font-size:9px;color:var(--pv-muted)}.focus-week-day b{font-size:9px;color:var(--pv-ink);font-weight:750}
+.agent-preferences-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.agent-preferences-form>label:not(.agent-speech-toggle){display:grid;gap:6px;color:var(--pv-muted);font-size:11px;font-weight:750}
+.agent-preferences-form input:not([type=checkbox]),.agent-preferences-form select{width:100%;min-height:44px;border:1px solid var(--pv-line);border-radius:13px;background:var(--surface-2);color:var(--pv-ink);padding:10px 12px;font:inherit;font-size:12px}
+.agent-speech-toggle{display:flex;align-items:center;gap:9px;grid-column:1/-1;border:1px solid var(--pv-line);border-radius:14px;padding:11px;background:var(--surface-2);cursor:pointer}
+.agent-speech-toggle input{width:17px;height:17px;accent-color:var(--pv-violet)}
+.agent-speech-toggle span{display:grid;gap:3px}.agent-speech-toggle b{font-size:11px;color:var(--pv-ink)}.agent-speech-toggle small{font-size:10px;color:var(--pv-muted)}
+.agent-preferences-form>button{justify-self:start;min-height:40px}
+.idea-form{display:grid;grid-template-columns:1fr 1.5fr auto;gap:9px;align-items:end}
+.idea-form label{display:grid;gap:6px;font-size:10px;color:var(--pv-muted);font-weight:750}
+.idea-form input,.idea-form textarea{width:100%;border:1px solid var(--pv-line);border-radius:13px;background:var(--surface-2);color:var(--pv-ink);padding:10px 12px;font:inherit;font-size:11px}
+.idea-form input{min-height:44px}.idea-form textarea{min-height:44px;resize:vertical;line-height:1.8}
+.idea-form button{min-height:44px}
+.student-ideas-list{display:grid;gap:9px;margin-top:14px}
+.student-idea-card{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border:1px solid var(--pv-line);border-radius:15px;background:var(--pv-surface);padding:12px}
+.student-idea-card>div:first-child{min-width:0}.student-idea-card strong{font-size:11px;color:var(--pv-ink)}.student-idea-card p{font-size:10px;color:var(--pv-muted);line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}.student-idea-card small{font-size:9px;color:var(--pv-muted)}
+.student-idea-actions{display:flex;align-items:center;gap:7px;flex:none}.student-idea-actions select{min-height:34px;border:1px solid var(--pv-line);border-radius:10px;background:var(--surface-2);color:var(--pv-ink);padding:5px 8px;font:inherit;font-size:10px}
+@media(max-width:850px){.idea-form{grid-template-columns:1fr 1fr}.idea-form button{grid-column:1/-1;justify-self:start}}
+@media(max-width:680px){.agent-preferences-form{grid-template-columns:1fr}.agent-speech-toggle{grid-column:auto}.agent-preferences-form>button{justify-self:stretch}.idea-form{grid-template-columns:1fr}.idea-form button{grid-column:auto;justify-self:stretch}.student-idea-card{flex-direction:column}.student-idea-actions{width:100%;justify-content:flex-start}.focus-week-bars{gap:4px}}

@@ -1258,8 +1258,41 @@
     if(error)throw error;return data||[];
   }
 
+
+  async function listStudentIdeas() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('student_ideas').select('id,title,content,status,created_at,updated_at')
+      .eq('user_id',uid).order('updated_at',{ascending:false}).limit(100);
+    if(error)throw error;return data||[];
+  }
+  async function createStudentIdea(input={}) {
+    const uid=requireSocialUser();
+    const title=String(input.title||'').trim().slice(0,120),content=String(input.content||'').trim().slice(0,3000);
+    if(!title)throw new Error('عنوان ایده را وارد کن.');
+    const {data,error}=await client.from('student_ideas').insert({user_id:uid,title,content,status:'saved'})
+      .select('id,title,content,status,created_at,updated_at').single();
+    if(error)throw error;return data;
+  }
+  async function updateStudentIdea(id,input={}) {
+    const uid=requireSocialUser(),payload={updated_at:new Date().toISOString()};
+    if(input.title!==undefined)payload.title=String(input.title||'').trim().slice(0,120);
+    if(input.content!==undefined)payload.content=String(input.content||'').trim().slice(0,3000);
+    if(input.status!==undefined&&['saved','working','done'].includes(input.status))payload.status=input.status;
+    const {data,error}=await client.from('student_ideas').update(payload).eq('id',id).eq('user_id',uid)
+      .select('id,title,content,status,created_at,updated_at').maybeSingle();
+    if(error)throw error;return data;
+  }
+  async function deleteStudentIdea(id) {
+    const uid=requireSocialUser();const {error}=await client.from('student_ideas').delete().eq('id',id).eq('user_id',uid);
+    if(error)throw error;return true;
+  }
+
   window.HamTermCloud = {
     isAuthenticated: () => Boolean(session?.user),
+    listStudentIdeas,
+    createStudentIdea,
+    updateStudentIdea,
+    deleteStudentIdea,
     connectUniversity,
     syncUniversity,
     disconnectUniversity,
