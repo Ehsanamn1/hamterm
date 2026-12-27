@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const required = [
-  'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'workspace.js', 'workspace.css', 'manifest.webmanifest',
+  'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'workspace.js', 'workspace.css', 'supabase/functions/hamterm-agent/index.ts', 'manifest.webmanifest',
   'sw.js', 'assets/icon.svg', 'assets/hamterm-mascot.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', 'assets/mascot-face-idle.svg', 'assets/mascot-face-thinking.svg', 'assets/mascot-face-calm.svg', 'assets/mascot-face-sad.svg', 'assets/mascot-face-surprise.svg', 'assets/mascot-face-wink.svg', 'supabase/functions/_shared/agent-tools.mjs', '.nojekyll'
 ];
 
@@ -23,6 +23,7 @@ const companion = readFileSync(join(root, 'companion.js'), 'utf8');
 const companionCss = readFileSync(join(root, 'companion.css'), 'utf8');
 const workspace = readFileSync(join(root, 'workspace.js'), 'utf8');
 const workspaceCss = readFileSync(join(root, 'workspace.css'), 'utf8');
+const edgeFunction = readFileSync(join(root, 'supabase/functions/hamterm-agent/index.ts'), 'utf8');
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 assert.deepEqual([...new Set(duplicates)], [], 'Duplicate HTML IDs found');
