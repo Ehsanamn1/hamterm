@@ -117,6 +117,8 @@ assert.match(html, /controllerchange[\s\S]*?location\.reload\(\)/, 'A newly acti
 assert.match(serviceWorker, /request\.destination === 'script'[\s\S]*?fetch\(request, \{ cache: 'no-store' \}\)/, 'JavaScript assets must bypass stale browser cache entries');
 
 assert.match(serviceWorker, /key\.startsWith\(CACHE_PREFIX\)/, 'Service worker cache cleanup must remain app-scoped');
+assert.match(serviceWorker, /\.\/product-v2\.js\?v=20/, 'Service worker must precache Product V2 runtime');
+assert.match(serviceWorker, /\.\/product-v2\.css\?v=20/, 'Service worker must precache Product V2 styles');
 assert.match(app, /return window\.HamTermCloud\.send\(q\)/, 'Chat submit must await the cloud send result');
 assert.match(cloud, /async function send\(message(?:,\s*options\s*=\s*\{\})?\)[\s\S]*?try \{[\s\S]*?currentApp\.addChat\('user', cleanMessage\)/, 'Chat setup and local persistence must be protected by the send error handler');
 assert.match(cloud, /new AbortController\(\)/, 'AbortController must support stopping active chat fetches');
