@@ -404,6 +404,20 @@ function livePause(){
 function liveClose(){
  livePause();$('#hamterm-live-mode').hidden=true;document.body.classList.remove('live-mode-open');
 }
+function bindMultiAgent(){
+ const button=$('#multi-agent-send');if(!button||button.dataset.bound==='1')return;button.dataset.bound='1';
+ button.addEventListener('click',async()=>{
+  const input=$('#chat-input'),message=input?.value?.trim()||'';
+  if(!message){toast('اول درخواستت را در کادر گفت‌وگو بنویس.','warning');input?.focus();return;}
+  if(!window.HamTermCloud?.isAuthenticated?.()){toast('اتصال امن هم‌ترم هنوز آماده نیست.','error');return;}
+  button.disabled=true;const original=button.textContent;button.textContent='سه همیار در حال بررسی...';
+  try{const ok=await window.HamTermCloud.send(message,{mode:'multi_agent'});if(ok)input.value='';}
+  finally{button.disabled=false;button.textContent=original;}
+ });
+ document.addEventListener('hamterm:multi-agent-complete',e=>{
+  const names=e.detail?.agents||[];if(names.length)toast('همکاری همیارها کامل شد: '+names.join('، '));
+ });
+}
 function bindLiveMode(){
  addLiveOverlay();
  $('#live-mode-open')?.addEventListener('click',()=>{$('#hamterm-live-mode').hidden=false;document.body.classList.add('live-mode-open');liveBegin();});
@@ -414,7 +428,7 @@ function bindLiveMode(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&liveSession.active)livePause();});
 }
 
-function init(){addViews();bindLiveMode();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();bindRoom();renderFocus();renderGoals();document.addEventListener('hamterm:cloud-ready',()=>{renderRoom();syncStudyData();});if(window.HamTermCloud?.isAuthenticated?.())setTimeout(()=>{renderRoom();syncStudyData();},1200);if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
+function init(){addViews();bindLiveMode();bindMultiAgent();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();bindRoom();renderFocus();renderGoals();document.addEventListener('hamterm:cloud-ready',()=>{renderRoom();syncStudyData();});if(window.HamTermCloud?.isAuthenticated?.())setTimeout(()=>{renderRoom();syncStudyData();},1200);if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 window.HamTermProductV2={getState:()=>state,renderFocus,renderGoals};
 })();
