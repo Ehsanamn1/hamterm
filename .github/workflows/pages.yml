@@ -65,7 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public/assets
-          cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js workspace.js workspace.css manifest.webmanifest sw.js public/
+          cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js phase1.js phase1.css workspace.js workspace.css manifest.webmanifest sw.js public/
           cp -a assets/. public/assets/
           cp .nojekyll public/
           test -s public/index.html
