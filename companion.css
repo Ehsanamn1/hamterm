@@ -212,3 +212,9 @@ body.reduce-motion .mascot{animation:none!important}
 @media(max-width:680px){.mascot--hero.mascot-face-shell{width:156px!important;height:128px!important}.mascot--side.mascot-face-shell{width:112px!important;height:92px!important}}
 @media(prefers-reduced-motion:reduce){.mascot-face-shell,.mascot-face-shell [data-mascot-face]{animation:none!important;transition:none!important;transform:none!important}}
 body.reduce-motion .mascot-face-shell,body.reduce-motion .mascot-face-shell [data-mascot-face]{animation:none!important;transition:none!important;transform:none!important}
+
+/* Structured agent tool receipt in chat. */
+.message-tool-meta{display:inline-flex;align-items:center;gap:6px;margin:0 12px 7px;padding:5px 9px;border:1px solid var(--ht-border);border-radius:999px;background:var(--ht-surface-raised);color:var(--ht-primary);font-size:11px;font-weight:600;line-height:1.4}
+.message-tool-meta svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.message.agent .message-content:has(.message-tool-meta) .message-bubble{border-color:color-mix(in srgb,var(--ht-primary) 16%,var(--ht-border))}
+@media(prefers-reduced-motion:reduce){.message-tool-meta{transition:none!important}}
