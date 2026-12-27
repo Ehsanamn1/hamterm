@@ -132,3 +132,23 @@ body.live-mode-open{overflow:hidden}
 .notification-actions{display:flex;flex-direction:column;gap:5px;flex:none}.notification-actions button,.notification-row>button{font-size:10px;white-space:nowrap}
 @media(max-width:800px){.reminder-form{grid-template-columns:1fr 1fr}.reminder-columns{grid-template-columns:1fr}}
 @media(max-width:680px){.reminder-form{grid-template-columns:1fr}.reminder-actions{grid-column:auto}.reminder-actions button{flex:1}.notification-row{align-items:flex-start;flex-direction:column}.notification-actions{flex-direction:row}}
+
+/* Official Moodle connector */
+.moodle-connector{margin-bottom:18px}.moodle-connector .pv-panel-head{align-items:flex-start}
+.moodle-connect-layout{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:12px}
+.moodle-security-note{padding:12px 14px;border:1px solid color-mix(in srgb,var(--pv-violet) 22%,var(--pv-line));border-radius:14px;background:color-mix(in srgb,var(--pv-violet) 5%,var(--pv-surface));font-size:11px;line-height:1.9;color:var(--pv-muted)}
+#moodle-connect-form{display:grid;gap:9px;margin-top:12px}#moodle-connect-form label{display:grid;gap:6px;color:var(--pv-muted);font-size:11px;font-weight:750}
+#moodle-connect-form input{width:100%;min-height:46px;border:1px solid var(--pv-line);border-radius:13px;background:var(--surface-2);color:var(--pv-ink);padding:11px 12px;font:inherit;font-size:12px;direction:ltr}
+#moodle-connect-form button{justify-self:start;min-height:42px}
+.moodle-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#moodle-last-sync{display:block;color:var(--pv-muted);font-size:10px;line-height:1.8;margin-top:10px}
+.moodle-prerequisites{border:1px solid var(--pv-line);border-radius:16px;background:var(--surface-2);padding:14px}
+.moodle-prerequisites strong{font-size:11px;color:var(--pv-ink)}.moodle-prerequisites ul{padding-right:17px;margin:9px 0;color:var(--pv-muted);font-size:10px;line-height:2}
+.moodle-prerequisites a{font-size:10px;color:var(--pv-violet);text-decoration:none;font-weight:800}
+#moodle-connection-state.is-connected{color:#16875b;background:rgba(22,135,91,.09)}#moodle-connection-state.is-error{color:#bd5b4b;background:rgba(189,91,75,.09)}
+.moodle-sync-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.moodle-sync-results>div>strong{font-size:11px;color:var(--pv-ink)}
+.moodle-data-row{border:1px solid var(--pv-line);border-radius:13px;background:var(--pv-surface);padding:10px}
+.moodle-data-row strong{display:block;font-size:11px;color:var(--pv-ink)}.moodle-data-row small{display:block;margin-top:4px;color:var(--pv-muted);font-size:9px}.moodle-data-row p{font-size:10px;color:var(--pv-muted);line-height:1.7;margin:5px 0 0}
+@media(max-width:850px){.moodle-connect-layout{grid-template-columns:1fr}.moodle-sync-results{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.moodle-sync-results{grid-template-columns:1fr}.moodle-actions button{flex:1}.moodle-connector .pv-panel-head{flex-direction:column}}

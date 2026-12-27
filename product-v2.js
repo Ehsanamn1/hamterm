@@ -475,7 +475,48 @@ function bindNotifications(){
  });
 }
 
-function init(){addViews();bindLiveMode();bindMultiAgent();bindNotifications();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();bindRoom();renderFocus();renderGoals();document.addEventListener('hamterm:cloud-ready',()=>{renderRoom();syncStudyData();renderNotifications();});if(window.HamTermCloud?.isAuthenticated?.())setTimeout(()=>{renderRoom();syncStudyData();renderNotifications();},1200);setInterval(()=>{if(!document.hidden)renderNotifications();},30000);if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
+
+function addUniversityConnector(){
+ const view=$('#view-university');if(!view||$('#moodle-connector'))return;
+ const panel=document.createElement('section');panel.id='moodle-connector';panel.className='pv-panel moodle-connector';
+ panel.innerHTML='<div class="pv-panel-head"><div><span class="pv-eyebrow">اتصال رسمی دانشگاه</span><h3>همگام‌سازی ایلرن دانشگاه تهران</h3><p>اتصال از طریق Moodle Web Services؛ بدون ذخیرهٔ رمز عبور دانشگاه.</p></div><span class="pv-counter" id="moodle-connection-state">بررسی وضعیت...</span></div><div class="moodle-connect-layout"><div><p class="moodle-security-note">فقط توکن رسمی Web Service را وارد کن؛ نه رمز عبور و نه کد ورود یک‌بارمصرف. توکن در Supabase Vault رمزگذاری می‌شود و به مرورگر برگردانده نمی‌شود.</p><form id="moodle-connect-form"><label>توکن وب‌سرویس Moodle<input type="password" name="token" autocomplete="off" spellcheck="false" required minlength="20" maxlength="512" placeholder="Moodle Web Service token"/></label><button class="primary-btn" type="submit">اتصال و همگام‌سازی</button></form><div class="moodle-actions"><button type="button" class="outline-btn" id="moodle-sync">همگام‌سازی دوباره</button><button type="button" class="text-btn" id="moodle-disconnect">قطع اتصال و حذف توکن</button></div><small id="moodle-last-sync">برای اتصال، وب‌سرویس باید توسط مدیر ایلرن فعال شده باشد.</small></div><div class="moodle-prerequisites"><strong>پیش‌نیازهای اتصال</strong><ul><li>فعال بودن Web Services در Moodle</li><li>فعال بودن پروتکل REST</li><li>ساخت External Service با دسترسی‌های لازم</li><li>ساخت توکن برای حساب خودت</li></ul><a href="https://elearn.ut.ac.ir" target="_blank" rel="noopener noreferrer">باز کردن سامانهٔ ایلرن</a></div></div><div class="moodle-sync-results"><div><strong>درس‌های همگام‌شده</strong><div id="moodle-courses-list" class="social-card-list"><div class="pv-empty">هنوز درسی همگام نشده.</div></div></div><div><strong>تکالیف و موعدها</strong><div id="moodle-tasks-list" class="social-card-list"><div class="pv-empty">هنوز تکلیفی همگام نشده.</div></div></div><div><strong>رویدادهای تقویم</strong><div id="moodle-events-list" class="social-card-list"><div class="pv-empty">هنوز رویدادی همگام نشده.</div></div></div></div>';
+ view.prepend(panel);
+}
+async function renderUniversityConnector(){
+ const cloud=window.HamTermCloud;if(!cloud?.isAuthenticated?.()||!$('#moodle-connector'))return;
+ try{
+  const [status,courses,tasks,events]=await Promise.all([cloud.getUniversityStatus(),cloud.listMoodleCourses(),cloud.listMoodleTasks(),cloud.listMoodleEvents()]);
+  const state=$('#moodle-connection-state');
+  state.textContent=status?.status==='connected'?'متصل':status?.status==='error'?'خطا در اتصال':status?.status==='pending'?'در انتظار بررسی':'متصل نیست';
+  state.classList.toggle('is-connected',status?.status==='connected');state.classList.toggle('is-error',status?.status==='error');
+  $('#moodle-last-sync').textContent=status?.last_synced_at?'آخرین همگام‌سازی: '+new Date(status.last_synced_at).toLocaleString('fa-IR')+(status.last_error?' · هشدار: '+status.last_error:''):status?.last_error||'برای اتصال، توکن رسمی Web Service لازم است.';
+  $('#moodle-courses-list').innerHTML=courses.length?courses.map(c=>'<article class="moodle-data-row"><strong>'+esc(c.name)+'</strong><small>'+esc(c.code||'')+'</small><p>'+esc(c.note||'')+'</p></article>').join(''):'<div class="pv-empty">هنوز درسی همگام نشده.</div>';
+  $('#moodle-tasks-list').innerHTML=tasks.length?tasks.map(t=>'<article class="moodle-data-row"><strong>'+esc(t.title)+'</strong><small>'+(t.due_date?'موعد: '+esc(new Date(t.due_date+'T12:00:00').toLocaleDateString('fa-IR')):'بدون موعد ثبت‌شده')+'</small><p>'+esc(t.note||'')+'</p></article>').join(''):'<div class="pv-empty">هنوز تکلیفی همگام نشده.</div>';
+  $('#moodle-events-list').innerHTML=events.length?events.map(e=>'<article class="moodle-data-row"><strong>'+esc(e.title)+'</strong><small>'+esc(new Date(e.start_at).toLocaleString('fa-IR'))+'</small><p>'+esc(e.description||'')+'</p></article>').join(''):'<div class="pv-empty">هنوز رویدادی همگام نشده.</div>';
+ }catch(e){toast('وضعیت اتصال ایلرن دریافت نشد: '+(e.message||''),'warning');}
+}
+function bindUniversityConnector(){
+ addUniversityConnector();const form=$('#moodle-connect-form');if(!form||form.dataset.bound==='1')return;form.dataset.bound='1';
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const btn=form.querySelector('button[type=submit]'),token=form.elements.token.value.trim();btn.disabled=true;btn.textContent='در حال بررسی توکن...';
+  try{const result=await window.HamTermCloud.connectUniversity(token);form.elements.token.value='';toast('اتصال ایلرن برقرار شد؛ '+fa(result.courses||0)+' درس، '+fa(result.assignments||0)+' تکلیف و '+fa(result.calendarEvents||0)+' رویداد همگام شد.');await renderUniversityConnector();}
+  catch(err){toast('اتصال ایلرن ناموفق بود: '+(err.message||''),'error');}
+  finally{form.elements.token.value='';btn.disabled=false;btn.textContent='اتصال و همگام‌سازی';}
+ });
+ $('#moodle-sync')?.addEventListener('click',async e=>{
+  const btn=e.currentTarget;btn.disabled=true;
+  try{const result=await window.HamTermCloud.syncUniversity();toast('همگام‌سازی انجام شد: '+fa(result.courses||0)+' درس، '+fa(result.assignments||0)+' تکلیف، '+fa(result.calendarEvents||0)+' رویداد.');await renderUniversityConnector();}
+  catch(err){toast('همگام‌سازی ناموفق بود: '+(err.message||''),'error');}
+  finally{btn.disabled=false;}
+ });
+ $('#moodle-disconnect')?.addEventListener('click',async()=>{
+  if(!confirm('توکن ذخیره‌شده در Vault حذف و اتصال ایلرن قطع شود؟ درس‌ها و تکالیف قبلی پاک نمی‌شوند.'))return;
+  try{await window.HamTermCloud.disconnectUniversity();toast('توکن حذف و اتصال قطع شد. داده‌های قبلی حفظ شدند.');await renderUniversityConnector();}
+  catch(err){toast('قطع اتصال ناموفق بود: '+(err.message||''),'error');}
+ });
+}
+
+function init(){addViews();bindLiveMode();bindMultiAgent();bindNotifications();bindUniversityConnector();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();bindRoom();renderFocus();renderGoals();document.addEventListener('hamterm:cloud-ready',()=>{renderRoom();syncStudyData();renderNotifications();renderUniversityConnector();});if(window.HamTermCloud?.isAuthenticated?.())setTimeout(()=>{renderRoom();syncStudyData();renderNotifications();renderUniversityConnector();},1200);setInterval(()=>{if(!document.hidden)renderNotifications();},30000);if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 window.HamTermProductV2={getState:()=>state,renderFocus,renderGoals};
 })();

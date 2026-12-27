@@ -1211,8 +1211,62 @@
     if(error)throw error;return data===true;
   }
 
+
+  async function connectUniversity(token) {
+    requireSocialUser();
+    const clean=String(token||'').trim();
+    if(clean.length<20||clean.length>512)throw new Error('توکن وب‌سرویس معتبر نیست.');
+    const {data,error}=await client.functions.invoke('hamterm-university',{body:{action:'connect',token:clean}});
+    if(error)throw new Error(data?.detail||error.message||'اتصال به ایلرن ناموفق بود.');
+    return data;
+  }
+  async function syncUniversity() {
+    requireSocialUser();
+    const {data,error}=await client.functions.invoke('hamterm-university',{body:{action:'sync'}});
+    if(error)throw new Error(data?.detail||error.message||'همگام‌سازی ایلرن ناموفق بود.');
+    return data;
+  }
+  async function disconnectUniversity() {
+    requireSocialUser();
+    const {data,error}=await client.functions.invoke('hamterm-university',{body:{action:'disconnect'}});
+    if(error)throw new Error(error.message||'قطع اتصال ناموفق بود.');
+    return data;
+  }
+  async function getUniversityStatus() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('university_connections')
+      .select('provider,base_url,status,site_name,moodle_user_id,last_checked_at,last_synced_at,last_error')
+      .eq('user_id',uid).maybeSingle();
+    if(error)throw error;return data;
+  }
+  async function listMoodleCourses() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('courses').select('id,name,code,note,updated_at')
+      .eq('user_id',uid).eq('external_provider','moodle').order('name',{ascending:true}).limit(150);
+    if(error)throw error;return data||[];
+  }
+  async function listMoodleTasks() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('tasks').select('id,title,note,due_date,status,course_id,updated_at')
+      .eq('user_id',uid).eq('external_provider','moodle').order('due_date',{ascending:true,nullsFirst:false}).limit(250);
+    if(error)throw error;return data||[];
+  }
+  async function listMoodleEvents() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('calendar_events').select('id,title,description,event_type,start_at,end_at,status,updated_at')
+      .eq('user_id',uid).eq('external_provider','moodle').order('start_at',{ascending:true}).limit(250);
+    if(error)throw error;return data||[];
+  }
+
   window.HamTermCloud = {
     isAuthenticated: () => Boolean(session?.user),
+    connectUniversity,
+    syncUniversity,
+    disconnectUniversity,
+    getUniversityStatus,
+    listMoodleCourses,
+    listMoodleTasks,
+    listMoodleEvents,
 
     getUserId: socialUserId,
     scheduleAgentJob,
