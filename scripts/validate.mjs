@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const required = [
-  'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'workspace.js', 'workspace.css', 'manifest.webmanifest',
+  'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'workspace.js', 'workspace.css', 'supabase/functions/hamterm-agent/index.ts', 'manifest.webmanifest',
   'sw.js', 'assets/icon.svg', 'assets/hamterm-mascot.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', 'assets/mascot-face-idle.svg', 'assets/mascot-face-thinking.svg', 'assets/mascot-face-calm.svg', 'assets/mascot-face-sad.svg', 'assets/mascot-face-surprise.svg', 'assets/mascot-face-wink.svg', 'supabase/functions/_shared/agent-tools.mjs', '.nojekyll'
 ];
 
@@ -23,6 +23,7 @@ const companion = readFileSync(join(root, 'companion.js'), 'utf8');
 const companionCss = readFileSync(join(root, 'companion.css'), 'utf8');
 const workspace = readFileSync(join(root, 'workspace.js'), 'utf8');
 const workspaceCss = readFileSync(join(root, 'workspace.css'), 'utf8');
+const edgeFunction = readFileSync(join(root, 'supabase/functions/hamterm-agent/index.ts'), 'utf8');
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 assert.deepEqual([...new Set(duplicates)], [], 'Duplicate HTML IDs found');
@@ -86,7 +87,10 @@ assert.match(serviceWorker, /request\.destination === 'script'[\s\S]*?fetch\(req
 assert.match(serviceWorker, /key\.startsWith\(CACHE_PREFIX\)/, 'Service worker cache cleanup must remain app-scoped');
 assert.match(app, /return window\.HamTermCloud\.send\(q\)/, 'Chat submit must await the cloud send result');
 assert.match(cloud, /async function send\(message(?:,\s*options\s*=\s*\{\})?\)[\s\S]*?try \{[\s\S]*?currentApp\.addChat\('user', cleanMessage\)/, 'Chat setup and local persistence must be protected by the send error handler');
-assert.match(cloud, /stage = 'ارتباط با سرور هوش مصنوعی'[\s\S]*?client\.functions\.invoke\('hamterm-agent'/, 'Chat send must report the server invocation stage');
+assert.match(cloud, /new AbortController\(\)/, 'AbortController must support stopping active chat fetches');
+assert.match(cloud, /activeAgentController\?\.abort\(\)/, 'Confirmed server cancellation must abort the active client request');
+assert.match(edgeFunction, /AbortSignal\.any\(\[req\.signal, AbortSignal\.timeout/, 'Client disconnect must be propagated to the model provider');
+assert.match(cloud, /stage = 'ارتباط با سرور هوش مصنوعی'[\s\S]*?fetch\(SUPABASE_URL \+ '\/functions\/v1\/hamterm-agent'/, 'Chat send must report the direct Edge Function request stage');
 assert.match(cloud, /finally \{[\s\S]*?sendingMessage = false;/, 'Chat send lock must always be released');
 assert.match(cloud, /function setAgentBanner\(/, 'Agent connection banner must expose live state');
 assert.match(cloud, /async function retryConnection\(/, 'Agent bootstrap must provide a retry action');

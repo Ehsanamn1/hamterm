@@ -16,6 +16,7 @@
   let activeConversationId = null;
   let bootstrapInFlight = null;
   let activeAgentRunId = null;
+  let activeAgentController = null;
   const app = () => window.HamTermApp;
   const setOrb = mode => {
     const current = app();
@@ -455,24 +456,41 @@
       stage = 'ارتباط با سرور هوش مصنوعی';
       const runId = uuid();
       activeAgentRunId = runId;
+      const controller = new AbortController();
+      activeAgentController = controller;
       window.dispatchEvent(new CustomEvent('hamterm:agent-run-started', { detail: { runId } }));
-      const { data, error } = await client.functions.invoke('hamterm-agent', {
-        body: {
+      const authResult = await client.auth.getSession();
+      const accessToken = authResult?.data?.session?.access_token || session?.access_token;
+      if (authResult?.error || !accessToken) throw new Error('نشست امن برای اجرای دستیار در دسترس نیست.');
+      if (controller.signal.aborted) {
+        const stopped = new Error('درخواست پیش از شروع متوقف شد.');
+        stopped.name = 'AbortError';
+        throw stopped;
+      }
+      const response = await fetch(SUPABASE_URL + '/functions/v1/hamterm-agent', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + accessToken,
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          'Content-Type': 'application/json',
+          'x-client-info': 'hamterm-web/0.6.0'
+        },
+        body: JSON.stringify({
           message: cleanMessage,
           conversationId: activeConversationId,
           runId,
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
           attachment: options?.attachment || null
-        }
+        }),
+        signal: controller.signal
       });
-      if (error) {
-        if (error?.context?.status === 409) {
-          throw new Error('عملیات متوقف شد یا پیش از اجرا پایان یافته بود؛ تغییر نوشتنی تازه‌ای انجام نشد.');
-        }
-        const detail = error?.context?.status
-          ? ' (HTTP ' + error.context.status + ')'
-          : '';
-        throw new Error((error.message || 'درخواست سرور ناموفق بود.') + detail);
+      let data = null;
+      try { data = await response.json(); } catch { data = null; }
+      if (!response.ok) {
+        const detail = data?.error || 'درخواست سرور ناموفق بود.';
+        const requestError = new Error(detail + ' (HTTP ' + response.status + ')');
+        requestError.context = { status: response.status };
+        throw requestError;
       }
       if (!data || typeof data.reply !== 'string' || !data.reply.trim()) {
         throw new Error(data?.error || data?.message || 'پاسخ معتبر از سرور دریافت نشد.');
@@ -498,25 +516,29 @@
       else if (data.instructionSaved) status('دستور دائمی ذخیره شد و فقط با درخواست تو اجرا می‌شود.', 'success');
       return true;
     } catch (error) {
+      const stopped = error?.name === 'AbortError' || error?.context?.status === 409;
       const detail = error?.message || String(error || 'خطای نامشخص');
-      const message = error?.context?.status === 503
-        ? 'کلید Token Harbor در Secrets پیدا نشد یا هنوز فعال نشده است.'
-        : stage + ' ناموفق بود: ' + detail;
+      const message = stopped
+        ? 'درخواست توسط تو متوقف شد. هم‌ترم پیش از شروع عملیات نوشتنی، وضعیت لغو را بررسی می‌کند.'
+        : error?.context?.status === 503
+          ? 'کلید Token Harbor در Secrets پیدا نشد یا هنوز فعال نشده است.'
+          : stage + ' ناموفق بود: ' + detail;
       try {
         if (userMessageAdded && app()) {
-          app().addChat('agent', message + '\n\nپیام تو در این دستگاه باقی مانده؛ می‌توانی دوباره تلاش کنی.');
-          setOrb('error');
+          app().addChat('agent', message + '\n\nپیام اولیه در تاریخچه باقی مانده است.');
+          setOrb(stopped ? 'ready' : 'error');
         }
       } catch (uiError) {
         console.error('HamTerm chat rendering failed:', uiError);
       }
-      status(message, 'error');
-      console.error('HamTerm send failed at ' + stage + ':', error);
+      status(message, stopped ? 'warning' : 'error');
+      if (!stopped) console.error('HamTerm send failed at ' + stage + ':', error);
       return false;
     } finally {
       if (sendButton) sendButton.disabled = false;
       if (activeAgentRunId) window.dispatchEvent(new CustomEvent('hamterm:agent-run-finished', { detail: { runId: activeAgentRunId } }));
       activeAgentRunId = null;
+      activeAgentController = null;
       sendingMessage = false;
     }
   }
@@ -637,8 +659,12 @@
       status(error?.context?.status === 409 ? 'عملیات وارد مرحلهٔ ثبت شده یا قبلاً پایان یافته و دیگر قابل توقف نیست.' : 'توقف عملیات ثبت نشد: ' + errorText(error), error?.context?.status === 409 ? 'warning' : 'error');
       return false;
     }
-    status('درخواست توقف ثبت شد؛ هم‌ترم پیش از هر تغییر نوشتنی وضعیت را دوباره بررسی می‌کند.', 'warning');
-    return data?.status === 'cancelled';
+    if (data?.status === 'cancelled') {
+      if (activeAgentRunId === runId) activeAgentController?.abort();
+      status('درخواست لغو ثبت شد و اتصال جاری برای توقف تولید قطع شد.', 'warning');
+      return true;
+    }
+    return false;
   }
   async function listMemories() {
     if (!session?.user) return [];

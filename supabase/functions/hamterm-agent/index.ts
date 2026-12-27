@@ -215,9 +215,17 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
         max_tokens: 1400,
         stream: false,
       }),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.any([req.signal, AbortSignal.timeout(45000)]),
     });
   } catch {
+    if (req.signal.aborted) {
+      const currentRun = await ctx.supabase.from("agent_runs").select("status")
+        .eq("id", agentRunId).eq("user_id", userId).maybeSingle();
+      if (currentRun.data?.status === "cancelled") {
+        return json({ error: "run_cancelled", runId: agentRunId, status: "cancelled" }, 409);
+      }
+      return await failRequest("client_disconnected", 499);
+    }
     return await failRequest("provider_unreachable", 502);
   }
   if (!response.ok) {
