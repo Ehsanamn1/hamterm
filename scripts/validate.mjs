@@ -68,9 +68,9 @@ assert.match(productV2, /function liveBegin[\s\S]*?function livePause/, 'Hands-f
 assert.match(productV2Css, /ht-mouth-talk/, 'Speaking mascot animation is missing');
 assert.match(html, /id="multi-agent-send"/, 'Multi-agent request control is missing');
 assert.match(cloud, /mode: options\?\.mode === 'multi_agent'/, 'Cloud client does not send multi-agent mode');
-assert.match(edge, /Promise\.allSettled\(specialists\.map/, 'Multi-agent specialist orchestration is missing');
-assert.match(edge, /multi_agent_hourly_limit/, 'Multi-agent quota guard is missing');
-assert.match(edge, /multiAgent: multiAgentMeta/, 'Multi-agent result metadata is missing');
+assert.match(edgeFunction, /Promise\.allSettled\(specialists\.map/, 'Multi-agent specialist orchestration is missing');
+assert.match(edgeFunction, /multi_agent_hourly_limit/, 'Multi-agent quota guard is missing');
+assert.match(edgeFunction, /multiAgent: multiAgentMeta/, 'Multi-agent result metadata is missing');
 assert.match(productV2, /data-post-reaction/, 'Study feed reactions are missing');
 assert.match(productV2, /syncStudyData/, 'Cloud sync for focus sessions and goals is missing');
 assert.match(cloud, /async function subscribeRoomPresence[\s\S]*?private:true[\s\S]*?presenceState/, 'Private realtime presence subscription is missing');
