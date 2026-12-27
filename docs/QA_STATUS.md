@@ -30,6 +30,7 @@ Executed against the connected Supabase project:
 - Supabase security advisor no longer reports the Moodle Vault mutation functions as authenticated-executable SECURITY DEFINER functions.
 
 ## Not verified end-to-end
+- Installing the unpacked Chrome companion in the user's browser, granting a real site's optional permission and executing an approved form-fill draft on a live site.
 - Real Moodle login/token and course/assignment/calendar sync; requires a valid Web Service Token and admin-enabled Moodle REST service.
 - Behesan API access.
 - Browser microphone, Persian recognition quality and TTS voice on physical devices.
