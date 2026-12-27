@@ -28,7 +28,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   if (!message || message.length > 6000 || !/^[0-9a-f-]{36}$/i.test(conversationId)) {
     return json({ error: "invalid_input" }, 400);
   }
-  const userId = ctx.userClaims?.sub;
+  const userId = ctx.userClaims?.id || ctx.jwtClaims?.sub;
   if (!userId) return json({ error: "unauthorized" }, 401);
 
   let taskCreated = false;
