@@ -318,7 +318,103 @@ async function syncStudyData(){
  }catch(e){console.warn('HamTerm study data sync failed:',e.message);}
 }
 
-function init(){addViews();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();bindRoom();renderFocus();renderGoals();document.addEventListener('hamterm:cloud-ready',()=>{renderRoom();syncStudyData();});if(window.HamTermCloud?.isAuthenticated?.())setTimeout(()=>{renderRoom();syncStudyData();},1200);if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
+
+let liveSession={active:false,busy:false,recognition:null,transcript:'',interim:'',stopForTurn:false,turnTimer:0,tts:null};
+function addLiveOverlay(){
+ if($('#hamterm-live-mode'))return;
+ const node=document.createElement('div');node.id='hamterm-live-mode';node.className='live-mode-overlay';node.hidden=true;
+ node.innerHTML='<div class="live-mode-shell"><header><button type="button" id="live-mode-close" class="icon-btn" aria-label="بستن حالت زنده">×</button><div><span class="pv-eyebrow">گفت‌وگوی زنده</span><strong>هم‌ترم کنارته</strong></div><span class="live-connection-pill"><i></i> صوت مرورگر</span></header><main><span class="live-mode-orbit"></span><span class="mascot live-mascot" data-mascot data-state="idle" role="img" aria-label="چهرهٔ زندهٔ هم‌ترم"></span><h2 id="live-mode-status">هر وقت آماده‌ای، شروع کن.</h2><p id="live-mode-caption">صحبت کن؛ هم‌ترم گوش می‌دهد، پاسخ می‌دهد و دوباره آمادهٔ شنیدن می‌شود.</p><div id="live-mode-transcript" class="live-mode-transcript">متن گفت‌وگو اینجا نمایش داده می‌شود.</div><div class="live-mode-controls"><button type="button" class="primary-btn" id="live-mode-toggle">شروع مکالمه</button><button type="button" class="outline-btn" id="live-mode-end">پایان</button></div><small>از تشخیص گفتار و صدای خود مرورگر استفاده می‌شود؛ کیفیت فارسی به مرورگر و دستگاه بستگی دارد. مکالمهٔ هم‌زمان تمام‌دوطرفه نیست.</small></main></div>';
+ document.body.append(node);window.HamTermMascot?.setState?.('idle');
+}
+function liveStatus(title,caption){
+ $('#live-mode-status').textContent=title;$('#live-mode-caption').textContent=caption;
+}
+function liveTranscript(){
+ const text=[liveSession.transcript,liveSession.interim].filter(Boolean).join(' ');
+ $('#live-mode-transcript').textContent=text||'در انتظار صدای تو...';
+}
+function liveSpeak(text){
+ return new Promise(resolve=>{
+  if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance){resolve(false);return;}
+  try{
+   window.speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(String(text||'').slice(0,6000));utterance.lang='fa-IR';utterance.rate=.96;utterance.pitch=1.02;
+   const voice=window.speechSynthesis.getVoices().find(v=>/^fa([_-]|$)/i.test(v.lang));if(voice)utterance.voice=voice;
+   liveSession.tts=utterance;setOrb('speaking');liveStatus('هم‌ترم در حال پاسخ است','بعد از پایان پاسخ، دوباره گوش می‌دهم.');
+   utterance.onend=()=>{if(liveSession.tts===utterance)liveSession.tts=null;resolve(true);};
+   utterance.onerror=()=>{if(liveSession.tts===utterance)liveSession.tts=null;resolve(false);};
+   window.speechSynthesis.speak(utterance);
+  }catch{resolve(false);}
+ });
+}
+function liveStartRecognition(){
+ if(!liveSession.active||liveSession.busy)return;
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){liveStatus('این مرورگر از تشخیص گفتار پشتیبانی نمی‌کند','از دکمهٔ میکروفون کنار کادر چت استفاده کن.');return;}
+ const rec=new SpeechRecognition();liveSession.recognition=rec;rec.lang='fa-IR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+ rec.onstart=()=>{if(liveSession.active){setOrb('listening');liveStatus('گوش می‌دهم...','پس از مکث کوتاه، جمله‌ات ارسال می‌شود.');}};
+ rec.onresult=e=>{
+  let finalPart='',interimPart='';
+  for(let i=e.resultIndex;i<e.results.length;i++){const text=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)finalPart+=text;else interimPart+=text;}
+  if(finalPart.trim()){liveSession.transcript=(liveSession.transcript+' '+finalPart).trim();liveSession.interim='';liveSession.stopForTurn=true;clearTimeout(liveSession.turnTimer);liveSession.turnTimer=setTimeout(()=>{try{rec.stop();}catch{}},1150);}
+  else liveSession.interim=interimPart;
+  liveTranscript();
+ };
+ rec.onerror=e=>{
+  if(!liveSession.active)return;
+  if(e.error==='not-allowed'||e.error==='service-not-allowed'){liveStatus('اجازهٔ میکروفون داده نشد','مجوز میکروفون مرورگر را فعال کن و دوباره شروع کن.');liveSession.active=false;$('#live-mode-toggle').textContent='شروع مکالمه';setOrb('error');}
+  else if(e.error!=='no-speech'&&e.error!=='aborted')liveStatus('تشخیص صدا با مشکل روبه‌رو شد','می‌توانی دوباره تلاش کنی یا از ورودی صوتی چت استفاده کنی.');
+ };
+ rec.onend=async()=>{
+  if(liveSession.recognition===rec)liveSession.recognition=null;
+  if(!liveSession.active)return;
+  if(liveSession.stopForTurn){
+   liveSession.stopForTurn=false;const text=liveSession.transcript.trim();liveSession.transcript='';liveSession.interim='';
+   if(text)await liveProcessTurn(text);else setTimeout(liveStartRecognition,300);
+  }else if(!liveSession.busy)setTimeout(liveStartRecognition,350);
+ };
+ try{rec.start();}catch{setTimeout(()=>{if(liveSession.active&&!liveSession.recognition)liveStartRecognition();},650);}
+}
+async function liveProcessTurn(text){
+ if(!liveSession.active||liveSession.busy)return;
+ liveSession.busy=true;clearTimeout(liveSession.turnTimer);liveStatus('در حال فکر کردن...','پیامت را به دستیار می‌فرستم.');setOrb('thinking');$('#live-mode-transcript').textContent=text;
+ try{
+  const ok=await window.HamTermCloud?.send?.(text);
+  if(!ok){liveStatus('ارسال پیام ناموفق بود','اتصال را بررسی کن و دوباره صحبت کن.');return;}
+  const messages=window.HamTermApp?.getState?.().chat||[];
+  const last=[...messages].reverse().find(x=>x.role!=='user');
+  if(last?.text){await liveSpeak(last.text);}
+  else liveStatus('پاسخ دریافت شد','می‌توانی ادامه بدهی.');
+ }catch(e){liveStatus('ارتباط با هم‌ترم ناموفق بود',e.message||'دوباره تلاش کن.');setOrb('error');}
+ finally{liveSession.busy=false;if(liveSession.active){setTimeout(liveStartRecognition,450);}}
+}
+function liveBegin(){
+ if(liveSession.active)return;
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){liveStatus('این مرورگر ورودی صوتی پیوسته ندارد','از ورودی صوتی کنار کادر چت استفاده کن.');return;}
+ liveSession.active=true;liveSession.busy=false;liveSession.transcript='';liveSession.interim='';
+ $('#live-mode-toggle').textContent='مکث مکالمه';liveStatus('گوش می‌دهم...','برای ارسال، بعد از گفتن جمله کمی مکث کن.');liveStartRecognition();
+}
+function livePause(){
+ liveSession.active=false;liveSession.stopForTurn=false;clearTimeout(liveSession.turnTimer);
+ try{liveSession.recognition?.stop();}catch{}liveSession.recognition=null;
+ try{window.speechSynthesis?.cancel();}catch{}liveSession.tts=null;
+ $('#live-mode-toggle').textContent='ادامه مکالمه';liveStatus('مکالمه متوقف شد','برای ادامه دوباره شروع کن.');setOrb('idle');
+}
+function liveClose(){
+ livePause();$('#hamterm-live-mode').hidden=true;document.body.classList.remove('live-mode-open');
+}
+function bindLiveMode(){
+ addLiveOverlay();
+ $('#live-mode-open')?.addEventListener('click',()=>{$('#hamterm-live-mode').hidden=false;document.body.classList.add('live-mode-open');liveBegin();});
+ $('#live-mode-close')?.addEventListener('click',liveClose);
+ $('#live-mode-end')?.addEventListener('click',liveClose);
+ $('#live-mode-toggle')?.addEventListener('click',()=>{if(liveSession.active)livePause();else liveBegin();});
+ $('#hamterm-live-mode')?.addEventListener('click',e=>{if(e.target.id==='hamterm-live-mode')liveClose();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&liveSession.active)livePause();});
+}
+
+function init(){addViews();bindLiveMode();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();bindRoom();renderFocus();renderGoals();document.addEventListener('hamterm:cloud-ready',()=>{renderRoom();syncStudyData();});if(window.HamTermCloud?.isAuthenticated?.())setTimeout(()=>{renderRoom();syncStudyData();},1200);if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 window.HamTermProductV2={getState:()=>state,renderFocus,renderGoals};
 })();
