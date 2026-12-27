@@ -15,6 +15,7 @@
   let syncTimer = null;
   let activeConversationId = null;
   let bootstrapInFlight = null;
+  let activeAgentRunId = null;
   const app = () => window.HamTermApp;
   const setOrb = mode => {
     const current = app();
@@ -421,7 +422,7 @@
     if (cloudReady) await flushPendingDeletes();
   }
   let sendingMessage = false;
-  async function send(message) {
+  async function send(message, options = {}) {
     const cleanMessage = String(message || '').trim();
     if (!cleanMessage || sendingMessage) return false;
     if (!cloudReady || !session?.user || !client) {
@@ -451,8 +452,16 @@
 
       setOrb('thinking');
       stage = 'ارتباط با سرور هوش مصنوعی';
+      const runId = uuid();
+      activeAgentRunId = runId;
+      window.dispatchEvent(new CustomEvent('hamterm:agent-run-started', { detail: { runId } }));
       const { data, error } = await client.functions.invoke('hamterm-agent', {
-        body: { message: cleanMessage, conversationId: activeConversationId }
+        body: {
+          message: cleanMessage,
+          conversationId: activeConversationId,
+          runId,
+          attachment: options?.attachment || null
+        }
       });
       if (error) {
         const detail = error?.context?.status
@@ -491,6 +500,8 @@
       return false;
     } finally {
       if (sendButton) sendButton.disabled = false;
+      if (activeAgentRunId) window.dispatchEvent(new CustomEvent('hamterm:agent-run-finished', { detail: { runId: activeAgentRunId } }));
+      activeAgentRunId = null;
       sendingMessage = false;
     }
   }
@@ -602,11 +613,190 @@
       console.error('HamTerm initialization failed:', error);
     }
   }
+  async function cancelRun(runId = activeAgentRunId) {
+    if (!cloudReady || !session?.user || !client || !isUuid(runId)) return false;
+    const { data, error } = await client.functions.invoke('hamterm-agent', {
+      body: { action: 'cancel', runId }
+    });
+    if (error) {
+      status('توقف عملیات ثبت نشد: ' + errorText(error), 'error');
+      return false;
+    }
+    status('درخواست توقف ثبت شد؛ هم‌ترم پیش از هر تغییر نوشتنی وضعیت را دوباره بررسی می‌کند.', 'warning');
+    return data?.status === 'cancelled';
+  }
+  async function listAgentRuns(limit = 40) {
+    if (!session?.user) return [];
+    const { data, error } = await client.from('agent_runs')
+      .select('id,status,input,plan,result,error,started_at,finished_at')
+      .eq('user_id', session.user.id)
+      .order('started_at', { ascending: false }).limit(Math.min(100, Math.max(1, limit)));
+    if (error) throw error;
+    return data || [];
+  }
+  async function listApprovals() {
+    if (!session?.user) return [];
+    const { data, error } = await client.from('approvals')
+      .select('id,run_id,title,detail,status,created_at,decided_at')
+      .eq('user_id', session.user.id)
+      .order('created_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    return data || [];
+  }
+  async function decideApproval(id, approved) {
+    if (!session?.user || !isUuid(id)) throw new Error('درخواست تأیید معتبر نیست.');
+    const statusValue = approved ? 'approved' : 'rejected';
+    const { data, error } = await client.from('approvals')
+      .update({ status: statusValue, decided_at: new Date().toISOString() })
+      .eq('id', id).eq('user_id', session.user.id).eq('status', 'pending')
+      .select('id,status,title').maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('این درخواست دیگر در انتظار تصمیم نیست.');
+    await client.from('audit_events').insert({
+      user_id: session.user.id, actor: 'user', action: approved ? 'approval.approved' : 'approval.rejected',
+      resource_type: 'approval', resource_id: id, outcome: 'success',
+      metadata: { note: 'تصمیم کاربر ثبت شد؛ این عمل به‌خودی‌خود اقدام بیرونی را اجرا نمی‌کند.' }
+    });
+    return data;
+  }
+  async function listCalendarEvents(fromDate, toDate) {
+    if (!session?.user) return [];
+    let query = client.from('calendar_events')
+      .select('id,course_id,task_id,title,description,event_type,start_at,end_at,reminder_at,status,source,created_at')
+      .eq('user_id', session.user.id).order('start_at', { ascending: true }).limit(300);
+    if (fromDate) query = query.gte('start_at', fromDate);
+    if (toDate) query = query.lt('start_at', toDate);
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+  }
+  async function saveCalendarEvent(event) {
+    if (!session?.user) throw new Error('نشست امن فعال نیست.');
+    const payload = {
+      user_id: session.user.id,
+      title: String(event.title || '').trim().slice(0, 160),
+      description: String(event.description || '').slice(0, 2000),
+      event_type: ['class','exam','deadline','study','reminder','personal'].includes(event.event_type) ? event.event_type : 'study',
+      start_at: event.start_at,
+      end_at: event.end_at || null,
+      reminder_at: event.reminder_at || null,
+      course_id: isUuid(event.course_id) ? event.course_id : null,
+      task_id: isUuid(event.task_id) ? event.task_id : null,
+      source: ['manual','agent','study_planner','university'].includes(event.source) ? event.source : 'manual',
+      status: 'scheduled',
+      updated_at: new Date().toISOString()
+    };
+    if (!payload.title || !payload.start_at || Number.isNaN(Date.parse(payload.start_at))) throw new Error('عنوان و زمان شروع معتبر لازم است.');
+    if (payload.end_at && Date.parse(payload.end_at) < Date.parse(payload.start_at)) throw new Error('زمان پایان نمی‌تواند قبل از شروع باشد.');
+    const { data, error } = await client.from('calendar_events').insert(payload)
+      .select('id,title,description,event_type,start_at,end_at,reminder_at,status,source,course_id,task_id').single();
+    if (error) throw error;
+    return data;
+  }
+  async function deleteCalendarEvent(id) {
+    if (!session?.user || !isUuid(id)) return false;
+    const { error } = await client.from('calendar_events').delete().eq('id', id).eq('user_id', session.user.id);
+    if (error) throw error;
+    return true;
+  }
+  async function listDocuments() {
+    if (!session?.user) return [];
+    const { data, error } = await client.from('documents')
+      .select('id,file_name,mime_type,file_size,summary,status,created_at')
+      .eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(50);
+    if (error) throw error;
+    return data || [];
+  }
+  async function saveDocument(fileName, mimeType, fileSize, extractedText, summary = '') {
+    if (!session?.user) throw new Error('نشست امن فعال نیست.');
+    const text = String(extractedText || '').slice(0, 40000);
+    if (!text.trim()) throw new Error('متن قابل استخراجی از فایل پیدا نشد.');
+    const { data, error } = await client.from('documents').insert({
+      user_id: session.user.id, file_name: String(fileName || 'document.pdf').slice(0,240),
+      mime_type: String(mimeType || 'application/pdf').slice(0,120),
+      file_size: Math.max(0, Math.min(10485760, Number(fileSize) || 0)),
+      extracted_text: text, summary: String(summary || '').slice(0,12000), status: 'processing'
+    }).select('id,file_name,mime_type,file_size,status,created_at').single();
+    if (error) throw error;
+    return data;
+  }
+  async function updateDocumentSummary(id, summary, statusValue = 'ready') {
+    if (!session?.user || !isUuid(id)) throw new Error('شناسهٔ سند معتبر نیست.');
+    const { error } = await client.from('documents').update({
+      summary: String(summary || '').slice(0,12000), status: statusValue, updated_at: new Date().toISOString()
+    }).eq('id', id).eq('user_id', session.user.id);
+    if (error) throw error;
+    return true;
+  }
+  async function deleteDocument(id) {
+    if (!session?.user || !isUuid(id)) return false;
+    const { error } = await client.from('documents').delete().eq('id', id).eq('user_id', session.user.id);
+    if (error) throw error;
+    return true;
+  }
+  async function listConversations() {
+    if (!session?.user) return [];
+    const { data, error } = await client.from('agent_messages')
+      .select('conversation_id,role,content,created_at')
+      .eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(300);
+    if (error) throw error;
+    const conversations = new Map();
+    for (const message of data || []) {
+      if (!conversations.has(message.conversation_id)) conversations.set(message.conversation_id, {
+        id: message.conversation_id, title: '', preview: message.content || '', updatedAt: message.created_at, count: 0
+      });
+      const item = conversations.get(message.conversation_id);
+      item.count += 1;
+      if (!item.title && message.role === 'user') item.title = String(message.content || '').slice(0, 72);
+      if (!item.preview) item.preview = String(message.content || '').slice(0, 100);
+    }
+    return [...conversations.values()];
+  }
+  async function switchConversation(conversationId) {
+    if (!session?.user || !isUuid(conversationId)) throw new Error('شناسهٔ مکالمه معتبر نیست.');
+    const { data, error } = await client.from('agent_messages')
+      .select('id,role,content,created_at')
+      .eq('user_id', session.user.id).eq('conversation_id', conversationId)
+      .order('created_at', { ascending: true }).limit(60);
+    if (error) throw error;
+    activeConversationId = conversationId;
+    localStorage.setItem('hamterm-conversation-' + session.user.id, conversationId);
+    const localState = app()?.getState();
+    if (localState) {
+      localState.chat = (data || []).map(m => ({
+        id: m.id, role: m.role === 'user' ? 'user' : 'agent', text: m.content, at: m.created_at
+      }));
+      app().replaceState(localState);
+    }
+    return true;
+  }
+  function createConversation() {
+    if (!session?.user) throw new Error('نشست امن فعال نیست.');
+    activeConversationId = uuid();
+    localStorage.setItem('hamterm-conversation-' + session.user.id, activeConversationId);
+    const localState = app()?.getState();
+    if (localState) { localState.chat = []; app().replaceState(localState); }
+    return activeConversationId;
+  }
   window.HamTermCloud = {
     isAuthenticated: () => Boolean(session?.user),
     refreshMemories,
     queueSync,
     send,
+    cancelRun,
+    listAgentRuns,
+    listApprovals,
+    decideApproval,
+    listCalendarEvents,
+    saveCalendarEvent,
+    deleteCalendarEvent,
+    listDocuments,
+    saveDocument,
+    updateDocumentSummary,
+    deleteDocument,
+    listConversations,
+    switchConversation,
+    createConversation,
     deleteRemote,
     refreshCloud,
     init
