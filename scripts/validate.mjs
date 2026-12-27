@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const required = [
   'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'manifest.webmanifest',
-  'sw.js', 'assets/icon.svg', 'assets/hamterm-mascot.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', '.nojekyll'
+  'sw.js', 'assets/icon.svg', 'assets/hamterm-mascot.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', 'assets/mascot-face-idle.svg', 'assets/mascot-face-thinking.svg', 'assets/mascot-face-calm.svg', 'assets/mascot-face-sad.svg', 'assets/mascot-face-surprise.svg', 'assets/mascot-face-wink.svg', '.nojekyll'
 ];
 
 for (const file of required) {
@@ -56,11 +56,18 @@ assert.match(app, /function normalizeState\(/, 'State normalization is missing')
 assert.match(app, /function trapModalFocus\(/, 'Modal focus management is missing');
 assert.match(app, /window\.addEventListener\('popstate'/, 'Browser history synchronization is missing');
 assert.doesNotMatch(app, /(^|[^$])\$\([^)]*\)\.(?:forEach|map|filter|reduce|some|every)\(/, 'A single-element querySelector must not be used as a collection');
-assert.match(serviceWorker, /hamterm-static-v11/, 'Service worker cache version was not bumped');
-
-assert.match(html, /app\.js\?v=11/, 'App script must use the current cache-busting version');
-assert.match(html, /cloud-client\.js\?v=11/, 'Cloud client must use the current cache-busting version');
-assert.match(html, /companion\.js\?v=11/, 'Companion script must use the current cache-busting version');
+const cacheVersion = serviceWorker.match(/hamterm-static-v(\d+)/)?.[1];
+assert.ok(cacheVersion, 'Service worker cache version is missing');
+const appVersion = html.match(/app\.js\?v=(\d+)/)?.[1];
+const cloudVersion = html.match(/cloud-client\.js\?v=(\d+)/)?.[1];
+const companionVersion = html.match(/companion\.js\?v=(\d+)/)?.[1];
+assert.ok(appVersion && cloudVersion && companionVersion, 'Script cache-busting versions are missing');
+assert.equal(appVersion, cloudVersion, 'App and cloud client cache versions must match');
+assert.equal(appVersion, companionVersion, 'App and companion cache versions must match');
+assert.ok(Number(cacheVersion) >= Number(appVersion), 'Service worker cache version must not be older than app assets');
+for (const file of required.filter(path => path.includes('mascot-face-'))) {
+  assert.ok(serviceWorker.includes('./' + file), `Service worker does not precache: ${file}`);
+}
 assert.match(html, /controllerchange[\s\S]*?location\.reload\(\)/, 'A newly activated service worker must refresh the running page');
 assert.match(serviceWorker, /request\.destination === 'script'[\s\S]*?fetch\(request, \{ cache: 'no-store' \}\)/, 'JavaScript assets must bypass stale browser cache entries');
 

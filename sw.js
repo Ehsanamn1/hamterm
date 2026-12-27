@@ -1,11 +1,13 @@
-const CACHE_NAME = 'hamterm-static-v11';
+const CACHE_NAME = 'hamterm-static-v12';
 const CACHE_PREFIX = 'hamterm-static-';
 const CORE_ASSETS = [
   './','./index.html','./styles.css','./tokens.css','./companion.css',
-  './app.js?v=11','./cloud-client.js?v=11','./companion.js?v=11','./manifest.webmanifest',
+  './app.js?v=12','./cloud-client.js?v=12','./companion.js?v=12','./manifest.webmanifest',
   './assets/icon.svg','./assets/hamterm-mascot.svg','./assets/mascot-idle.svg','./assets/mascot-thinking.svg',
   './assets/mascot-wink.svg','./assets/mascot-calm.svg','./assets/mascot-surprise.svg',
-  './assets/mascot-sad.svg'
+  './assets/mascot-sad.svg',
+  './assets/mascot-face-idle.svg','./assets/mascot-face-thinking.svg','./assets/mascot-face-calm.svg',
+  './assets/mascot-face-sad.svg','./assets/mascot-face-surprise.svg','./assets/mascot-face-wink.svg'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));
