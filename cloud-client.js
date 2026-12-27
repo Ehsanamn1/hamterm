@@ -5,7 +5,7 @@
   const STORAGE_KEY = 'hamterm-mvp-v1';
   const client = window.supabase?.createClient
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
       })
     : null;
   let session = null;
@@ -70,34 +70,7 @@
     }
     return errorText(error);
   }
-  const errorText = error => {
-    const code = error?.code || error?.name || '';
-    if (code === 'Invalid login credentials') return 'ایمیل یا رمز عبور درست نیست.';
-    if (/Email not confirmed/i.test(error?.message || '')) return 'ابتدا ایمیلت را از لینک ارسال‌شده تأیید کن.';
-    return error?.message || 'عملیات انجام نشد؛ دوباره تلاش کن.';
-  };
-  function renderAuth() {
-    const form = $('#cloud-auth-form');
-    const userState = $('#cloud-user-state');
-    const nameWrap = $('#cloud-name-wrap');
-    const submit = $('#cloud-auth-submit');
-    const toggle = $('#cloud-auth-toggle');
-    const password = $('#cloud-password');
-    if (!form) return;
-    if (session?.user) {
-      form.hidden = true;
-      userState.hidden = false;
-      $('#cloud-user-email').textContent = session.user.email || 'حساب متصل';
-      if (submit) submit.disabled = true;
-    } else {
-      form.hidden = false;
-      userState.hidden = true;
-      if (nameWrap) nameWrap.hidden = authMode !== 'signup';
-      if (submit) { submit.disabled = !client; submit.textContent = authMode === 'signup' ? 'ساخت حساب و ورود' : 'ورود به هم‌ترم'; }
-      if (toggle) toggle.textContent = authMode === 'signup' ? 'قبلاً حساب دارم؛ ورود' : 'ساخت حساب جدید';
-      if (password) password.autocomplete = authMode === 'signup' ? 'new-password' : 'current-password';
-    }
-  }
+  const errorText = error => error?.message || 'عملیات انجام نشد؛ دوباره تلاش کن.';
   function normalizeCloudRows(local, rows) {
     const profile = rows.profile || {};
     const courses = (rows.courses || []).map(c => ({
@@ -359,7 +332,6 @@
         return false;
       } finally {
         syncing = false;
-        renderAuth();
       }
     })();
 
@@ -545,7 +517,6 @@
   async function handleSession(nextSession) {
     const nextUserId = nextSession?.user?.id || null;
     session = nextSession;
-    renderAuth();
     if (nextUserId) {
       if (bootstrappedUserId !== nextUserId || !cloudReady) {
         bootstrappedUserId = nextUserId;
