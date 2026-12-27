@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "HamTerm Browser Companion",
+  "version": "0.1.0",
+  "description": "Read the active page and prepare user-approved form drafts for HamTerm.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "externally_connectable": {
+    "matches": [
+      "https://ehsanamn1.github.io/*"
+    ]
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "HamTerm Browser Companion",
+    "default_popup": "popup.html"
+  }
+}
