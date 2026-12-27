@@ -43,6 +43,14 @@ assert.equal(resolveAgentToolIntent("x".repeat(6001)), null);
 assert.equal(resolveAgentToolIntent("فردا ساعت ۹ مطالعه مدیریت مالی رو در تقویم ثبت کن", now)?.name, "calendar.create");
 assert.equal(resolveAgentToolIntent("برای فردا ساعت ۲۵ یادآوری ثبت کن", now), null);
 assert.equal(resolveAgentToolIntent("تقویم این هفته‌ام رو نشون بده")?.name, "calendar.list");
+const tehranIntent = resolveAgentToolIntent(
+  "فردا ساعت ۹ مطالعه مدیریت مالی رو در تقویم ثبت کن",
+  new Date("2026-12-27T12:00:00.000Z"),
+  "Asia/Tehran"
+);
+assert.equal(tehranIntent?.name, "calendar.create");
+assert.equal(tehranIntent?.args.startAt, "2026-12-28T05:30:00.000Z");
+assert.equal(tehranIntent?.args.title, "مطالعه مدیریت مالی");
 assert.equal(resolveAgentToolIntent("تکلیف آمار رو انجام‌شده علامت بزن")?.name, "tasks.complete");
 assert.equal(resolveAgentToolIntent("برای ارسال این ایمیل به استاد درخواست تأیید بساز")?.name, "approvals.create");
 assert.equal(resolveAgentToolIntent("چه چیزهایی در انتظار تأیید هستند؟")?.name, "approvals.list");
