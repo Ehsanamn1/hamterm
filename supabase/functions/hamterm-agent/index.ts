@@ -111,6 +111,13 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     plan: [{ type: "understand", intent: toolIntent?.name ?? "conversation" }],
   }).select("id").single();
   if (startedRun.error || !startedRun.data?.id) {
+    if (runId) {
+      const existingRun = await ctx.supabase.from("agent_runs").select("status")
+        .eq("id", runId).eq("user_id", userId).maybeSingle();
+      if (existingRun.data?.status === "cancelled") {
+        return json({ error: "run_cancelled", runId, status: "cancelled" }, 409);
+      }
+    }
     return json({ error: "agent_run_start_failed" }, 500);
   }
   const agentRunId = startedRun.data.id;
