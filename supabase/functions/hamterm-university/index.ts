@@ -62,7 +62,6 @@ const syncMoodleData = async (admin: ReturnType<typeof makeAdminClient>, userId:
     user_id: userId,
     name: cleanText(c.fullname, 100) || "درس بدون عنوان",
     code: cleanText(c.shortname || c.id, 30),
-    teacher: "",
     note: cleanText(c.summary, 500),
     external_provider: "moodle",
     external_id: String(c.id),
@@ -75,7 +74,7 @@ const syncMoodleData = async (admin: ReturnType<typeof makeAdminClient>, userId:
   const { data: storedCourses, error: storedCoursesError } = await admin.from("courses")
     .select("id,external_id").eq("user_id", userId).eq("external_provider", "moodle");
   if (storedCoursesError) throw new Error("course_mapping_failed");
-  const courseMap = new Map((storedCourses || []).map((c: any) => [String(c.external_id), c.id]));
+  const courseMap = new Map<string, string>((storedCourses || []).map((c: any) => [String(c.external_id), String(c.id)] as [string, string]));
 
   let assignments: any[] = [];
   let assignmentWarning = false;
@@ -98,8 +97,6 @@ const syncMoodleData = async (admin: ReturnType<typeof makeAdminClient>, userId:
     title: cleanText(a.name, 160) || "تکلیف بدون عنوان",
     note: cleanText(a.intro, 2000),
     due_date: Number(a.duedate) > 0 ? new Date(Number(a.duedate) * 1000).toISOString().slice(0, 10) : null,
-    priority: "medium",
-    status: "open",
     source: "university",
     external_provider: "moodle",
     external_id: "assignment:" + String(a.moodleCourseId) + ":" + String(a.id),
@@ -118,8 +115,6 @@ const syncMoodleData = async (admin: ReturnType<typeof makeAdminClient>, userId:
     event_type: "deadline",
     start_at: new Date(Number(a.duedate) * 1000).toISOString(),
     end_at: null,
-    reminder_at: null,
-    status: "scheduled",
     source: "university",
     external_provider: "moodle",
     external_id: "assignment:" + String(a.moodleCourseId) + ":" + String(a.id),
@@ -149,8 +144,6 @@ const syncMoodleData = async (admin: ReturnType<typeof makeAdminClient>, userId:
         event_type: type,
         start_at: new Date(start * 1000).toISOString(),
         end_at: duration ? new Date((start + duration) * 1000).toISOString() : null,
-        reminder_at: null,
-        status: "scheduled",
         source: "university",
         external_provider: "moodle",
         external_id: "event:" + String(e.id),
