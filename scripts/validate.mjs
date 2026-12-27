@@ -67,6 +67,7 @@ assert.ok(cacheVersion, 'Service worker cache version is missing');
 const appVersion = html.match(/app\.js\?v=(\d+)/)?.[1];
 const cloudVersion = html.match(/cloud-client\.js\?v=(\d+)/)?.[1];
 const companionVersion = html.match(/companion\.js\?v=(\d+)/)?.[1];
+const workspaceVersion = html.match(/workspace\.js\?v=(\d+)/)?.[1];
 assert.ok(appVersion && cloudVersion && companionVersion && workspaceVersion, 'Script cache-busting versions are missing');
 assert.equal(appVersion, cloudVersion, 'App and cloud client cache versions must match');
 assert.equal(appVersion, companionVersion, 'App and companion cache versions must match');
