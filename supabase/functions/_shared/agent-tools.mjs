@@ -14,7 +14,7 @@ function normalizeText(value) {
   return String(value || "")
     .replace(/[\u064A]/g, "ی")
     .replace(/[\u0643]/g, "ک")
-    .replace(/[\u200c\s]+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
