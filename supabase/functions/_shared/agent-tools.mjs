@@ -152,6 +152,7 @@ function parseTaskCompletionIntent(message) {
 function parseApprovalCreateIntent(message) {
   if (!/(?:درخواست تأیید|درخواست تایید|برای تأیید|برای تایید|تأیید نهایی|تایید نهایی)/.test(message)) return null;
   if (/(?:چطور|چگونه|چجوری|آیا|چرا|توضیح بده)/.test(message)) return null;
+  if (!/(?:بساز|ایجاد کن|ثبت کن|درخواست بده)\s*[.!؟?]*$/.test(message)) return null;
   const detail = message.trim().slice(0, 1600);
   const title = (detail.split(/[.!؟?\n]/)[0] || "درخواست تأیید").slice(0, 160);
   return { title, detail };
