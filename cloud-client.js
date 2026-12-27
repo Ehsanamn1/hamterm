@@ -1133,7 +1133,13 @@
     },{onConflict:'id'}).select('id,subject,started_at,ended_at,duration_seconds,source').single();
     if(error)throw error;return data;
   }
-  async function subscribeRoomPresence(roomId,onChange) {
+  async function updateRoomPresence(roomId,presenceState='idle') {
+    const uid=requireSocialUser();
+    if(!['idle','studying','break'].includes(presenceState))throw new Error('وضعیت حضور معتبر نیست.');
+    const {error}=await client.from('room_members').update({presence_state:presenceState,last_seen_at:new Date().toISOString()}).eq('room_id',roomId).eq('user_id',uid);
+    if(error)throw error;return true;
+  }
+  async function subscribeRoomPresence(roomId,onChange,onMessage) {
     const uid=requireSocialUser();
     const profile=await getMySocialProfile();
     const prefs=await getSocialPreferences();
@@ -1143,6 +1149,7 @@
     channel.on('presence',{event:'sync'},()=>onChange?.(channel.presenceState()));
     channel.on('presence',{event:'join'},()=>onChange?.(channel.presenceState()));
     channel.on('presence',{event:'leave'},()=>onChange?.(channel.presenceState()));
+    channel.on('postgres_changes',{event:'INSERT',schema:'public',table:'room_messages',filter:'room_id=eq.'+roomId},payload=>onMessage?.(payload.new));
     await new Promise((resolve,reject)=>{
       channel.subscribe(async status=>{
         if(status==='SUBSCRIBED'){
@@ -1195,6 +1202,7 @@
     listStudySessions,
     saveStudySession,
     subscribeRoomPresence,
+    updateRoomPresence,
     refreshMemories,
     listMemories,
     saveMemory,
