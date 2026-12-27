@@ -84,7 +84,7 @@ function renderFocus(){
  if($('#focus-subject')&&document.activeElement!==$('#focus-subject'))$('#focus-subject').value=t.subject||'';
  $$('[data-focus-duration]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.focusDuration)===t.duration));
 }
-function complete(){const t=state.timer;state.sessions.push({id:crypto.randomUUID?.()||String(Date.now()),day:day(),seconds:t.duration,subject:t.subject||'مطالعهٔ آزاد',finishedAt:new Date().toISOString()});state.sessions=state.sessions.slice(-500);t.running=false;t.remaining=t.duration;t.endAt=0;save();renderFocus();toast('آفرین! یک جلسهٔ تمرکز کامل شد.');document.dispatchEvent(new CustomEvent('hamterm:mascot-state',{detail:{state:'success'}}));}
+function complete(){const t=state.timer,finishedAt=new Date().toISOString(),item={id:crypto.randomUUID?.()||String(Date.now()),day:day(),seconds:t.duration,subject:t.subject||'مطالعهٔ آزاد',finishedAt,startedAt:new Date(Date.now()-t.duration*1000).toISOString()};state.sessions.push(item);state.sessions=state.sessions.slice(-500);t.running=false;t.remaining=t.duration;t.endAt=0;save();renderFocus();window.HamTermCloud?.saveStudySession?.(item).catch(e=>toast('جلسه روی دستگاه ذخیره شد؛ همگام‌سازی ابری ناموفق بود.','warning'));toast('آفرین! یک جلسهٔ تمرکز کامل شد.');document.dispatchEvent(new CustomEvent('hamterm:mascot-state',{detail:{state:'success'}}));}
 function tick(){if(!state.timer.running)return;const rem=Math.max(0,Math.ceil((state.timer.endAt-Date.now())/1000));if(!rem){complete();return;}if($('#focus-time'))$('#focus-time').textContent=fmt(rem);$('#focus-ring')?.style.setProperty('--focus-progress',Math.min(100,(state.timer.duration-rem)/state.timer.duration*100)+'%');}
 function renderGoals(){const list=$('#goal-list');if(!list)return;$('#goal-count').textContent=fa(state.goals.length)+' هدف';list.innerHTML=state.goals.map(g=>{const p=Math.min(100,Math.round((g.progress||0)/Math.max(1,g.target||1)*100));return '<article class="goal-item"><div class="goal-item-top"><strong>'+esc(g.title)+'</strong><span>'+fa(g.progress||0)+' از '+fa(g.target||1)+'</span></div><div class="goal-progress"><i style="width:'+p+'%"></i></div><div class="goal-item-actions"><small>'+fa(p)+'٪ پیشرفت</small><button type="button" data-goal-step="'+esc(g.id)+'">+ یک گام</button><button type="button" class="goal-delete" data-goal-delete="'+esc(g.id)+'">حذف</button></div></article>';}).join('')||'<div class="pv-empty">هنوز هدفی ثبت نکردی. اولین هدف ترمت رو همین‌جا بساز.</div>';}
 function parseDate(v){const m=String(v||'').trim().match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/);if(!m)return null;const [,y,mo,d,h='09',mi='00',s='00',z]=m;const dt=z?new Date(Date.UTC(+y,+mo-1,+d,+h,+mi,+s)):new Date(+y,+mo-1,+d,+h,+mi,+s);return Number.isNaN(dt.getTime())?null:dt;}
@@ -112,8 +112,8 @@ function bind(){
  $('#focus-reset')?.addEventListener('click',()=>{Object.assign(state.timer,{running:false,remaining:state.timer.duration,endAt:0});save();renderFocus();});
  $('#focus-subject')?.addEventListener('input',e=>{state.timer.subject=e.target.value.slice(0,80);save();});
  $$('[data-focus-duration]').forEach(b=>b.addEventListener('click',()=>{if(state.timer.running){toast('برای تغییر مدت، اول جلسه را متوقف کن.','warning');return;}state.timer.duration=Number(b.dataset.focusDuration);state.timer.remaining=state.timer.duration;state.timer.endAt=0;save();renderFocus();}));
- $('#goal-form')?.addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget,title=f.elements.title.value.trim(),target=Math.max(1,Math.min(100,Number(f.elements.target.value)||1));if(!title)return;state.goals.push({id:crypto.randomUUID?.()||String(Date.now()),title,target,progress:0});save();f.reset();f.elements.target.value='10';renderGoals();toast('هدف جدید اضافه شد.');});
- $('#goal-list')?.addEventListener('click',e=>{const s=e.target.closest('[data-goal-step]');if(s){const g=state.goals.find(x=>x.id===s.dataset.goalStep);if(g){g.progress=Math.min(g.target,g.progress+1);save();renderGoals();}return;}const d=e.target.closest('[data-goal-delete]');if(d&&confirm('این هدف حذف شود؟')){state.goals=state.goals.filter(x=>x.id!==d.dataset.goalDelete);save();renderGoals();toast('هدف حذف شد.');}});
+ $('#goal-form')?.addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget,title=f.elements.title.value.trim(),target=Math.max(1,Math.min(100,Number(f.elements.target.value)||1));if(!title)return;const goal={id:crypto.randomUUID?.()||String(Date.now()),title,target,progress:0};state.goals.push(goal);save();f.reset();f.elements.target.value='10';renderGoals();window.HamTermCloud?.saveStudyGoal?.(goal).catch(e=>toast('هدف روی دستگاه ذخیره شد؛ همگام‌سازی ابری ناموفق بود.','warning'));toast('هدف جدید اضافه شد.');});
+ $('#goal-list')?.addEventListener('click',e=>{const s=e.target.closest('[data-goal-step]');if(s){const g=state.goals.find(x=>x.id===s.dataset.goalStep);if(g){g.progress=Math.min(g.target,g.progress+1);save();renderGoals();window.HamTermCloud?.saveStudyGoal?.(g).catch(e=>toast('پیشرفت روی دستگاه ثبت شد؛ همگام‌سازی ابری ناموفق بود.','warning'));}return;}const d=e.target.closest('[data-goal-delete]');if(d&&confirm('این هدف حذف شود؟')){state.goals=state.goals.filter(x=>x.id!==d.dataset.goalDelete);save();renderGoals();window.HamTermCloud?.deleteStudyGoal?.(d.dataset.goalDelete).catch(e=>toast('هدف محلی حذف شد؛ حذف ابری ناموفق بود.','warning'));toast('هدف حذف شد.');}});
 }
 
 let roomRefreshInFlight=false, activeRoomId=null, activeRoomSubscription=null, roomRowsCache=[], friendRowsCache=[];
@@ -129,9 +129,8 @@ function matchStudentScore(me,other){
 }
 function renderDirectory(rows,me){
  const box=$('#student-directory');if(!box)return;
- if(!me?.discoverable){box.innerHTML='<div class="pv-empty">برای حضور در جست‌وجوی دانشجوها، کشف‌پذیری پروفایل را از بخش بالا روشن کن.</div>';return;}
  if(!rows.length){box.innerHTML='<div class="pv-empty">دانشجوی قابل‌کشفی با این جست‌وجو پیدا نشد؛ بعداً دوباره سر بزن.</div>';return;}
- box.innerHTML=rows.map(p=>{const m=matchStudentScore(me,p);return '<article class="social-person-card"><div class="social-person-avatar">'+esc((p.display_name||'د').slice(0,1))+'</div><div class="social-person-copy"><strong>'+esc(p.display_name||'دانشجو')+'</strong><small>'+esc([p.major,p.study_level].filter(Boolean).join(' · ')||p.university||'دانشجو')+'</small><p>'+esc(p.bio||'')+'</p><div class="social-tags">'+(m.labels.length?m.labels.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>دانشجوی قابل‌کشف</span>')+'</div></div><div class="social-person-actions"><small>'+fa(m.score)+'٪ هم‌مسیر</small><button type="button" class="outline-btn" data-friend-request="'+esc(p.id)+'">درخواست دوستی</button><button type="button" class="text-btn" data-block-student="'+esc(p.id)+'">مسدودسازی</button></div></article>';}).join('');
+ box.innerHTML=(!me?.discoverable?'<div class="pv-empty">پروفایل خودت هنوز خصوصی است؛ می‌توانی دیگران را ببینی، اما برای دیده‌شدن باید کشف‌پذیری را روشن کنی.</div>':'')+rows.map(p=>{const m=matchStudentScore(me||{},p);return '<article class="social-person-card"><div class="social-person-avatar">'+esc((p.display_name||'د').slice(0,1))+'</div><div class="social-person-copy"><strong>'+esc(p.display_name||'دانشجو')+'</strong><small>'+esc([p.major,p.study_level].filter(Boolean).join(' · ')||p.university||'دانشجو')+'</small><p>'+esc(p.bio||'')+'</p><div class="social-tags">'+(m.labels.length?m.labels.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>دانشجوی قابل‌کشف</span>')+'</div></div><div class="social-person-actions"><small>'+fa(m.score)+'٪ هم‌مسیر</small><button type="button" class="outline-btn" data-friend-request="'+esc(p.id)+'">درخواست دوستی</button><button type="button" class="text-btn" data-block-student="'+esc(p.id)+'">مسدودسازی</button><button type="button" class="text-btn" data-report-student="'+esc(p.id)+'">گزارش</button></div></article>';}).join('');
 }
 function renderSocialRequests(rows){
  const box=$('#social-requests');if(!box)return;
@@ -242,7 +241,6 @@ function bindRoom(){
   try{const room=await window.HamTermCloud.createStudyRoom({title:f.elements.title.value,subject:f.elements.subject.value,description:f.elements.description.value,vibe:f.elements.vibe.value,visibility:f.elements.visibility.value,max_members:f.elements.max_members.value});socialStatus('اتاق مطالعه ساخته شد.');await renderRoom();await openStudyRoom(room.id);f.reset();}
   catch(err){socialStatus('ساخت اتاق ناموفق بود: '+(err.message||''),'error');}finally{btn.disabled=false;}
  });
- $('#room-list')?.addEventListener('click',()=>{});
  $('#social-rooms')?.addEventListener('click',async e=>{
   const b=e.target.closest('[data-room-action]');if(!b)return;b.disabled=true;
   try{if(b.dataset.roomAction==='join'){await window.HamTermCloud.joinStudyRoom(b.dataset.roomId);socialStatus('به اتاق پیوستی.');await renderRoom();}await openStudyRoom(b.dataset.roomId);}
@@ -267,6 +265,7 @@ function bindRoom(){
   catch(err){socialStatus('عملیات انجام نشد: '+(err.message||''),'error');}
  });
  $('#student-directory')?.addEventListener('click',async e=>{
+ const report=e.target.closest('[data-report-student]');if(report){const id=report.dataset.reportStudent;const details=prompt('توضیح کوتاه دربارهٔ گزارش (اختیاری):')||'';try{await window.HamTermCloud.reportStudent(id,'other',details);socialStatus('گزارش ثبت شد و برای بررسی نگه‌داری می‌شود.');}catch(err){socialStatus('ثبت گزارش ناموفق بود: '+(err.message||''),'error');}return;}
   const add=e.target.closest('[data-friend-request]'),block=e.target.closest('[data-block-student]');if(!add&&!block)return;
   const id=(add||block).dataset[add?'friendRequest':'blockStudent'];(add||block).disabled=true;
   try{if(add){await window.HamTermCloud.sendFriendRequest(id);socialStatus('درخواست دوستی ارسال شد.');}else{if(!confirm('این دانشجو مسدود شود؟'))return;await window.HamTermCloud.blockStudent(id);socialStatus('کاربر مسدود شد.');}await renderRoom();}
@@ -300,7 +299,26 @@ function bindRoom(){
  });
 }
 
-function init(){addViews();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();bindRoom();renderFocus();renderGoals();document.addEventListener('hamterm:cloud-ready',()=>renderRoom());if(window.HamTermCloud?.isAuthenticated?.())setTimeout(renderRoom,1200);if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
+
+async function syncStudyData(){
+ const cloud=window.HamTermCloud;if(!cloud?.isAuthenticated?.())return;
+ try{
+  const [remoteGoals,remoteSessions]=await Promise.all([cloud.listStudyGoals(),cloud.listStudySessions()]);
+  const remoteGoalIds=new Set(remoteGoals.map(x=>x.id));
+  for(const g of state.goals){if(!remoteGoalIds.has(g.id)&&/^[0-9a-f-]{36}$/i.test(g.id)){try{await cloud.saveStudyGoal(g);}catch(e){console.warn('Goal cloud sync skipped:',e.message);}}}
+  const goalMap=new Map(remoteGoals.map(x=>[x.id,{id:x.id,title:x.title,target:x.target_count,progress:x.progress_count,term_label:x.term_label||''}]));
+  state.goals.forEach(g=>{if(!goalMap.has(g.id))goalMap.set(g.id,g);});
+  state.goals=[...goalMap.values()].slice(0,100);
+  const remoteSessionIds=new Set(remoteSessions.map(x=>x.id));
+  for(const s of state.sessions){if(!remoteSessionIds.has(s.id)&&/^[0-9a-f-]{36}$/i.test(s.id)){try{await cloud.saveStudySession(s);}catch(e){console.warn('Focus session cloud sync skipped:',e.message);}}}
+  const sessionMap=new Map(remoteSessions.map(x=>[x.id,{id:x.id,day:new Date(x.started_at).toLocaleDateString('en-CA'),seconds:x.duration_seconds,subject:x.subject,startedAt:x.started_at,finishedAt:x.ended_at}]));
+  state.sessions.forEach(s=>{if(!sessionMap.has(s.id))sessionMap.set(s.id,s);});
+  state.sessions=[...sessionMap.values()].sort((a,b)=>Date.parse(a.finishedAt)-Date.parse(b.finishedAt)).slice(-500);
+  save();renderGoals();renderFocus();
+ }catch(e){console.warn('HamTerm study data sync failed:',e.message);}
+}
+
+function init(){addViews();setNav();window.HamTermApp?.switchView?.(document.body.dataset.activeView||'assistant',false);addIcs();bind();bindRoom();renderFocus();renderGoals();document.addEventListener('hamterm:cloud-ready',()=>{renderRoom();syncStudyData();});if(window.HamTermCloud?.isAuthenticated?.())setTimeout(()=>{renderRoom();syncStudyData();},1200);if(state.timer.running){if(state.timer.endAt<=Date.now())complete();else startTick();}document.addEventListener('visibilitychange',tick);window.addEventListener('focus',tick);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 window.HamTermProductV2={getState:()=>state,renderFocus,renderGoals};
 })();
