@@ -467,9 +467,9 @@
       stage = 'نمایش پاسخ';
       currentApp.addChat('agent', data.reply.trim(), data.tool || null);
       setOrb('success');
-      status(data.tool?.status === 'completed' ? 'پاسخ دریافت شد؛ عملیات مربوط هم با موفقیت اجرا شد.' : data.memorySaved ? 'پاسخ دریافت شد؛ حافظه‌ی جدید هم ذخیره شد.' : 'پاسخ مدل دریافت و در تاریخچه ذخیره شد.', 'success');
+      status(data.tool?.status === 'failed' ? 'پاسخ دریافت شد، اما اجرای عملیات در سامانه ناموفق بود.' : data.tool?.status === 'completed' ? 'پاسخ دریافت شد؛ عملیات مربوط هم با موفقیت اجرا شد.' : data.memorySaved ? 'پاسخ دریافت شد؛ حافظه‌ی جدید هم ذخیره شد.' : 'پاسخ مدل دریافت و در تاریخچه ذخیره شد.', data.tool?.status === 'failed' ? 'warning' : 'success');
       await refreshMemories();
-      if (data.taskCreated || data.instructionSaved) await refreshCloud();
+      if (data.createdTask || data.taskCreated || data.instructionSaved) await refreshCloud();
       if (data.taskCreated) status('کار جدید به فهرست تمرین‌ها اضافه شد.', 'success');
       else if (data.instructionSaved) status('دستور دائمی ذخیره شد و فقط با درخواست تو اجرا می‌شود.', 'success');
       return true;
