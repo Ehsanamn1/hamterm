@@ -24,6 +24,7 @@ jobs:
           node --check app.js
           node --check cloud-client.js
           node --check companion.js
+          node --check workspace.js
           node --check sw.js
       - name: Test agent intent parser
         run: node scripts/test-agent-intent.mjs
@@ -40,7 +41,7 @@ jobs:
       - name: Assemble browser preview
         run: |
           mkdir -p preview/assets
-          cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js manifest.webmanifest sw.js preview/
+          cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js workspace.js workspace.css manifest.webmanifest sw.js preview/
           cp assets/icon.svg assets/mascot-*.svg preview/assets/
           cp .nojekyll preview/
       - name: Upload browser preview artifact
