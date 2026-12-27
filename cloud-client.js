@@ -465,9 +465,9 @@
       }
 
       stage = 'نمایش پاسخ';
-      currentApp.addChat('agent', data.reply.trim());
+      currentApp.addChat('agent', data.reply.trim(), data.tool || null);
       setOrb('success');
-      status(data.memorySaved ? 'پاسخ دریافت شد؛ حافظه‌ی جدید هم ذخیره شد.' : 'پاسخ مدل دریافت و در تاریخچه ذخیره شد.', 'success');
+      status(data.tool?.status === 'completed' ? 'پاسخ دریافت شد؛ عملیات مربوط هم با موفقیت اجرا شد.' : data.memorySaved ? 'پاسخ دریافت شد؛ حافظه‌ی جدید هم ذخیره شد.' : 'پاسخ مدل دریافت و در تاریخچه ذخیره شد.', 'success');
       await refreshMemories();
       if (data.taskCreated || data.instructionSaved) await refreshCloud();
       if (data.taskCreated) status('کار جدید به فهرست تمرین‌ها اضافه شد.', 'success');
