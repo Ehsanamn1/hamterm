@@ -143,7 +143,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   let finalReply = reply.trim();
 
   if (toolIntent?.name === "tasks.create") {
-    const { title, dueDate, priority } = toolIntent.args;
+    const { title, dueDate, priority } = toolIntent.args as { title: string; dueDate: string | null; priority: string };
     const normalizedMessage = message.toLocaleLowerCase().replace(/[ي]/g, "ی").replace(/[ك]/g, "ک");
     const matchedCourse = (courses.data ?? []).find((course: {id:string;name:string}) =>
       course.name && normalizedMessage.includes(course.name.toLocaleLowerCase().replace(/[ي]/g, "ی").replace(/[ك]/g, "ک")));
@@ -176,7 +176,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
       }
     }
   } else if (toolIntent?.name === "instructions.create") {
-    const { title, body, triggerText, executionPolicy } = toolIntent.args;
+    const { title, body, triggerText, executionPolicy } = toolIntent.args as { title: string; body: string; triggerText: string; executionPolicy: string };
     const existingInstruction = await ctx.supabase.from("standing_instructions").select("id")
       .eq("user_id", userId).eq("title", title).eq("body", body).eq("enabled", true).limit(1);
     if (existingInstruction.error) {
@@ -200,7 +200,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
       }
     }
   } else if (toolIntent?.name === "memories.save") {
-    const { content: memoryContent, memoryType } = toolIntent.args;
+    const { content: memoryContent, memoryType } = toolIntent.args as { content: string; memoryType: string };
     const existing = await ctx.supabase.from("memories").select("id")
       .eq("user_id", userId).eq("content", memoryContent).limit(1);
     if (existing.error) {
