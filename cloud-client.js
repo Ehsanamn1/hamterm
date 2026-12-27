@@ -1169,9 +1169,58 @@
     return {channel,unsubscribe:()=>client.removeChannel(channel)};
   }
 
+  async function scheduleAgentJob(input={}) {
+    const uid=requireSocialUser();
+    const scheduled=new Date(input.scheduled_for||input.scheduledFor||'');
+    if(Number.isNaN(scheduled.getTime()))throw new Error('زمان یادآوری معتبر نیست.');
+    if(scheduled.getTime()<Date.now()-60000)throw new Error('زمان یادآوری باید در آینده باشد.');
+    if(scheduled.getTime()>Date.now()+365*86400000)throw new Error('یادآوری را حداکثر تا یک سال آینده تنظیم کن.');
+    const title=String(input.title||'یادآوری هم‌ترم').trim().slice(0,120);
+    const body=String(input.body||'').trim().slice(0,500);
+    if(!title)throw new Error('عنوان یادآوری را وارد کن.');
+    const {data,error}=await client.from('agent_jobs').insert({
+      user_id:uid,job_type:'reminder',payload:{title,body},scheduled_for:scheduled.toISOString()
+    }).select('id,job_type,payload,scheduled_for,status,created_at').single();
+    if(error)throw error;return data;
+  }
+  async function listNotifications() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('notifications').select('id,kind,title,body,data,source_job_id,read_at,created_at')
+      .eq('user_id',uid).order('created_at',{ascending:false}).limit(100);
+    if(error)throw error;return data||[];
+  }
+  async function markNotificationRead(id) {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('notifications').update({read_at:new Date().toISOString()})
+      .eq('id',id).eq('user_id',uid).is('read_at',null).select('id,read_at').maybeSingle();
+    if(error)throw error;return data;
+  }
+  async function deleteNotification(id) {
+    const uid=requireSocialUser();const {error}=await client.from('notifications').delete().eq('id',id).eq('user_id',uid);
+    if(error)throw error;return true;
+  }
+  async function listAgentJobs() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('agent_jobs').select('id,job_type,payload,scheduled_for,status,created_at')
+      .eq('user_id',uid).in('status',['queued','running']).order('scheduled_for',{ascending:true}).limit(100);
+    if(error)throw error;return data||[];
+  }
+  async function cancelAgentJob(id) {
+    requireSocialUser();
+    const {data,error}=await client.rpc('cancel_agent_job',{p_job_id:id});
+    if(error)throw error;return data===true;
+  }
+
   window.HamTermCloud = {
     isAuthenticated: () => Boolean(session?.user),
+
     getUserId: socialUserId,
+    scheduleAgentJob,
+    listNotifications,
+    markNotificationRead,
+    deleteNotification,
+    listAgentJobs,
+    cancelAgentJob,
     getMySocialProfile,
     saveMySocialProfile,
     getSocialPreferences,
