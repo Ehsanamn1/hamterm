@@ -46,7 +46,7 @@
     if (!footer) return;
     const markup = [
       '<section class="view workspace-view" id="view-calendar">',
-      '<div class="page-heading"><div><div class="eyebrow">برنامه‌ریزی ترم</div><h1 tabindex="-1">تقویم و یادآورها</h1><p>رویدادها، کلاس‌ها و زمان‌های مطالعه در یک نمای واحد.</p></div><button class="primary-btn" id="ws-add-event">＋ رویداد جدید</button></div><p class="form-hint">یادآورها در این نسخه فقط هنگام باز بودن هم‌ترم و صفحهٔ تقویم بررسی می‌شوند؛ اعلان پس‌زمینه یا Push هنوز فعال نیست.</p>',
+      '<div class="page-heading"><div><div class="eyebrow">برنامه‌ریزی ترم</div><h1 tabindex="-1">تقویم و یادآورها</h1><p>رویدادها، کلاس‌ها و زمان‌های مطالعه در یک نمای واحد.</p></div><div class="page-heading-actions"><button class="subtle-btn" id="ws-enable-notifications">فعال‌سازی اعلان‌ها</button><button class="primary-btn" id="ws-add-event">＋ رویداد جدید</button></div></div><p class="form-hint">یادآورها در این نسخه فقط هنگام باز بودن هم‌ترم و صفحهٔ تقویم بررسی می‌شوند؛ اعلان پس‌زمینه یا Push هنوز فعال نیست.</p>',
       '<div class="workspace-grid">',
       '<section class="panel workspace-panel"><div class="panel-heading"><div><h3>افزودن رویداد</h3><p>زمان و نوع رویداد را مشخص کن.</p></div></div>',
       '<form id="ws-event-form" class="workspace-form">',
@@ -416,6 +416,12 @@
         }
         App()?.closeModal?.();await refreshCalendar();toast(fa(saved)+' جلسهٔ مطالعه ذخیره شد.',saved?'success':'error');
       });
+    });
+    $('#ws-enable-notifications')?.addEventListener('click',async()=>{
+      if(!('Notification' in window))return toast('این مرورگر از اعلان سیستم پشتیبانی نمی‌کند.','warning');
+      const permission=await Notification.requestPermission();
+      toast(permission==='granted'?'اعلان‌های تقویم فعال شد.':'اجازهٔ اعلان داده نشد.',permission==='granted'?'success':'warning');
+      if(permission==='granted')refreshCalendar();
     });
     $('#ws-refresh-calendar')?.addEventListener('click',refreshCalendar);
     $('#ws-refresh-runs')?.addEventListener('click',renderAgentCenter);
