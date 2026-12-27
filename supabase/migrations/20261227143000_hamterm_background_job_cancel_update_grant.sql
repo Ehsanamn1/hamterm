@@ -1,0 +1,1 @@
+grant update on public.agent_jobs to authenticated;
