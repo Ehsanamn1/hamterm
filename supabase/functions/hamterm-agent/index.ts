@@ -147,32 +147,57 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     const normalizedMessage = message.toLocaleLowerCase().replace(/[ي]/g, "ی").replace(/[ك]/g, "ک");
     const matchedCourse = (courses.data ?? []).find((course: {id:string;name:string}) =>
       course.name && normalizedMessage.includes(course.name.toLocaleLowerCase().replace(/[ي]/g, "ی").replace(/[ك]/g, "ک")));
-    const inserted = await ctx.supabase.from("tasks").insert({
-      user_id: userId, course_id: matchedCourse?.id ?? null, title,
-      note: "ثبت‌شده از طریق دستیار هم‌ترم", due_date: dueDate, priority, status: "open", source: "agent",
-    }).select("id,title,due_date,priority").single();
-    if (inserted.error) {
-      toolExecution = { name: toolIntent.name, status: "failed", result: { error: "task_create_failed" } };
-      finalReply += "\n\nثبت کار در سامانه با خطا روبه‌رو شد؛ بنابراین آن را به‌عنوان کار ثبت‌شده تأیید نمی‌کنم.";
+    const retryWindow = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    let duplicateQuery = ctx.supabase.from("tasks").select("id,title,due_date,priority")
+      .eq("user_id", userId).eq("title", title).eq("source", "agent").eq("status", "open")
+      .gte("created_at", retryWindow).order("created_at", { ascending: false }).limit(1);
+    duplicateQuery = dueDate ? duplicateQuery.eq("due_date", dueDate) : duplicateQuery.is("due_date", null);
+    const duplicate = await duplicateQuery.maybeSingle();
+    if (duplicate.error) {
+      toolExecution = { name: toolIntent.name, status: "failed", result: { error: "task_deduplication_check_failed" } };
+      finalReply += "\n\nبررسی ثبت تکراری کار با خطا روبه‌رو شد؛ بنابراین ثبت جدید را انجام ندادم.";
+    } else if (duplicate.data) {
+      createdTask = duplicate.data;
+      toolExecution = { name: toolIntent.name, status: "completed", result: { task: createdTask, alreadyExists: true } };
+      finalReply += "\n\nاین کار در چند دقیقهٔ اخیر ثبت شده بود؛ برای جلوگیری از نسخهٔ تکراری، همان مورد قبلی را نگه داشتم.";
     } else {
-      createdTask = inserted.data;
-      taskCreated = true;
-      toolExecution = { name: toolIntent.name, status: "completed", result: { task: createdTask } };
-      finalReply += "\n\nکار «" + createdTask.title + "» با موفقیت به فهرست کارها اضافه شد.";
+      const inserted = await ctx.supabase.from("tasks").insert({
+        user_id: userId, course_id: matchedCourse?.id ?? null, title,
+        note: "ثبت‌شده از طریق دستیار هم‌ترم", due_date: dueDate, priority, status: "open", source: "agent",
+      }).select("id,title,due_date,priority").single();
+      if (inserted.error) {
+        toolExecution = { name: toolIntent.name, status: "failed", result: { error: "task_create_failed" } };
+        finalReply += "\n\nثبت کار در سامانه با خطا روبه‌رو شد؛ بنابراین آن را به‌عنوان کار ثبت‌شده تأیید نمی‌کنم.";
+      } else {
+        createdTask = inserted.data;
+        taskCreated = true;
+        toolExecution = { name: toolIntent.name, status: "completed", result: { task: createdTask } };
+        finalReply += "\n\nکار «" + createdTask.title + "» با موفقیت به فهرست کارها اضافه شد.";
+      }
     }
   } else if (toolIntent?.name === "instructions.create") {
     const { title, body, triggerText, executionPolicy } = toolIntent.args;
-    const savedInstruction = await ctx.supabase.from("standing_instructions").insert({
-      user_id: userId, title, body,
-      trigger_text: triggerText, enabled: true, execution_policy: executionPolicy,
-    });
-    if (savedInstruction.error) {
-      toolExecution = { name: toolIntent.name, status: "failed", result: { error: "instruction_save_failed" } };
-      finalReply += "\n\nذخیرهٔ دستور دائمی انجام نشد؛ چیزی به‌عنوان دستور ثبت‌شده تأیید نمی‌شود.";
+    const existingInstruction = await ctx.supabase.from("standing_instructions").select("id")
+      .eq("user_id", userId).eq("title", title).eq("body", body).eq("enabled", true).limit(1);
+    if (existingInstruction.error) {
+      toolExecution = { name: toolIntent.name, status: "failed", result: { error: "instruction_lookup_failed" } };
+      finalReply += "\n\nبررسی دستورهای موجود ناموفق بود؛ نسخهٔ جدیدی ذخیره نکردم.";
+    } else if (existingInstruction.data?.length) {
+      toolExecution = { name: toolIntent.name, status: "completed", result: { title, enabled: true, executionPolicy, alreadyExists: true } };
+      finalReply += "\n\nاین دستور دائمی از قبل ذخیره شده بود؛ نسخهٔ تکراری نساختم.";
     } else {
-      instructionSaved = true;
-      toolExecution = { name: toolIntent.name, status: "completed", result: { title, enabled: true, executionPolicy } };
-      finalReply += "\n\nدستور دائمی ذخیره شد؛ سیاست اجرای آن «فقط با درخواست تو» باقی می‌ماند.";
+      const savedInstruction = await ctx.supabase.from("standing_instructions").insert({
+        user_id: userId, title, body,
+        trigger_text: triggerText, enabled: true, execution_policy: executionPolicy,
+      });
+      if (savedInstruction.error) {
+        toolExecution = { name: toolIntent.name, status: "failed", result: { error: "instruction_save_failed" } };
+        finalReply += "\n\nذخیرهٔ دستور دائمی انجام نشد؛ چیزی به‌عنوان دستور ثبت‌شده تأیید نمی‌شود.";
+      } else {
+        instructionSaved = true;
+        toolExecution = { name: toolIntent.name, status: "completed", result: { title, enabled: true, executionPolicy } };
+        finalReply += "\n\nدستور دائمی ذخیره شد؛ سیاست اجرای آن «فقط با درخواست تو» باقی می‌ماند.";
+      }
     }
   } else if (toolIntent?.name === "memories.save") {
     const { content: memoryContent, memoryType } = toolIntent.args;
