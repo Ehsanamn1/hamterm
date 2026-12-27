@@ -501,7 +501,7 @@ function bindUniversityConnector(){
   e.preventDefault();const btn=form.querySelector('button[type=submit]'),token=form.elements.token.value.trim();btn.disabled=true;btn.textContent='در حال بررسی توکن...';
   try{const result=await window.HamTermCloud.connectUniversity(token);form.elements.token.value='';toast('اتصال ایلرن برقرار شد؛ '+fa(result.courses||0)+' درس، '+fa(result.assignments||0)+' تکلیف و '+fa(result.calendarEvents||0)+' رویداد همگام شد.');await renderUniversityConnector();}
   catch(err){toast('اتصال ایلرن ناموفق بود: '+(err.message||''),'error');}
-  finally{btn.disabled=false;btn.textContent='اتصال و همگام‌سازی';}
+  finally{form.elements.token.value='';btn.disabled=false;btn.textContent='اتصال و همگام‌سازی';}
  });
  $('#moodle-sync')?.addEventListener('click',async e=>{
   const btn=e.currentTarget;btn.disabled=true;
