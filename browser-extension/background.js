@@ -19,8 +19,9 @@ async function hasSitePermission(url) {
 }
 function extractPageContext() {
   const clean = (s, n = 1200) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
+  const allowedInputTypes = ["text","email","tel","search","url","number","date","datetime-local","month","week","time"];
   const fields = [...document.querySelectorAll("input,textarea,select")]
-    .filter(el => !["password","file","hidden","submit","button","checkbox","radio"].includes((el.type || "").toLowerCase()))
+    .filter(el => el.tagName !== "INPUT" || allowedInputTypes.includes((el.type || "text").toLowerCase()))
     .slice(0, 40)
     .map(el => ({
       tag: el.tagName.toLowerCase(),
@@ -107,8 +108,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           const changed = [], skipped = [];
           for (const field of fields) {
             const target = all.find(el => {
-              const type = clean(el.type);
-              if (el.disabled || el.readOnly || ["password","file","hidden","submit","button","checkbox","radio"].includes(type)) return false;
+              const type = clean(el.type || "text");
+              const allowedInputTypes = ["text","email","tel","search","url","number","date","datetime-local","month","week","time"];
+              if (el.disabled || el.readOnly || !["INPUT","TEXTAREA","SELECT"].includes(el.tagName)) return false;
+              if (el.tagName === "INPUT" && !allowedInputTypes.includes(type)) return false;
               return [el.name,el.id,el.getAttribute("aria-label"),el.placeholder,el.labels?.[0]?.innerText].some(v => clean(v) === clean(field.key));
             });
             if (!target) { skipped.push(field.key); continue; }
