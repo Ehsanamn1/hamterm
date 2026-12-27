@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..'));
 const required = [
-  'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'phase1.js', 'phase1.css', 'workspace.js', 'workspace.css', 'supabase/functions/hamterm-agent/index.ts', 'manifest.webmanifest',
+  'index.html', 'app.js', 'cloud-client.js', 'styles.css', 'tokens.css', 'companion.css', 'companion.js', 'phase1.js', 'phase1.css', 'product-v2.js', 'product-v2.css', 'workspace.js', 'workspace.css', 'supabase/functions/hamterm-agent/index.ts', 'manifest.webmanifest',
   'sw.js', 'assets/icon.svg', 'assets/hamterm-mascot.svg', 'assets/mascot-idle.svg', 'assets/mascot-thinking.svg', 'assets/mascot-wink.svg', 'assets/mascot-calm.svg', 'assets/mascot-surprise.svg', 'assets/mascot-sad.svg', 'assets/mascot-face-idle.svg', 'assets/mascot-face-thinking.svg', 'assets/mascot-face-calm.svg', 'assets/mascot-face-sad.svg', 'assets/mascot-face-surprise.svg', 'assets/mascot-face-wink.svg', 'supabase/functions/_shared/agent-tools.mjs', '.nojekyll'
 ];
 
@@ -22,6 +22,8 @@ const cloud = readFileSync(join(root, 'cloud-client.js'), 'utf8');
 const companion = readFileSync(join(root, 'companion.js'), 'utf8');
 const phase1 = readFileSync(join(root, 'phase1.js'), 'utf8');
 const phase1Css = readFileSync(join(root, 'phase1.css'), 'utf8');
+const productV2 = readFileSync(join(root, 'product-v2.js'), 'utf8');
+const productV2Css = readFileSync(join(root, 'product-v2.css'), 'utf8');
 const companionCss = readFileSync(join(root, 'companion.css'), 'utf8');
 const workspace = readFileSync(join(root, 'workspace.js'), 'utf8');
 const workspaceCss = readFileSync(join(root, 'workspace.css'), 'utf8');
@@ -37,7 +39,7 @@ assert.match(cloud, /client\.auth\.signInAnonymously\(/, 'A first visit must cre
 assert.match(cloud, /client\.auth\.onAuthStateChange\(/, 'Auth state changes must be observed');
 assert.doesNotMatch(cloud, /signInWithPassword|signUp\s*\(|authMode|renderAuth|cloud-auth-form|auth-callback/i, 'Email/password auth UI and callback handlers must be absent');
 assert.match(html, /name="viewport"/, 'Missing responsive viewport');
-assert.equal((html.match(/class="mobile-nav-item/g) || []).length, 4, 'Mobile bottom navigation must have exactly four destinations');
+assert.equal((html.match(/class="mobile-nav-item/g) || []).length, 4, 'Legacy mobile navigation shell must remain parseable before Product V2 hydration');
 assert.match(app, /\$\$\('\.view'\)\.forEach/, 'View navigation must update every panel');
 assert.match(app, /\$\$\('\.nav-item, \.mobile-nav-item'\)\.forEach/, 'Desktop and mobile nav selection must stay in sync');
 assert.match(html, /id="main-content" tabindex="-1"/, 'Main content focus target is missing');
@@ -51,8 +53,15 @@ assert.match(html, /id="theme-toggle"/, 'Quick theme toggle is missing');
 assert.match(html, /id="memory-list"/, 'Persistent memory panel is missing');
 assert.match(html, /data-mascot/, 'The live companion character is missing');
 assert.match(companion, /hamterm:mascot-state/, 'Mascot state events are missing');
-assert.match(html, /phase1\.css\?v=19/, 'Phase 1 design layer is not loaded');
-assert.match(html, /phase1\.js\?v=19/, 'Phase 1 mascot runtime is not loaded');
+assert.match(html, /phase1\.css\?v=20/, 'Phase 1 design layer is not loaded');
+assert.match(html, /phase1\.js\?v=20/, 'Phase 1 mascot runtime is not loaded');
+assert.match(html, /product-v2\.js\?v=20/, 'Product V2 runtime is not loaded');
+assert.match(html, /product-v2\.css\?v=20/, 'Product V2 styles are not loaded');
+assert.match(productV2, /id="view-focus"[\s\S]*?id="focus-toggle"/, 'Functional focus timer UI is missing');
+assert.match(productV2, /id="goal-form"[\s\S]*?data-goal-step/, 'Goal tracking UI is missing');
+assert.match(productV2, /parseIcs[\s\S]*?saveCalendarEvent/, 'ICS calendar import must persist to the real calendar backend');
+assert.match(productV2, /\['room','اتاق'/, 'Study room navigation is missing');
+assert.match(productV2Css, /@media\(max-width:680px\)/, 'Product V2 mobile layout is missing');
 for (const state of ['idle','listening','thinking','working','success','error','sleeping','curious']) assert.ok(phase1Css.includes('data-state="'+state+'"'), `Missing mascot visual state: ${state}`);
 assert.match(phase1, /180000/, 'Mascot sleep timeout must be three minutes');
 assert.match(phase1, /hamterm:agent-run-started/, 'Mascot working state is not linked to agent runs');
@@ -62,6 +71,14 @@ assert.match(workspace, /saveCalendarEvent/, 'Calendar workspace write integrati
 assert.match(workspace, /listAgentRuns/, 'Agent run center integration is missing');
 assert.match(workspace, /pdfjsLib/, 'PDF extraction is missing');
 assert.match(workspace, /ws-conversation-search/, 'Conversation search is missing');
+assert.match(productV2, /hamterm-product-v2/, 'Product V2 local state namespace is missing');
+assert.match(productV2, /data-focus-duration="1500"/, '25-minute focus preset is missing');
+assert.match(productV2, /data-focus-duration="3000"/, '50-minute focus preset is missing');
+assert.match(productV2, /data-focus-duration="5400"/, '90-minute focus preset is missing');
+assert.match(productV2, /id="goal-form"/, 'Term goal form is missing');
+assert.match(productV2, /async function saveIcs[\s\S]*?cloud\.saveCalendarEvent/, 'ICS import must persist selected events to Supabase');
+assert.match(productV2, /اتاق‌های گروهی تا آماده‌شدن زیرساخت امن/, 'Room UI must disclose that shared presence is not yet live');
+assert.match(productV2, /\['assistant','گفت‌وگو'[\s\S]*?\['calendar','برنامه'[\s\S]*?\['focus','تمرکز'[\s\S]*?\['room','اتاق'[\s\S]*?\['more','بیشتر'/, 'Five primary product destinations are missing');
 assert.match(app, /data-edit-resend/, 'Edit-and-resend chat action is missing');
 assert.match(app, /data-retry-response/, 'Retry response action is missing');
 assert.match(workspaceCss, /@media\(max-width:680px\)/, 'Workspace mobile layout is missing');
@@ -86,10 +103,12 @@ const appVersion = html.match(/app\.js\?v=(\d+)/)?.[1];
 const cloudVersion = html.match(/cloud-client\.js\?v=(\d+)/)?.[1];
 const companionVersion = html.match(/companion\.js\?v=(\d+)/)?.[1];
 const workspaceVersion = html.match(/workspace\.js\?v=(\d+)/)?.[1];
-assert.ok(appVersion && cloudVersion && companionVersion && workspaceVersion, 'Script cache-busting versions are missing');
+const productVersion = html.match(/product-v2\.js\?v=(\d+)/)?.[1];
+assert.ok(appVersion && cloudVersion && companionVersion && workspaceVersion && productVersion, 'Script cache-busting versions are missing');
 assert.equal(appVersion, cloudVersion, 'App and cloud client cache versions must match');
 assert.equal(appVersion, companionVersion, 'App and companion cache versions must match');
 assert.equal(appVersion, workspaceVersion, 'App and workspace cache versions must match');
+assert.equal(appVersion, productVersion, 'App and Product V2 cache versions must match');
 assert.ok(Number(cacheVersion) >= Number(appVersion), 'Service worker cache version must not be older than app assets');
 for (const file of required.filter(path => path.includes('mascot-face-'))) {
   assert.ok(serviceWorker.includes('./' + file), `Service worker does not precache: ${file}`);

@@ -53,6 +53,7 @@ jobs:
           node --check companion.js
           node --check phase1.js
           node --check workspace.js
+          node --check product-v2.js
           node --check sw.js
           node scripts/validate.mjs
 
@@ -66,7 +67,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public/assets
-          cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js phase1.js phase1.css workspace.js workspace.css manifest.webmanifest sw.js public/
+          cp index.html app.js cloud-client.js styles.css tokens.css companion.css companion.js phase1.js phase1.css product-v2.js product-v2.css workspace.js workspace.css manifest.webmanifest sw.js public/
           cp -a assets/. public/assets/
           cp .nojekyll public/
           test -s public/index.html
@@ -75,6 +76,8 @@ jobs:
           test -s public/companion.js
           test -s public/phase1.js
           test -s public/phase1.css
+          test -s public/product-v2.js
+          test -s public/product-v2.css
           test -s public/workspace.js
           test -s public/workspace.css
           test -s public/tokens.css
