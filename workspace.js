@@ -20,6 +20,7 @@
   ];
   let ready = false;
   let activeRunId = null;
+  let conversationItems = [];
 
   function addNavigation() {
     const nav = $('.main-nav');
@@ -67,7 +68,7 @@
       '<section class="panel workspace-panel"><div class="panel-heading"><div><h3>عملیات جاری</h3><p id="ws-active-run-label">در حال حاضر عملیات فعالی ثبت نشده است.</p></div><button class="danger-btn" id="ws-stop-run" disabled>توقف عملیات</button></div><div id="ws-active-run-progress" class="run-progress-track"><span></span></div></section>',
       '<div class="workspace-grid"><section class="panel workspace-panel"><div class="panel-heading"><div><h3>تاریخچهٔ اجرا</h3><p>وضعیت واقعی هر درخواست در Backend.</p></div><button class="subtle-btn" id="ws-refresh-runs">به‌روزرسانی</button></div><div id="ws-agent-runs" class="workspace-list">در حال بارگذاری...</div></section>',
       '<section class="panel workspace-panel"><div class="panel-heading"><div><h3>صف تأییدها</h3><p>تأیید یا رد درخواست‌ها؛ بدون ارسال خودکار اقدام بیرونی.</p></div><span class="soft-badge" id="ws-approval-count">۰ مورد</span></div><div id="ws-approvals" class="workspace-list">در حال بارگذاری...</div></section></div>',
-      '<section class="panel workspace-panel"><div class="panel-heading"><div><h3>گفت‌وگوهای قبلی</h3><p>بازکردن دوبارهٔ مکالمه‌های ذخیره‌شده.</p></div></div><div id="ws-conversations" class="workspace-list">در حال بارگذاری...</div></section>',
+      '<section class="panel workspace-panel"><div class="panel-heading"><div><h3>گفت‌وگوهای قبلی</h3><p>بازکردن دوبارهٔ مکالمه‌های ذخیره‌شده.</p></div></div><label class="conversation-search-label" for="ws-conversation-search">جست‌وجو در مکالمه‌ها</label><input id="ws-conversation-search" class="conversation-search-input" type="search" placeholder="عنوان یا متن پیام را جست‌وجو کن..." autocomplete="off"/><div id="ws-conversations" class="workspace-list">در حال بارگذاری...</div></section>',
       '</section>',
       '<section class="view workspace-view" id="view-memory"><div class="page-heading"><div><div class="eyebrow">شخصی‌سازی دستیار</div><h1 tabindex="-1">حافظهٔ هم‌ترم</h1><p>هر نکته‌ای که ذخیره می‌کنی قابل مشاهده، ویرایش و حذف است.</p></div></div>',
       '<section class="panel workspace-panel"><div class="panel-heading"><div><h3>افزودن حافظه</h3><p>فقط اطلاعاتی را ذخیره کن که برای کمک‌های آینده مفید است.</p></div></div><form id="ws-memory-form" class="workspace-form">',
@@ -279,8 +280,14 @@
 
   function renderConversations(items) {
     const box=$('#ws-conversations'); if(!box)return;
-    if(!items.length){box.innerHTML='<div class="empty-state">هنوز گفت‌وگوی قبلی ثبت نشده است.</div>';return;}
-    box.innerHTML=items.map(item=>'<button type="button" class="conversation-history-item" data-open-conversation="'+esc(item.id)+'"><strong>'+esc(item.title||'گفت‌وگوی بدون عنوان')+'</strong><small>'+esc(String(item.preview||'').slice(0,100))+'</small><span>'+fa(item.count)+' پیام · '+esc(dt(item.updatedAt))+'</span></button>').join('');
+    conversationItems=Array.isArray(items)?items:[];
+    const query=String($('#ws-conversation-search')?.value||'').trim().toLocaleLowerCase();
+    const filtered=conversationItems.filter(item=>
+      !query || (String(item.title||'')+' '+String(item.preview||'')).toLocaleLowerCase().includes(query)
+    );
+    if(!conversationItems.length){box.innerHTML='<div class="empty-state">هنوز گفت‌وگوی قبلی ثبت نشده است.</div>';return;}
+    if(!filtered.length){box.innerHTML='<div class="empty-state">مکالمه‌ای با این عبارت پیدا نشد.</div>';return;}
+    box.innerHTML=filtered.map(item=>'<button type="button" class="conversation-history-item" data-open-conversation="'+esc(item.id)+'"><strong>'+esc(item.title||'گفت‌وگوی بدون عنوان')+'</strong><small>'+esc(String(item.preview||'').slice(0,100))+'</small><span>'+fa(item.count)+' پیام · '+esc(dt(item.updatedAt))+'</span></button>').join('');
   }
 
   async function renderMemoryPage() {
@@ -425,6 +432,7 @@
     });
     $('#ws-refresh-calendar')?.addEventListener('click',refreshCalendar);
     $('#ws-refresh-runs')?.addEventListener('click',renderAgentCenter);
+    $('#ws-conversation-search')?.addEventListener('input',()=>renderConversations(conversationItems));
     $('#ws-refresh-memory')?.addEventListener('click',renderMemoryPage);
     $('#ws-refresh-documents')?.addEventListener('click',renderDocuments);
     $('#ws-memory-form')?.addEventListener('submit',async event=>{
