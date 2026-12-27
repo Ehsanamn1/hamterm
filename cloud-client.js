@@ -460,10 +460,14 @@
           message: cleanMessage,
           conversationId: activeConversationId,
           runId,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
           attachment: options?.attachment || null
         }
       });
       if (error) {
+        if (error?.context?.status === 409) {
+          throw new Error('عملیات متوقف شد یا پیش از اجرا پایان یافته بود؛ تغییر نوشتنی تازه‌ای انجام نشد.');
+        }
         const detail = error?.context?.status
           ? ' (HTTP ' + error.context.status + ')'
           : '';
@@ -625,6 +629,39 @@
     status('درخواست توقف ثبت شد؛ هم‌ترم پیش از هر تغییر نوشتنی وضعیت را دوباره بررسی می‌کند.', 'warning');
     return data?.status === 'cancelled';
   }
+  async function listMemories() {
+    if (!session?.user) return [];
+    const { data, error } = await client.from('memories')
+      .select('id,memory_type,content,source,confidence,valid_from,valid_until,created_at,updated_at')
+      .eq('user_id', session.user.id)
+      .or('valid_until.is.null,valid_until.gt.' + new Date().toISOString())
+      .order('updated_at', { ascending: false }).limit(100);
+    if (error) throw error;
+    return data || [];
+  }
+  async function saveMemory(content, memoryType = 'preference', id = null) {
+    if (!session?.user) throw new Error('نشست امن فعال نیست.');
+    const clean = String(content || '').trim().slice(0, 1500);
+    if (clean.length < 3) throw new Error('متن حافظه خیلی کوتاه است.');
+    const allowed = ['preference','goal','course_context','routine','constraint','other'];
+    const payload = {
+      memory_type: allowed.includes(memoryType) ? memoryType : 'preference',
+      content: clean, source: 'explicit_user_request', confidence: 1,
+      updated_at: new Date().toISOString()
+    };
+    let query;
+    if (id && isUuid(id)) query = client.from('memories').update(payload).eq('id', id).eq('user_id', session.user.id);
+    else query = client.from('memories').insert({ ...payload, user_id: session.user.id });
+    const { data, error } = await query.select('id,memory_type,content,updated_at').single();
+    if (error) throw error;
+    return data;
+  }
+  async function deleteMemory(id) {
+    if (!session?.user || !isUuid(id)) return false;
+    const { error } = await client.from('memories').delete().eq('id', id).eq('user_id', session.user.id);
+    if (error) throw error;
+    return true;
+  }
   async function listAgentRuns(limit = 40) {
     if (!session?.user) return [];
     const { data, error } = await client.from('agent_runs')
@@ -781,6 +818,9 @@
   window.HamTermCloud = {
     isAuthenticated: () => Boolean(session?.user),
     refreshMemories,
+    listMemories,
+    saveMemory,
+    deleteMemory,
     queueSync,
     send,
     cancelRun,
