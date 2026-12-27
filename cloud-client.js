@@ -829,8 +829,380 @@
     if (localState) { localState.chat = []; app().replaceState(localState); }
     return activeConversationId;
   }
+
+  const socialUserId = () => session?.user?.id || null;
+  const requireSocialUser = () => {
+    if (!cloudReady || !session?.user || !client) throw new Error('نشست امن هم‌ترم هنوز آماده نیست.');
+    return session.user.id;
+  };
+  async function getMySocialProfile() {
+    const uid = requireSocialUser();
+    const { data, error } = await client.from('profiles')
+      .select('id,display_name,university,handle,major,study_level,bio,vibe,interests,discoverable')
+      .eq('id', uid).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+  async function saveMySocialProfile(input = {}) {
+    const uid = requireSocialUser();
+    const cleanHandle = String(input.handle || '').trim().replace(/^@/, '');
+    if (cleanHandle && !/^[a-zA-Z0-9_]{3,24}$/.test(cleanHandle)) throw new Error('شناسه باید ۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط باشد.');
+    const allowedVibes = ['آرام','متعادل','رقابتی','گروهی','سحرخیز','شب‌زنده‌دار'];
+    const interests = [...new Set((Array.isArray(input.interests) ? input.interests : String(input.interests || '').split(/[،,]/))
+      .map(x => String(x).trim().slice(0,40)).filter(Boolean))].slice(0,12);
+    const payload = {
+      id: uid,
+      display_name: String(input.display_name || 'دانشجو').trim().slice(0,40) || 'دانشجو',
+      university: String(input.university || 'دانشگاه تهران').trim().slice(0,100),
+      handle: cleanHandle || null,
+      major: String(input.major || '').trim().slice(0,100),
+      study_level: String(input.study_level || '').trim().slice(0,60),
+      bio: String(input.bio || '').trim().slice(0,240),
+      vibe: allowedVibes.includes(input.vibe) ? input.vibe : 'متعادل',
+      interests,
+      discoverable: input.discoverable === true,
+      updated_at: new Date().toISOString()
+    };
+    const { data, error } = await client.from('profiles').upsert(payload, { onConflict:'id' })
+      .select('id,display_name,university,handle,major,study_level,bio,vibe,interests,discoverable').single();
+    if (error) throw error;
+    return data;
+  }
+  async function getSocialPreferences() {
+    const uid = requireSocialUser();
+    const [prefs, availability] = await Promise.all([
+      client.from('student_preferences').select('share_presence,speech_enabled,agent_name,agent_tone').eq('user_id',uid).maybeSingle(),
+      client.from('student_availability').select('share_enabled,weekly_windows').eq('user_id',uid).maybeSingle()
+    ]);
+    if (prefs.error) throw prefs.error;
+    if (availability.error) throw availability.error;
+    return {
+      share_presence: prefs.data?.share_presence === true,
+      speech_enabled: prefs.data?.speech_enabled === true,
+      agent_name: prefs.data?.agent_name || 'هم‌ترم',
+      agent_tone: prefs.data?.agent_tone || 'دوستانه',
+      share_busy_hours: availability.data?.share_enabled === true,
+      weekly_windows: availability.data?.weekly_windows || []
+    };
+  }
+  async function saveSocialPreferences(input = {}) {
+    const uid = requireSocialUser();
+    const allowedTones = ['دوستانه','رسمی','مستقیم','آرام'];
+    const prefsPayload = {
+      user_id: uid,
+      share_presence: input.share_presence === true,
+      speech_enabled: input.speech_enabled === true,
+      agent_name: String(input.agent_name || 'هم‌ترم').trim().slice(0,40) || 'هم‌ترم',
+      agent_tone: allowedTones.includes(input.agent_tone) ? input.agent_tone : 'دوستانه',
+      updated_at: new Date().toISOString()
+    };
+    const windows = Array.isArray(input.weekly_windows) ? input.weekly_windows.slice(0,28) : [];
+    const availabilityPayload = {
+      user_id: uid,
+      share_enabled: input.share_busy_hours === true,
+      weekly_windows: windows,
+      updated_at: new Date().toISOString()
+    };
+    const [p,a] = await Promise.all([
+      client.from('student_preferences').upsert(prefsPayload,{onConflict:'user_id'}),
+      client.from('student_availability').upsert(availabilityPayload,{onConflict:'user_id'})
+    ]);
+    if (p.error) throw p.error;
+    if (a.error) throw a.error;
+    return { ...prefsPayload, share_busy_hours: availabilityPayload.share_enabled, weekly_windows: windows };
+  }
+  async function listStudentDirectory(filters = {}) {
+    const uid = requireSocialUser();
+    let q = client.from('profiles')
+      .select('id,display_name,university,handle,major,study_level,bio,vibe,interests,discoverable')
+      .eq('discoverable',true).neq('id',uid).order('updated_at',{ascending:false}).limit(80);
+    if (filters.query) {
+      const term = String(filters.query).trim().replace(/[,%()]/g,' ').slice(0,60);
+      if (term) q = q.or('display_name.ilike.%'+term+'%,major.ilike.%'+term+'%,handle.ilike.%'+term+'%');
+    }
+    if (filters.vibe && ['آرام','متعادل','رقابتی','گروهی','سحرخیز','شب‌زنده‌دار'].includes(filters.vibe)) q=q.eq('vibe',filters.vibe);
+    const {data,error}=await q;
+    if(error)throw error;
+    return data||[];
+  }
+  async function fetchProfiles(ids) {
+    const unique=[...new Set((ids||[]).filter(Boolean))];
+    if(!unique.length)return {};
+    const {data,error}=await client.from('profiles').select('id,display_name,university,handle,major,study_level,bio,vibe,interests,discoverable').in('id',unique);
+    if(error)throw error;
+    return Object.fromEntries((data||[]).map(x=>[x.id,x]));
+  }
+  async function sendFriendRequest(receiverId,note='') {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('friend_requests').insert({sender_id:uid,receiver_id:receiverId,note:String(note||'').slice(0,240)})
+      .select('id,sender_id,receiver_id,status,note,created_at').single();
+    if(error)throw error;
+    return data;
+  }
+  async function listFriendRequests() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('friend_requests').select('id,sender_id,receiver_id,status,note,created_at')
+      .or('sender_id.eq.'+uid+',receiver_id.eq.'+uid).order('created_at',{ascending:false}).limit(80);
+    if(error)throw error;
+    const profiles=await fetchProfiles((data||[]).flatMap(x=>[x.sender_id,x.receiver_id]));
+    return (data||[]).map(x=>({...x,sender:profiles[x.sender_id]||null,receiver:profiles[x.receiver_id]||null,incoming:x.receiver_id===uid}));
+  }
+  async function respondFriendRequest(id,status) {
+    const uid=requireSocialUser();
+    if(!['accepted','declined','cancelled'].includes(status))throw new Error('وضعیت درخواست معتبر نیست.');
+    const {data,error}=await client.from('friend_requests').update({status,updated_at:new Date().toISOString()})
+      .eq('id',id).eq('status','pending').select('id,status').maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error('درخواست دیگر در انتظار تصمیم نیست.');
+    return data;
+  }
+  async function listFriends() {
+    const uid=requireSocialUser();
+    const [low,high]=await Promise.all([
+      client.from('friendships').select('user_low,user_high,created_at').eq('user_low',uid),
+      client.from('friendships').select('user_low,user_high,created_at').eq('user_high',uid)
+    ]);
+    if(low.error)throw low.error;if(high.error)throw high.error;
+    const rows=[...(low.data||[]),...(high.data||[])];
+    const profiles=await fetchProfiles(rows.map(x=>x.user_low===uid?x.user_high:x.user_low));
+    return rows.map(x=>({ ...x, profile:profiles[x.user_low===uid?x.user_high:x.user_low]||null }));
+  }
+  async function removeFriend(otherId) {
+    const uid=requireSocialUser();
+    const {error}=await client.from('friendships').delete().or('and(user_low.eq.'+uid+',user_high.eq.'+otherId+'),and(user_low.eq.'+otherId+',user_high.eq.'+uid+')');
+    if(error)throw error;return true;
+  }
+  async function blockStudent(otherId) {
+    const uid=requireSocialUser();
+    const {error}=await client.from('user_blocks').insert({blocker_id:uid,blocked_id:otherId});
+    if(error && error.code!=='23505')throw error;
+    await removeFriend(otherId).catch(()=>{});
+    return true;
+  }
+  async function reportStudent(otherId,reason,details='') {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('user_reports').insert({reporter_id:uid,target_user_id:otherId,reason,details:String(details||'').slice(0,1000)})
+      .select('id,status,created_at').single();
+    if(error)throw error;return data;
+  }
+  async function listStudyRooms() {
+    requireSocialUser();
+    const {data,error}=await client.from('study_rooms').select('id,owner_id,title,description,subject,vibe,visibility,max_members,status,created_at')
+      .order('created_at',{ascending:false}).limit(100);
+    if(error)throw error;
+    return data||[];
+  }
+  async function listMyStudyRoomIds() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('room_members').select('room_id').eq('user_id',uid).limit(100);
+    if(error)throw error;return (data||[]).map(x=>x.room_id);
+  }
+  async function createStudyRoom(input={}) {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('study_rooms').insert({
+      owner_id:uid,title:String(input.title||'').trim().slice(0,80),description:String(input.description||'').slice(0,400),
+      subject:String(input.subject||'').slice(0,80),vibe:String(input.vibe||'متعادل'),
+      visibility:input.visibility==='private'?'private':'public',
+      max_members:Math.max(2,Math.min(12,Number(input.max_members)||6))
+    }).select('id,owner_id,title,description,subject,vibe,visibility,max_members,status,created_at').single();
+    if(error)throw error;return data;
+  }
+  async function joinStudyRoom(roomId) {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('room_members').insert({room_id:roomId,user_id:uid}).select('room_id,user_id,role').single();
+    if(error)throw error;return data;
+  }
+  async function leaveStudyRoom(roomId) {
+    const uid=requireSocialUser();
+    const {data:room,error:roomError}=await client.from('study_rooms').select('owner_id').eq('id',roomId).maybeSingle();
+    if(roomError)throw roomError;
+    if(room?.owner_id===uid){
+      const closed=await client.from('study_rooms').update({status:'closed',updated_at:new Date().toISOString()}).eq('id',roomId).eq('owner_id',uid);
+      if(closed.error)throw closed.error;
+    }
+    const {error}=await client.from('room_members').delete().eq('room_id',roomId).eq('user_id',uid);
+    if(error)throw error;return true;
+  }
+  async function listRoomMembers(roomId) {
+    requireSocialUser();
+    const {data,error}=await client.from('room_members').select('room_id,user_id,role,presence_state,joined_at,last_seen_at')
+      .eq('room_id',roomId).order('joined_at',{ascending:true});
+    if(error)throw error;
+    const profiles=await fetchProfiles((data||[]).map(x=>x.user_id));
+    return (data||[]).map(x=>({...x,profile:profiles[x.user_id]||null}));
+  }
+  async function listRoomMessages(roomId) {
+    requireSocialUser();
+    const {data,error}=await client.from('room_messages').select('id,room_id,user_id,content,created_at')
+      .eq('room_id',roomId).order('created_at',{ascending:false}).limit(80);
+    if(error)throw error;
+    const profiles=await fetchProfiles((data||[]).map(x=>x.user_id));
+    return (data||[]).reverse().map(x=>({...x,profile:profiles[x.user_id]||null}));
+  }
+  async function sendRoomMessage(roomId,content) {
+    const uid=requireSocialUser();
+    const text=String(content||'').trim();
+    if(!text||text.length>1000)throw new Error('پیام اتاق باید بین ۱ تا ۱۰۰۰ نویسه باشد.');
+    const {data,error}=await client.from('room_messages').insert({room_id:roomId,user_id:uid,content:text})
+      .select('id,room_id,user_id,content,created_at').single();
+    if(error)throw error;return data;
+  }
+  async function inviteStudentToRoom(roomId,inviteeId) {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('room_invites').insert({room_id:roomId,inviter_id:uid,invitee_id:inviteeId})
+      .select('id,room_id,inviter_id,invitee_id,status,created_at').single();
+    if(error)throw error;return data;
+  }
+  async function listRoomInvites() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('room_invites').select('id,room_id,inviter_id,invitee_id,status,created_at')
+      .or('inviter_id.eq.'+uid+',invitee_id.eq.'+uid).eq('status','pending').order('created_at',{ascending:false}).limit(60);
+    if(error)throw error;return data||[];
+  }
+  async function respondRoomInvite(id,status) {
+    requireSocialUser();
+    if(!['accepted','declined','cancelled'].includes(status))throw new Error('وضعیت دعوت معتبر نیست.');
+    const {data,error}=await client.from('room_invites').update({status,updated_at:new Date().toISOString()})
+      .eq('id',id).eq('status','pending').select('id,room_id,status').maybeSingle();
+    if(error)throw error;if(!data)throw new Error('دعوت دیگر در انتظار تصمیم نیست.');return data;
+  }
+  async function listStudyFeed() {
+    requireSocialUser();
+    const {data,error}=await client.from('study_posts').select('id,user_id,content,visibility,created_at')
+      .order('created_at',{ascending:false}).limit(60);
+    if(error)throw error;
+    const rows=data||[], profiles=await fetchProfiles(rows.map(x=>x.user_id));
+    let reactions=[];
+    if(rows.length){
+      const res=await client.from('post_reactions').select('post_id,user_id,reaction').in('post_id',rows.map(x=>x.id));
+      if(res.error)throw res.error;reactions=res.data||[];
+    }
+    return rows.map(x=>({...x,profile:profiles[x.user_id]||null,reactions:reactions.filter(r=>r.post_id===x.id)}));
+  }
+  async function createStudyPost(content,visibility='public') {
+    const uid=requireSocialUser(),text=String(content||'').trim();
+    if(!text||text.length>1200)throw new Error('متن پست باید بین ۱ تا ۱۲۰۰ نویسه باشد.');
+    const {data,error}=await client.from('study_posts').insert({user_id:uid,content:text,visibility:['public','friends','private'].includes(visibility)?visibility:'public'})
+      .select('id,user_id,content,visibility,created_at').single();
+    if(error)throw error;return data;
+  }
+  async function togglePostReaction(postId,reaction) {
+    const uid=requireSocialUser(),allowed=['❤️','👏','🔥','💡','🤝','😂'];
+    if(!allowed.includes(reaction))throw new Error('واکنش معتبر نیست.');
+    const existing=await client.from('post_reactions').select('post_id').eq('post_id',postId).eq('user_id',uid).eq('reaction',reaction).maybeSingle();
+    if(existing.error)throw existing.error;
+    if(existing.data){
+      const removed=await client.from('post_reactions').delete().eq('post_id',postId).eq('user_id',uid).eq('reaction',reaction);
+      if(removed.error)throw removed.error;return false;
+    }
+    const added=await client.from('post_reactions').insert({post_id:postId,user_id:uid,reaction});
+    if(added.error)throw added.error;return true;
+  }
+  async function listStudyGoals() {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('study_goals').select('id,title,target_count,progress_count,term_label,created_at,updated_at')
+      .eq('user_id',uid).order('created_at',{ascending:true}).limit(100);
+    if(error)throw error;return data||[];
+  }
+  async function saveStudyGoal(goal) {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('study_goals').upsert({
+      id:isUuid(goal.id)?goal.id:uuid(),user_id:uid,title:String(goal.title||'').trim().slice(0,100),
+      target_count:Math.max(1,Math.min(500,Number(goal.target_count??goal.target)||1)),
+      progress_count:Math.max(0,Math.min(Number(goal.target_count??goal.target)||1,Number(goal.progress_count??goal.progress)||0)),
+      term_label:String(goal.term_label||'').slice(0,40),updated_at:new Date().toISOString()
+    },{onConflict:'id'}).select('id,title,target_count,progress_count,term_label,created_at,updated_at').single();
+    if(error)throw error;return data;
+  }
+  async function deleteStudyGoal(id) {
+    const uid=requireSocialUser();const {error}=await client.from('study_goals').delete().eq('id',id).eq('user_id',uid);
+    if(error)throw error;return true;
+  }
+  async function listStudySessions(fromDate=null) {
+    const uid=requireSocialUser();let q=client.from('study_sessions').select('id,subject,started_at,ended_at,duration_seconds,source,created_at')
+      .eq('user_id',uid).order('started_at',{ascending:false}).limit(500);
+    if(fromDate)q=q.gte('started_at',fromDate);
+    const {data,error}=await q;if(error)throw error;return data||[];
+  }
+  async function saveStudySession(item) {
+    const uid=requireSocialUser();
+    const {data,error}=await client.from('study_sessions').upsert({
+      id:isUuid(item.id)?item.id:uuid(),user_id:uid,subject:String(item.subject||'مطالعهٔ آزاد').slice(0,100),
+      started_at:item.started_at||item.startedAt,ended_at:item.ended_at||item.finishedAt,
+      duration_seconds:Math.max(60,Math.min(14400,Number(item.duration_seconds??item.seconds)||60)),source:'focus_timer'
+    },{onConflict:'id'}).select('id,subject,started_at,ended_at,duration_seconds,source').single();
+    if(error)throw error;return data;
+  }
+  async function updateRoomPresence(roomId,presenceState='idle') {
+    const uid=requireSocialUser();
+    if(!['idle','studying','break'].includes(presenceState))throw new Error('وضعیت حضور معتبر نیست.');
+    const {error}=await client.from('room_members').update({presence_state:presenceState,last_seen_at:new Date().toISOString()}).eq('room_id',roomId).eq('user_id',uid);
+    if(error)throw error;return true;
+  }
+  async function subscribeRoomPresence(roomId,onChange,onMessage) {
+    const uid=requireSocialUser();
+    const profile=await getMySocialProfile();
+    const prefs=await getSocialPreferences();
+    const channel=client.channel('room:'+roomId+':presence',{
+      config:{private:true,presence:{key:uid}}
+    });
+    channel.on('presence',{event:'sync'},()=>onChange?.(channel.presenceState()));
+    channel.on('presence',{event:'join'},()=>onChange?.(channel.presenceState()));
+    channel.on('presence',{event:'leave'},()=>onChange?.(channel.presenceState()));
+    channel.on('postgres_changes',{event:'INSERT',schema:'public',table:'room_messages',filter:'room_id=eq.'+roomId},payload=>onMessage?.(payload.new));
+    await new Promise((resolve,reject)=>{
+      channel.subscribe(async status=>{
+        if(status==='SUBSCRIBED'){
+          if(prefs.share_presence){
+            const tracked=await channel.track({
+              user_id:uid,display_name:profile?.display_name||'دانشجو',
+              presence_state:'studying',joined_at:new Date().toISOString()
+            });
+            if(tracked?.error)console.warn('Presence track rejected:',tracked.error);
+          }
+          resolve(true);
+        } else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED') reject(new Error('اتصال زندهٔ اتاق برقرار نشد.'));
+      });
+    });
+    return {channel,unsubscribe:()=>client.removeChannel(channel)};
+  }
+
   window.HamTermCloud = {
     isAuthenticated: () => Boolean(session?.user),
+    getUserId: socialUserId,
+    getMySocialProfile,
+    saveMySocialProfile,
+    getSocialPreferences,
+    saveSocialPreferences,
+    listStudentDirectory,
+    sendFriendRequest,
+    listFriendRequests,
+    respondFriendRequest,
+    listFriends,
+    removeFriend,
+    blockStudent,
+    reportStudent,
+    listStudyRooms,
+    listMyStudyRoomIds,
+    createStudyRoom,
+    joinStudyRoom,
+    leaveStudyRoom,
+    listRoomMembers,
+    listRoomMessages,
+    sendRoomMessage,
+    inviteStudentToRoom,
+    listRoomInvites,
+    respondRoomInvite,
+    listStudyFeed,
+    createStudyPost,
+    togglePostReaction,
+    listStudyGoals,
+    saveStudyGoal,
+    deleteStudyGoal,
+    listStudySessions,
+    saveStudySession,
+    subscribeRoomPresence,
+    updateRoomPresence,
     refreshMemories,
     listMemories,
     saveMemory,
