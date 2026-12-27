@@ -116,3 +116,19 @@ body.live-mode-open{overflow:hidden}
 @keyframes ht-mouth-talk{from{transform:scaleY(.75) scaleX(.9)}to{transform:scaleY(1.8) scaleX(1.18)}}
 @media(max-width:680px){.composer-foot{gap:6px}.composer-foot>span{width:100%;margin:2px 0 0}.live-mode-shell{border-radius:22px;min-height:calc(100dvh - 24px)}.live-mode-shell>header{padding:14px}.live-mode-shell>main{padding:28px 18px}.live-mode-transcript{min-height:72px}}
 @media(prefers-reduced-motion:reduce){.mascot[data-state="speaking"] .ht-mouth,.mascot[data-state="speaking"] .ht-blob{animation:none!important}}
+
+
+/* Durable reminders and notification center */
+.reminder-panel{margin-bottom:18px}.reminder-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.reminder-form>label{display:grid;gap:6px;color:var(--pv-muted);font-size:10px;font-weight:750}
+.reminder-form input{width:100%;min-height:44px;border:1px solid var(--pv-line);border-radius:13px;background:var(--surface-2);color:var(--pv-ink);padding:10px 12px;font:inherit;font-size:11px}
+.reminder-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.reminder-actions button{min-height:40px}
+.reminder-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.reminder-columns>div>strong{font-size:11px;color:var(--pv-ink)}
+.notification-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border:1px solid var(--pv-line);border-radius:14px;background:var(--pv-surface);padding:12px}
+.notification-row.unread{border-color:color-mix(in srgb,var(--pv-violet) 38%,var(--pv-line));background:color-mix(in srgb,var(--pv-violet) 5%,var(--pv-surface))}
+.notification-row>div:first-child{min-width:0}.notification-row strong{font-size:11px;color:var(--pv-ink)}.notification-row p{font-size:10px;line-height:1.8;color:var(--pv-muted);margin:4px 0;overflow-wrap:anywhere}.notification-row small{font-size:9px;color:var(--pv-muted)}
+.notification-actions{display:flex;flex-direction:column;gap:5px;flex:none}.notification-actions button,.notification-row>button{font-size:10px;white-space:nowrap}
+@media(max-width:800px){.reminder-form{grid-template-columns:1fr 1fr}.reminder-columns{grid-template-columns:1fr}}
+@media(max-width:680px){.reminder-form{grid-template-columns:1fr}.reminder-actions{grid-column:auto}.reminder-actions button{flex:1}.notification-row{align-items:flex-start;flex-direction:column}.notification-actions{flex-direction:row}}
